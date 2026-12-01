@@ -1,0 +1,33 @@
+# Einnahmen- und Ausgabenübersicht
+
+Eine Web-App für Sparziel, Ausgaben, Monatsrückblick und Depot. Sie lässt sich auf iPhone und Android
+auf den Startbildschirm legen und läuft danach auch ohne Internet. Alle Daten bleiben auf dem Gerät.
+
+## Dateien
+
+- `index.html`: die ganze App
+- `manifest.webmanifest`: Name, Symbol und Startverhalten der installierten App
+- `sw.js`: speichert die App für den Offline-Betrieb
+- `icons/`: App-Symbole
+
+## Auf dem Handy installieren
+
+- **iPhone:** Adresse in Safari öffnen, auf Teilen tippen, „Zum Home-Bildschirm“ wählen.
+  Die installierte App hat auf dem iPhone einen eigenen Speicher. Erst installieren, dann eintragen.
+- **Android:** Adresse in Chrome öffnen, Menü mit den drei Punkten, „App installieren“.
+
+## Daten aus der Claude-Version übernehmen
+
+1. In der Claude-Version unter „Daten und Sicherung“ auf „Sicherungsdatei speichern“ tippen.
+2. In der installierten App unter „Daten und Sicherung“ auf „Sicherung laden“ tippen und die Datei wählen.
+
+## Sicherung
+
+Die Daten liegen nur im Speicher des Browsers auf diesem Gerät. Wer die App löscht oder das Handy wechselt,
+braucht eine Sicherungsdatei. Die App erinnert nach dem Eintragen des Depotwerts daran, wenn die letzte
+Sicherung länger als 25 Tage her ist.
+
+## Änderungen veröffentlichen
+
+Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v1'` hochzählen (`v2`, `v3` …).
+Sonst zeigt die installierte App weiter die alte Fassung aus ihrem Speicher.
