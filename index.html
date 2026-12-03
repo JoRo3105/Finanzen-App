@@ -525,6 +525,9 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 .rv-actions { display: flex; justify-content: center; }
 
 /* Abo-Radar */
+#dpGainTbl td.dp-up { color: var(--good); font-weight: 600; }
+#dpGainTbl td.dp-down { color: var(--bad); font-weight: 600; }
+#dpGainTbl tr.tot td { font-weight: 700; border-top: 1px solid var(--line-2); }
 .abo-item .amt { display: grid; justify-items: end; gap: 1px; }
 .abo-item .amt small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
 .abo-item .meta .linkbtn { padding: 2px 0; font-size: 13.5px; }
@@ -669,6 +672,13 @@ details.card[open] > summary::after { transform: rotate(45deg); }
             </div>
             <div class="field"><label for="fixShares">Mitarbeiteraktien <span class="opt">(falls vorhanden)</span></label><div class="money"><input id="fixShares" type="text" inputmode="decimal" placeholder="Wert laut App" autocomplete="off"></div></div>
             <p class="preview" id="fixPreview" aria-live="polite"></p>
+            <div class="cashsrc" id="fixTransitBox" hidden>
+              <span class="hint" data-transit-q></span>
+              <div class="chips" role="group" aria-label="Ist die Sparrate schon im Depot?">
+                <button class="chip" type="button" data-transit="yes" aria-pressed="false">Ja, ist drin</button>
+                <button class="chip" type="button" data-transit="no" aria-pressed="false">Nein, noch unterwegs</button>
+              </div>
+            </div>
             <div class="cashsrc" id="fixSharesSrc" hidden>
               <span class="hint" id="fixSharesQ"></span>
               <div class="chips" id="fixSharesChips" role="group" aria-label="Woher kommt der Unterschied?"></div>
@@ -894,6 +904,11 @@ details.card[open] > summary::after { transform: rotate(45deg); }
         </dl>
         <h3>Aufteilung</h3>
         <div class="bars" id="dpPots"></div>
+        <div id="dpGainBox" hidden>
+          <h3>Gewinn nach Topf</h3>
+          <div class="tbl-wrap"><table id="dpGainTbl"></table></div>
+          <p class="hint" id="dpTransit" hidden></p>
+        </div>
         <div class="dp-tips" id="dpTips"></div>
       </article>
       <article class="card">
@@ -967,6 +982,13 @@ details.card[open] > summary::after { transform: rotate(45deg); }
             <div class="field"><label for="abCash">Tagesgeld</label><div class="money"><input id="abCash" type="text" inputmode="decimal" placeholder="Kontostand" autocomplete="off"></div></div>
           </div>
           <div class="field"><label for="abShares">Mitarbeiteraktien <span class="opt">(falls vorhanden)</span></label><div class="money"><input id="abShares" type="text" inputmode="decimal" autocomplete="off"></div></div>
+          <div class="cashsrc" id="abTransitBox" hidden>
+            <span class="hint" data-transit-q></span>
+            <div class="chips" role="group" aria-label="Ist die Sparrate schon im Depot?">
+              <button class="chip" type="button" data-transit="yes" aria-pressed="false">Ja, ist drin</button>
+              <button class="chip" type="button" data-transit="no" aria-pressed="false">Nein, noch unterwegs</button>
+            </div>
+          </div>
           <p class="preview" id="abPrev1" aria-live="polite"></p>
           <p class="err" id="abErr1" hidden></p>
           <div class="btnrow"><button class="btn" type="button" id="abSave1">Übernehmen</button><button class="btn secondary" type="button" id="abMore1">Ausführlich eintragen</button></div>
@@ -1137,7 +1159,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 5 vom 3. Dezember 2026</p>
+          <p class="hint">App-Version 6 vom 3. Dezember 2026</p>
         </div>
       </details>
 
@@ -1555,7 +1577,8 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     if (!b || typeof b !== 'object' || !ISO_RE.test(String(b.date))) return null;
     const n = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? round2(v) : null);
     const depot = n(b.depot), cash = n(b.cash), shares = n(b.shares);
-    return depot == null && cash == null ? null : { depot, cash, shares, date: b.date };
+    // pending: Sparrate, die schon abgebucht, aber noch nicht im Depot angelegt ist
+    return depot == null && cash == null ? null : { depot, cash, shares, pending: n(b.pending) || 0, date: b.date };
   }
   function cleanRules(d) {
     const m = {};
@@ -2188,8 +2211,13 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     if (!b) return null;
     const since = S.savings.items.filter(i => i.date > b.date);
     const flow = i => i.kind === 'in' || i.kind === 'out';
+    const autos = since.filter(i => i.kind === 'auto');
+    const transit = round2((b.pending || 0) + sum(autos));
+    // Nur neue Sparraten gelten als wahrscheinlich noch unterwegs; was beim letzten Mal unterwegs war, ist meist inzwischen angelegt
+    const lastAuto = autos.reduce((m, i) => (i.date > m ? i.date : m), '');
     return {
-      depot: b.depot == null ? null : round2(b.depot + sum(since.filter(i => i.kind === 'auto'))),
+      transit, transitDate: lastAuto, transitItems: autos,
+      depot: b.depot == null ? null : round2(b.depot + (b.pending || 0) + sum(autos)),
       cash: b.cash == null ? null : round2(b.cash + sum(since.filter(i => flow(i) && i.pot !== 'aktien'))),
       shares: b.shares == null ? null : round2(b.shares + sum(since.filter(i => flow(i) && i.pot === 'aktien'))),
       date: b.date, last: b
@@ -2214,7 +2242,11 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       return { mode: 'start', total, depot, cash, startDepot, startCash };
     }
     const exp = expectedSplit();
-    if (exp && exp.depot != null && exp.cash != null) return { mode: 'split', total, depot, cash, exp, depotDiff: round2(depot - exp.depot), cashDiff: round2(cash - exp.cash) };
+    if (exp && exp.depot != null && exp.cash != null) {
+      // Ist die Sparrate noch unterwegs, zählt sie nicht gegen den eingetragenen Depotwert
+      const away = exp.transit > 0.005 && transitChoice(exp) === 'no' ? exp.transit : 0;
+      return { mode: 'split', total, depot, cash, exp, pending: away, depotDiff: round2(depot - (exp.depot - away)), cashDiff: round2(cash - exp.cash) };
+    }
     return { mode: 'total', total, depot, cash, diff: round2(total - c.B) };
   }
   // Mitarbeiteraktien: beim ersten Wert Startguthaben, danach Unterschied zum erwarteten Stand
@@ -2313,6 +2345,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     if (f.depot == null || f.cash == null || !(f.depot >= 0) || !(f.cash >= 0)) {
       $('#fixCashSrc').hidden = true;
       $('#fixSharesSrc').hidden = true;
+      renderTransit(null);
       const exp = expectedSplit();
       pv.textContent = exp && exp.last.depot != null && exp.last.cash != null
         ? 'Letztes Mal (' + DF_DATE.format(parseISO(exp.date)) + '): Depot ' + eur0(exp.last.depot) + ', Tagesgeld ' + eur0(exp.last.cash) + (exp.last.shares != null ? ', Mitarbeiteraktien ' + eur0(exp.last.shares) : '') + '.'
@@ -2324,6 +2357,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     const parts = ['Zusammen ' + eur0(fp.total + (sp.value || 0)) + '.'];
     if (fp.mode === 'start') parts.push('Dein Startguthaben: ' + eur0(fp.startDepot + fp.startCash) + '.');
     else if (fp.mode === 'split') {
+      if (fp.pending) parts.push('Sparrate von ' + eur(fp.pending) + ' noch unterwegs, sie zählt, sobald sie im Depot ist.');
       parts.push(Math.abs(fp.depotDiff) < 0.01 ? 'Depot wie erwartet.' : (fp.depotDiff > 0 ? 'Gewinn im Depot: +' : 'Verlust im Depot: −') + eur(Math.abs(fp.depotDiff)) + '.');
       parts.push(Math.abs(fp.cashDiff) < 0.01 ? 'Tagesgeld unverändert.' : 'Tagesgeld ' + (fp.cashDiff > 0 ? '+' : '−') + eur(Math.abs(fp.cashDiff)) + ', zählt als ' + (fp.cashDiff > 0 ? (cashSource(fp) === 'zins' ? 'Zinsen.' : 'Einzahlung.') : 'Abhebung.'));
     } else parts.push(Math.abs(fp.diff) < 0.01 ? 'Genau wie erwartet.' : (fp.diff > 0 ? 'Gewinn: +' : 'Verlust: −') + eur(Math.abs(fp.diff)) + ' seit dem letzten Stand.');
@@ -2337,12 +2371,40 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       else parts.push('Mitarbeiteraktien ' + (sp.diff > 0 ? '+' : '−') + eur(Math.abs(sp.diff)) + ', zählt als ' + ({ kurs: 'Gewinn', minus: 'Verlust', lohn: 'Einzahlung über den Lohn', giro: 'Einzahlung vom Girokonto', verkauft: 'Verkauf' })[src] + '.');
     }
     renderSharesSrc(sp);
+    renderTransit(fp.mode === 'split' ? fp.exp : null);
     pv.textContent = parts.join(' ');
     const showSrc = fp.mode === 'split' && fp.cashDiff > 0.005;
     $('#fixCashSrc').hidden = !showSrc;
     if (showSrc) $('#fixCashSrc').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === cashSource(fp))));
   }
+  // Ist die Sparrate schon im Depot? Ohne Antwort: noch unterwegs, wenn sie höchstens 6 Tage alt ist
+  function transitChoice(exp) {
+    if (S.ui.transit) return S.ui.transit;
+    if (!exp || !exp.transitDate) return 'yes';
+    return (todayDate() - parseISO(exp.transitDate)) / 86400000 <= 6 ? 'no' : 'yes';
+  }
+  function renderTransit(exp) {
+    const show = !!exp && exp.transit > 0.005;
+    let q = '';
+    if (show) {
+      const items = exp.transitItems;
+      const what = !items.length ? 'die Sparrate von ' + eur(exp.transit) + ', die beim letzten Mal noch unterwegs war,'
+        : items.length === 1 && !(exp.last.pending > 0) ? 'deine Sparrate von ' + eur(items[0].amount) + ' vom ' + Number(items[0].date.slice(8)) + '.' + Number(items[0].date.slice(5, 7)) + '.'
+        : 'deine Sparrate von zusammen ' + eur(exp.transit);
+      q = 'Ist ' + what + ' schon im Depot angelegt?';
+    }
+    const choice = show ? transitChoice(exp) : null;
+    ['#fixTransitBox', '#abTransitBox'].forEach(sel => {
+      const box = $(sel);
+      if (!box) return;
+      box.hidden = !show;
+      if (!show) return;
+      box.querySelector('[data-transit-q]').textContent = q;
+      box.querySelectorAll('[data-transit]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.transit === choice)));
+    });
+  }
   function prefillFix() {
+    S.ui.transit = null;
     const exp = expectedSplit();
     $('#fixDepot').value = '';
     $('#fixCash').value = exp && exp.cash != null ? NUM2.format(exp.cash) : '';
@@ -2399,7 +2461,8 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     } else mergeValue(t, fp.diff);
     const sp = sharesPlan(f.shares);
     bookShares(t, sp);
-    S.plan.balances = { depot: fp.depot, cash: fp.cash, shares: sp.value != null ? round2(sp.value) : null, date: t };
+    S.plan.balances = { depot: fp.depot, cash: fp.cash, shares: sp.value != null ? round2(sp.value) : null, pending: fp.mode === 'split' ? (fp.pending || 0) : 0, date: t };
+    S.ui.transit = null;
     S.ui.cashSrc = null;
     S.ui.sharesSrc = null;
     S.plan.startConfirmed = true;
@@ -3620,8 +3683,34 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       }
     }
     $('#dpTips').replaceChildren(...tips);
+    renderPotGains(c);
     drawGains();
     renderPositions(c);
+  }
+  function renderPotGains(c) {
+    const box = $('#dpGainBox');
+    const pots = c ? expectedSplit() : null;
+    if (!pots || pots.depot == null) { box.hidden = true; return; }
+    const vals = S.savings.items.filter(i => i.kind === 'value' && i.date <= todayISO());
+    const gShares = round2(sum(vals.filter(i => i.pot === 'aktien')));
+    const gCash = round2(sum(vals.filter(i => !i.pot && i.note === ZINS_NOTE)));
+    const gDepot = round2(sum(vals.filter(i => !i.pot && i.note !== ZINS_NOTE)));
+    const rows = [['Depot', pots.depot, gDepot]];
+    if (pots.shares != null || gShares) rows.push(['Mitarbeiteraktien', pots.shares || 0, gShares]);
+    rows.push(['Tagesgeld (Zinsen)', pots.cash || 0, gCash]);
+    const cell = (v, cls) => h('td', { class: cls || null, text: v });
+    const tb = $('#dpGainTbl');
+    tb.replaceChildren(h('thead', null, h('tr', null, h('th', { text: 'Topf' }), h('th', { text: 'Eingezahlt' }), h('th', { text: 'Wert' }), h('th', { text: 'Gewinn' }))));
+    const body = h('tbody');
+    rows.forEach(([name, value, gain]) => body.append(h('tr', null, cell(name), cell(eur0(value - gain)), cell(eur0(value)), cell(signed0(gain), gain > 0.5 ? 'dp-up' : gain < -0.5 ? 'dp-down' : null))));
+    const tg = round2(rows.reduce((t, r) => t + r[2], 0)), tv = round2(rows.reduce((t, r) => t + r[1], 0));
+    body.append(h('tr', { class: 'tot' }, cell('Zusammen'), cell(eur0(tv - tg)), cell(eur0(tv)), cell(signed0(tg), tg > 0.5 ? 'dp-up' : tg < -0.5 ? 'dp-down' : null)));
+    tb.append(body);
+    const tr = $('#dpTransit');
+    const pend = pots.last.pending || 0;
+    tr.hidden = !(pend > 0.005);
+    tr.textContent = pend > 0.005 ? eur(pend) + ' Sparrate sind noch unterwegs zum Depot und beim Depot schon mitgezählt.' : '';
+    box.hidden = false;
   }
   function shiftMonth(n) { const d = new Date(); return monthKeyOf(new Date(d.getFullYear(), d.getMonth() + n, 1)); }
 
@@ -4441,6 +4530,12 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     $('#fixForm').addEventListener('submit', e => { e.preventDefault(); submitFix(); });
     ['#fixDepot', '#fixCash', '#fixShares', '#fixSharesPaid'].forEach(sel => $(sel).addEventListener('input', () => { showErr('#fixErr', ''); resetFixConfirm(); updateFixPreview(); }));
     $('#fixCashSrc').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.ui.cashSrc = b.dataset.src; updateFixPreview(); }));
+    document.querySelectorAll('[data-transit]').forEach(b => b.addEventListener('click', () => {
+      S.ui.transit = b.dataset.transit;
+      resetFixConfirm();
+      updateFixPreview();
+      if (S.ui.tab === 'abschluss') $('#abPrev1').textContent = $('#fixPreview').textContent;
+    }));
     $('#monthBannerBtn').addEventListener('click', openClosing);
 
     // Plan bearbeiten
@@ -5476,6 +5571,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
   function openClosing() {
     if (!S.plan) return;
     S.ui.abRedo = {};
+    S.ui.transit = null;
     const exp = expectedSplit();
     $('#abDepot').value = '';
     $('#abCash').value = exp && exp.cash != null ? NUM2.format(exp.cash) : '';
@@ -5500,6 +5596,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     $('#abSave1').textContent = 'Übernehmen';
     const f = readFix();
     $('#abPrev1').textContent = f.depot != null && f.cash != null ? $('#fixPreview').textContent : '';
+    if (f.depot == null || f.cash == null) renderTransit(null);
   }
   function abSave1() {
     $('#fixDepot').value = $('#abDepot').value;
