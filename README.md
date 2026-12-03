@@ -37,6 +37,13 @@ Sicherung länger als 25 Tage her ist.
 - **Wischen zum Löschen:** Einträge nach links wischen, danach lässt sich das Löschen rückgängig machen.
 - **Jahresrückblick:** unten im Bereich „Rückblick“.
 
+## Funktionen ab Version 5
+
+- **Suche:** Suchfeld bei „Ausgaben“, findet Einträge aller Monate nach Text, Kategorie oder Betrag.
+- **Eigene Kategorien:** in den Einstellungen anlegen, umbenennen und löschen.
+- **Monatsabschluss:** Depot und Tagesgeld, Kontostand-Abgleich und Sicherung auf einer Seite. Zum Monatsende erscheint ein Hinweis, sonst über „Monat abschließen“ im Rückblick.
+- **Abo-Radar:** unter „Tipps“, findet wiederkehrende Ausgaben und macht sie auf Wunsch zu festen Ausgaben.
+
 ## Änderungen veröffentlichen
 
 Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v1'` hochzählen (`v2`, `v3` …).

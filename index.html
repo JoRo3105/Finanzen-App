@@ -508,6 +508,27 @@ details.card > summary .fold-sum, details.card > summary .rec-sum { min-width: 0
 details.card > summary::after { content: ""; margin-left: auto; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s ease; }
 details.card[open] > summary::after { transform: rotate(45deg); }
 
+/* Suche */
+.search { position: relative; }
+.search input { font: inherit; font-size: 16px; color: var(--ink); background-color: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 44px 10px 40px; width: 100%; min-height: 44px; -webkit-appearance: none; appearance: none; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search input:focus { border-color: var(--accent); outline: none; }
+.search > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search .iconbtn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+
+/* Monatsabschluss */
+.ab-head { display: flex; align-items: center; gap: 10px; }
+.ab-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-2); border: 1px solid var(--line-2); font-family: var(--font-num); font-weight: 700; font-size: 16px; color: var(--ink-2); }
+.ab-num.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ab-done { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14.5px; color: var(--ink-2); }
+.ab-done .linkbtn { padding: 0; }
+.rv-actions { display: flex; justify-content: center; }
+
+/* Abo-Radar */
+.abo-item .amt { display: grid; justify-items: end; gap: 1px; }
+.abo-item .amt small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.abo-item .meta .linkbtn { padding: 2px 0; font-size: 13.5px; }
+
 /* Feier */
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
 .confetti i { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: fall 1.6s ease-in forwards; }
@@ -768,6 +789,11 @@ details.card[open] > summary::after { transform: rotate(45deg); }
         <div class="budgets" id="budgetEditor" hidden></div>
       </article>
 
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+        <input id="expSearch" type="search" placeholder="Einträge durchsuchen, z. B. Rewe" autocomplete="off" enterkeyhint="search" aria-label="Einträge durchsuchen">
+        <button class="iconbtn" type="button" id="searchClear" aria-label="Suche leeren" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button>
+      </div>
       <div class="chips" id="periodChips" role="group" aria-label="Zeitraum"></div>
 
       <article class="card">
@@ -802,6 +828,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
         <button class="iconbtn" type="button" id="rvNext" aria-label="Monat danach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
       <p class="hint center" id="rvNote" hidden></p>
+      <div class="rv-actions"><button class="btn secondary" type="button" id="abOpenRv">Monat abschließen</button></div>
       <article class="card">
         <p class="rv-summary" id="rvSummary"></p>
         <dl class="tiles">
@@ -904,6 +931,13 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 
     <!-- TIPPS -->
     <section class="tab" id="tab-tipps" role="tabpanel" aria-labelledby="tb-tipps" hidden>
+      <article class="card" id="aboCard" hidden>
+        <div class="card-head"><h2>Abo-Radar</h2><span class="hint" id="aboSum"></span></div>
+        <p class="hint" id="aboIntro"></p>
+        <ul class="list" id="aboList"></ul>
+        <p class="hint" id="aboFixed" hidden></p>
+        <button class="btn ghost" type="button" id="aboIgnBtn" hidden></button>
+      </article>
       <article class="card">
         <h2>Was bringt mehr sparen?</h2>
         <div class="field">
@@ -915,6 +949,67 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       <div class="sec-head"><h2>Wo du sparen kannst</h2><p class="hint">Aus deinen Ausgaben der letzten 30 Tage.</p></div>
       <div class="stack" id="tipList"></div>
     </section>
+    <!-- MONATSABSCHLUSS -->
+    <section class="tab" id="tab-abschluss" aria-labelledby="abTitle" hidden>
+      <div class="settings-head">
+        <button class="iconbtn" type="button" id="abBack" aria-label="Zurück"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <h2 id="abTitle">Monatsabschluss</h2>
+      </div>
+      <p class="hint" id="abIntro"></p>
+
+      <article class="card">
+        <div class="ab-head"><span class="ab-num" id="abN1">1</span><h2>Depot und Tagesgeld</h2></div>
+        <div class="ab-done" id="abDone1" hidden><span id="abDoneText1"></span><button class="linkbtn" type="button" data-redo="1">Nochmal eintragen</button></div>
+        <div class="form" id="abBody1">
+          <p class="hint">Trag ein, was gerade drauf ist, nicht was du eingezahlt hast.</p>
+          <div class="row">
+            <div class="field"><label for="abDepot">Depot</label><div class="money"><input id="abDepot" type="text" inputmode="decimal" placeholder="Wert laut App" autocomplete="off"></div></div>
+            <div class="field"><label for="abCash">Tagesgeld</label><div class="money"><input id="abCash" type="text" inputmode="decimal" placeholder="Kontostand" autocomplete="off"></div></div>
+          </div>
+          <div class="field"><label for="abShares">Mitarbeiteraktien <span class="opt">(falls vorhanden)</span></label><div class="money"><input id="abShares" type="text" inputmode="decimal" autocomplete="off"></div></div>
+          <p class="preview" id="abPrev1" aria-live="polite"></p>
+          <p class="err" id="abErr1" hidden></p>
+          <div class="btnrow"><button class="btn" type="button" id="abSave1">Übernehmen</button><button class="btn secondary" type="button" id="abMore1">Ausführlich eintragen</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="ab-head"><span class="ab-num" id="abN2">2</span><h2>Girokonto abgleichen</h2></div>
+        <div class="ab-done" id="abDone2" hidden><span id="abDoneText2"></span><button class="linkbtn" type="button" data-redo="2">Nochmal abgleichen</button></div>
+        <div class="form" id="abBody2">
+          <div id="abInc" class="form">
+            <p class="hint">Trag ein, was gerade auf dem Girokonto ist. Sparrate und feste Kosten, die diesen Monat noch kommen, rechnet die App selbst raus.</p>
+            <div class="row">
+              <div class="field"><label for="abBal">Kontostand</label><div class="money"><input id="abBal" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+              <div class="field"><label for="abOpen">Noch nicht abgebucht</label><div class="money"><input id="abOpen" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+            </div>
+            <p class="preview" id="abPrev2" aria-live="polite"></p>
+            <p class="err" id="abErr2" hidden></p>
+            <div class="btnrow"><button class="btn" type="button" id="abSave2">Abgleichen</button></div>
+          </div>
+          <div id="abNoInc" hidden>
+            <p class="hint">Für den Abgleich braucht die App dein Netto. Ohne Netto wird dieser Schritt übersprungen.</p>
+            <button class="btn secondary" type="button" id="abIncBtn">Netto eintragen</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="ab-head"><span class="ab-num" id="abN3">3</span><h2>Sicherung speichern</h2></div>
+        <div class="ab-done" id="abDone3" hidden><span id="abDoneText3"></span><button class="linkbtn" type="button" data-redo="3">Nochmal sichern</button></div>
+        <div class="form" id="abBody3">
+          <p class="hint">Speicher die Sicherungsdatei, am besten in iCloud Drive. Dann sind deine Daten auch sicher, wenn mit dem Handy etwas passiert.</p>
+          <div class="btnrow"><button class="btn" type="button" id="abSave3">Sicherung speichern</button></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>So lief der Monat</h2>
+        <p class="rv-summary" id="abSum"></p>
+        <button class="btn" type="button" id="abFinish" hidden>Fertig</button>
+      </article>
+    </section>
+
     <!-- EINSTELLUNGEN -->
     <section class="tab" id="tab-einst" aria-labelledby="einstTitle" hidden>
       <div class="settings-head">
@@ -982,6 +1077,21 @@ details.card[open] > summary::after { transform: rotate(45deg); }
         </div>
       </details>
 
+      <details class="card fold" id="catBox">
+        <summary>Kategorien<span class="fold-sum" id="catSum"></span></summary>
+        <div class="data-body">
+          <ul class="list" id="catList"></ul>
+          <form id="catForm" class="form" novalidate>
+            <h3 id="catFormTitle">Neue Kategorie</h3>
+            <div class="quick"><input id="catName" type="text" maxlength="30" placeholder="z. B. Haustier" autocomplete="off" aria-label="Name der Kategorie"><button class="btn" type="submit" id="catSubmit">Hinzufügen</button></div>
+            <p class="err" id="catErr" hidden></p>
+            <button class="btn secondary small" type="button" id="catCancel" hidden>Abbrechen</button>
+          </form>
+          <p class="hint" id="catBuiltin"></p>
+          <p class="hint">Löschst du eine eigene Kategorie, landen ihre Einträge unter Sonstiges.</p>
+        </div>
+      </details>
+
       <details class="card fold" id="csvCard">
         <summary>Kontoauszug einlesen</summary>
         <div class="data-body">
@@ -1027,7 +1137,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 4 vom 3. Dezember 2026</p>
+          <p class="hint">App-Version 5 vom 3. Dezember 2026</p>
         </div>
       </details>
 
@@ -1347,6 +1457,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     fixed: () => P.base() + '/fixed',
     extras: () => P.base() + '/extras',
     depot: () => P.base() + '/depot',
+    cats: () => P.base() + '/cats',
     months: () => P.base() + '/ledger/months',
     month: k => P.months() + '/' + k
   };
@@ -1432,6 +1543,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       // Übertrag in den Monat carryFrom (vom Kontoabgleich), carrySet = Tag des Abgleichs
       carryStart: typeof p.carryStart === 'number' && isFinite(p.carryStart) ? round2(Math.min(1e6, Math.max(-1e6, p.carryStart))) : 0,
       carrySet: ISO_RE.test(String(p.carrySet)) ? p.carrySet : null,
+      checkedOn: ISO_RE.test(String(p.checkedOn)) ? p.checkedOn : null,
       balances: cleanBalances(p.balances),
       // Vorgemerkte Sparrate ab einem späteren Monat
       nextRate: p.nextRate && KEY_RE.test(String(p.nextRate.from)) && typeof p.nextRate.amount === 'number' && isFinite(p.nextRate.amount) && p.nextRate.amount >= 0
@@ -1542,6 +1654,9 @@ details.card[open] > summary::after { transform: rotate(45deg); }
   }
   function onBaseSnap(snap) {
     if (!S.loaded.base && snap.empty && snap.metadata && snap.metadata.fromCache) return;
+    // eigene Kategorien zuerst, damit Regeln, Limits und Einträge sie kennen
+    const catDoc = snap.docs.find(d => d.id === 'cats');
+    if (!dirty(P.cats())) applyCats(catDoc ? (catDoc.data() || {}).items : []);
     const seen = {};
     snap.docs.forEach(d => {
       seen[d.id] = true;
@@ -1732,10 +1847,10 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     render();
   }
   function doReset() {
-    const paths = [P.plan(), P.savings(), P.rules(), P.tips(), P.fixed(), P.extras(), P.depot()].concat(Object.keys(S.months).map(P.month));
+    const paths = [P.plan(), P.savings(), P.rules(), P.tips(), P.fixed(), P.extras(), P.depot(), P.cats()].concat(Object.keys(S.months).map(P.month));
     clearTimeout(planTimer);
     S.planPending = false;
-    S.plan = null; S.savings = { items: [] }; S.rules = { map: {} }; S.tips = null; S.months = {}; S.fixed = { items: [] }; S.extras = { items: [] }; S.depot = { items: [] };
+    S.plan = null; S.savings = { items: [] }; S.rules = { map: {} }; S.tips = null; S.months = {}; S.fixed = { items: [] }; S.extras = { items: [] }; S.depot = { items: [] }; applyCats([]);
     paths.forEach(p => persist(p, null));
     $('#resetConfirm').hidden = true;
     $('#dataBox').open = false;
@@ -1881,6 +1996,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     renderExport();
     renderHome();
     renderFeatures(c);
+    renderV5(c);
   }
   function renderHeader(c) {
     $('#goalName').textContent = c ? c.p.goalName : 'Dein Sparziel';
@@ -2310,12 +2426,15 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     return !last || last < isoOf(ws);
   }
   function renderMonthBanner() {
-    const due = monthEndDue();
+    const st = closingState();
+    const due = !!st && st.window && st.done < st.total && S.savings.items.length > 0;
     $('#monthBanner').hidden = !due;
-    if (due) $('#monthBannerText').textContent = new Date().getDate() >= 28
-      ? 'Monatsende: Zeit für deinen Depotwert. Schau in deine Depot-App, auf dein Tagesgeld und, falls du welche hast, auf deine Mitarbeiteraktien und trag ein, was gerade drauf ist.'
-      : 'Neuer Monat: Trag noch deinen Depotwert ein. Schau in deine Depot-App, auf dein Tagesgeld und, falls du welche hast, auf deine Mitarbeiteraktien.';
+    if (!due) return;
+    $('#monthBannerText').textContent = 'Monatsabschluss für den ' + MONTHS[Number(st.k.slice(5)) - 1] + ': ' +
+      (st.done ? st.done + ' von ' + st.total + ' Schritten erledigt.' : 'Depotwert, Kontostand und Sicherung in einem Rutsch.');
+    $('#monthBannerBtn').textContent = st.done ? 'Weitermachen' : 'Starten';
   }
+
   function openDepotForm() {
     $('#kDepot').checked = true;
     syncEntryMode();
@@ -2799,9 +2918,17 @@ details.card[open] > summary::after { transform: rotate(45deg); }
   function saveCheck() {
     const st = checkState();
     if (!st || !st.ok) { renderCheck(); $(st && st.okBal ? '#chkOpen' : '#chkBal').focus(); return; }
-    if (Math.abs(st.diff) < 0.005) return;
+    if (Math.abs(st.diff) < 0.005) {
+      S.plan.checkedOn = todayISO();
+      savePlanNow();
+      $('#chkBal').value = '';
+      $('#chkOpen').value = '';
+      render();
+      toast('Passt genau, es gibt nichts anzupassen.');
+      return;
+    }
     const before = carryState();
-    Object.assign(S.plan, { carryFrom: st.b.k, carryStart: round2(st.b.carry + st.diff), carrySet: todayISO() });
+    Object.assign(S.plan, { carryFrom: st.b.k, carryStart: round2(st.b.carry + st.diff), carrySet: todayISO(), checkedOn: todayISO() });
     savePlanNow();
     $('#chkBal').value = '';
     $('#chkOpen').value = '';
@@ -2893,12 +3020,14 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     });
 
     const per = S.ui.period;
-    const items = periodItems(per);
+    const q = (S.ui.q || '').trim();
+    const items = q ? searchItems(q) : periodItems(per);
+    $('#periodChips').hidden = !!q;
     const total = sum(items);
     $('#spendTotal').textContent = eur(total);
     const fixedSum = sum(items.filter(i => i.src === 'fixed'));
-    $('#spendMeta').textContent = (per === 'last30' ? 'in den letzten 30 Tagen' : 'im ' + monthName(per)) + ' · ' + items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + (fixedSum > 0 ? ' · davon fest ' + eur(fixedSum) : '');
-    const prevTotal = sum(prevItems(per));
+    $('#spendMeta').textContent = (q ? 'Treffer für „' + q + '“ in allen Monaten' : per === 'last30' ? 'in den letzten 30 Tagen' : 'im ' + monthName(per)) + ' · ' + items.length + (items.length === 1 ? ' Eintrag' : ' Einträge') + (fixedSum > 0 ? ' · davon fest ' + eur(fixedSum) : '');
+    const prevTotal = q ? 0 : sum(prevItems(per));
     const cmp = $('#spendCmp');
     if (prevTotal > 0 && items.length) {
       const dlt = (total - prevTotal) / prevTotal * 100;
@@ -2906,7 +3035,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       cmp.textContent = Math.abs(dlt) < 1 ? 'Etwa so viel wie ' + ref + '.' : PCT0.format(Math.abs(dlt)) + ' % ' + (dlt > 0 ? 'mehr' : 'weniger') + ' als ' + ref + '.';
       cmp.hidden = false;
     } else cmp.hidden = true;
-    const inc = incomeFor(per === 'last30' ? null : per);
+    const inc = q ? null : incomeFor(per === 'last30' ? null : per);
     const ie = $('#spendInc');
     if (inc && items.length) {
       // Wie viel noch frei ist, steht oben im Tagesbudget. Hier nur der Anteil am Netto.
@@ -2921,7 +3050,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     const sums = groupSum(items);
     const rows = Object.keys(sums).filter(k => sums[k] > 0).sort((a, b) => sums[b] - sums[a]);
     // Limits gelten pro Monat, deshalb nur bei einem Monat einzeichnen, nicht bei den letzten 30 Tagen
-    const budgets = per !== 'last30' && S.plan ? S.plan.budgets : {};
+    const budgets = !q && per !== 'last30' && S.plan ? S.plan.budgets : {};
     const maxV = Math.max(1, ...rows.map(k => Math.max(sums[k], budgets[k] || 0)));
     if (!rows.length) bars.append(h('p', { class: 'empty', text: 'Noch keine Ausgaben in diesem Zeitraum.' }));
     rows.forEach((k, idx) => {
@@ -2953,7 +3082,8 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       ul.append(expRow(it));
     });
     $('#expEmpty').hidden = sorted.length > 0;
-    renderExtras(per);
+    $('#expEmpty').textContent = q ? 'Nichts gefunden für „' + q + '“.' : 'Keine Ausgaben in diesem Zeitraum.';
+    if (q) $('#incCard').hidden = true; else renderExtras(per);
     renderRec();
   }
   function removeExtra(id) {
@@ -4182,10 +4312,10 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 
   /* ---------- Tabs ---------- */
   const NAV_TABS = ['ziel', 'ausgaben', 'rueckblick', 'depot', 'tipps'];
-  const TABS = NAV_TABS.concat(['einst']);
+  const TABS = NAV_TABS.concat(['einst', 'abschluss']);
   function setTab(t, focus) {
     if (TABS.indexOf(t) < 0) t = 'ziel';
-    if (t === 'einst' && S.ui.tab !== 'einst') S.ui.prevTab = S.ui.tab;
+    if (NAV_TABS.indexOf(t) < 0 && NAV_TABS.indexOf(S.ui.tab) >= 0) S.ui.prevTab = S.ui.tab;
     S.ui.tab = t;
     TABS.forEach(name => {
       $('#tab-' + name).hidden = name !== t;
@@ -4195,7 +4325,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       b.tabIndex = name === t ? 0 : -1;
     });
     if (focus && $('#tb-' + t)) $('#tb-' + t).focus();
-    if (t !== 'einst') { try { localStorage.setItem('sparplan.tab', t); } catch (e) { /* egal */ } }
+    if (NAV_TABS.indexOf(t) >= 0) { try { localStorage.setItem('sparplan.tab', t); } catch (e) { /* egal */ } }
     window.scrollTo(0, 0);
     render();
   }
@@ -4311,7 +4441,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     $('#fixForm').addEventListener('submit', e => { e.preventDefault(); submitFix(); });
     ['#fixDepot', '#fixCash', '#fixShares', '#fixSharesPaid'].forEach(sel => $(sel).addEventListener('input', () => { showErr('#fixErr', ''); resetFixConfirm(); updateFixPreview(); }));
     $('#fixCashSrc').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.ui.cashSrc = b.dataset.src; updateFixPreview(); }));
-    $('#monthBannerBtn').addEventListener('click', openDepotForm);
+    $('#monthBannerBtn').addEventListener('click', openClosing);
 
     // Plan bearbeiten
     const daySel = $('#autoDay');
@@ -5194,6 +5324,353 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     initSwipe();
   }
 
+  /* ======================================================================
+     Version 5: Suche, eigene Kategorien, Monatsabschluss, Abo-Radar
+     ====================================================================== */
+
+  /* ---------- Suche ---------- */
+  function searchItems(q) {
+    const nq = norm(q).trim();
+    const num = q.replace(/[\s€]/g, '').replace(/\./g, '');
+    const isNum = /^\d+(,\d{0,2})?$/.test(num);
+    return allExpenses().filter(i => {
+      if (i.ex) return false;
+      if (nq && (norm(i.text).indexOf(nq) >= 0 || norm(CAT[i.cat].name).indexOf(nq) >= 0)) return true;
+      return isNum && NUM2.format(i.amount).replace(/\./g, '').indexOf(num) >= 0;
+    });
+  }
+
+  /* ---------- Eigene Kategorien ---------- */
+  const customItems = () => CATS.filter(c => c.custom).map(c => ({ id: c.id, name: c.name }));
+  function applyCats(items) {
+    for (let i = CATS.length - 1; i >= 0; i--) if (CATS[i].custom) { delete CAT[CATS[i].id]; CATS.splice(i, 1); }
+    (Array.isArray(items) ? items : []).slice(0, 30).forEach(c => {
+      if (!c || !/^c_[a-z0-9]{4,20}$/.test(String(c.id)) || CAT[c.id]) return;
+      const name = String(c.name || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      if (!name) return;
+      const o = { id: c.id, name, custom: true };
+      CATS.splice(CATS.findIndex(x => x.id === 'sonstiges'), 0, o);
+      CAT[o.id] = o;
+    });
+    refreshCatSelects();
+  }
+  function refreshCatSelects() {
+    ['#expCat', '#recCat'].forEach(sel => {
+      const el = $(sel);
+      if (!el) return;
+      const cur = el.value;
+      Array.from(el.options).slice(1).forEach(o => o.remove());
+      CATS.forEach(c => el.append(h('option', { value: c.id, text: c.name })));
+      el.value = Array.from(el.options).some(o => o.value === cur) ? cur : 'auto';
+    });
+  }
+  const saveCats = () => persist(P.cats(), { items: customItems() });
+  function catUsage(id) {
+    let n = 0;
+    for (const k in S.months) S.months[k].items.forEach(i => { if (i.cat === id && !i.ex) n++; });
+    return n;
+  }
+  function renderCats() {
+    const custom = CATS.filter(c => c.custom);
+    $('#catSum').textContent = custom.length ? ' · ' + custom.length + ' eigene' : ' · eigene anlegen';
+    $('#catBuiltin').textContent = 'Fest dabei: ' + CATS.filter(c => !c.custom).map(c => c.name).join(', ') + '.';
+    const list = $('#catList');
+    if (list.contains(document.activeElement)) return;
+    list.hidden = !custom.length;
+    list.replaceChildren(...custom.map(c => {
+      const n = catUsage(c.id);
+      return h('li', { class: 'item rec-item' },
+        h('span', { class: 't', text: c.name }),
+        h('span', { class: 'meta', text: n ? n + (n === 1 ? ' Eintrag' : ' Einträge') : 'noch keine Einträge' }),
+        h('span', { class: 'amt' }),
+        h('span', { class: 'rec-actions' },
+          h('button', { type: 'button', class: 'linkbtn', 'aria-label': c.name + ' umbenennen', onclick: () => editCat(c.id) }, 'Umbenennen'),
+          iconBtn(c.name + ' löschen', () => deleteCat(c.id))));
+    }));
+  }
+  function catFormReset() {
+    S.ui.catEdit = null;
+    $('#catName').value = '';
+    $('#catFormTitle').textContent = 'Neue Kategorie';
+    $('#catSubmit').textContent = 'Hinzufügen';
+    $('#catCancel').hidden = true;
+    showErr('#catErr', '');
+  }
+  function editCat(id) {
+    const c = CAT[id];
+    if (!c || !c.custom) return;
+    S.ui.catEdit = id;
+    $('#catName').value = c.name;
+    $('#catFormTitle').textContent = '„' + c.name + '“ umbenennen';
+    $('#catSubmit').textContent = 'Speichern';
+    $('#catCancel').hidden = false;
+    $('#catName').focus();
+  }
+  function submitCat() {
+    const name = $('#catName').value.replace(/\s+/g, ' ').trim();
+    if (!name) { showErr('#catErr', 'Gib der Kategorie einen Namen, zum Beispiel Haustier.'); return; }
+    const taken = CATS.some(c => c.id !== S.ui.catEdit && c.name.toLowerCase() === name.toLowerCase());
+    if (taken) { showErr('#catErr', 'Diese Kategorie gibt es schon.'); return; }
+    const items = customItems();
+    if (S.ui.catEdit) {
+      const it = items.find(c => c.id === S.ui.catEdit);
+      if (it) it.name = name.slice(0, 30);
+      toast('Umbenannt in „' + name + '“');
+    } else {
+      if (items.length >= 30) { showErr('#catErr', 'Mehr als 30 eigene Kategorien gehen nicht.'); return; }
+      const a = new Uint8Array(6);
+      crypto.getRandomValues(a);
+      items.push({ id: 'c_' + Array.from(a).map(b => b.toString(36)).join('').replace(/[^a-z0-9]/g, '').slice(0, 10).padEnd(6, '0'), name: name.slice(0, 30) });
+      toast('Kategorie „' + name + '“ angelegt');
+    }
+    applyCats(items);
+    saveCats();
+    catFormReset();
+    render();
+  }
+  function deleteCat(id) {
+    const c = CAT[id];
+    if (!c || !c.custom) return;
+    const moved = [], movedFixed = [], touched = new Set(), rules = {};
+    for (const k in S.months) S.months[k].items.forEach(i => { if (i.cat === id) { i.cat = 'sonstiges'; moved.push(i.id); touched.add(k); } });
+    S.fixed.items.forEach(f => { if (f.cat === id) { f.cat = 'sonstiges'; movedFixed.push(f.id); } });
+    for (const k in S.rules.map) if (S.rules.map[k] === id) { rules[k] = id; delete S.rules.map[k]; }
+    const bud = S.plan && S.plan.budgets[id];
+    if (bud) delete S.plan.budgets[id];
+    const before = customItems();
+    applyCats(before.filter(x => x.id !== id));
+    saveCats();
+    touched.forEach(saveMonth);
+    if (movedFixed.length) saveFixed();
+    if (Object.keys(rules).length) saveRules();
+    if (bud) savePlanNow();
+    if (S.ui.catEdit === id) catFormReset();
+    render();
+    toast('„' + c.name + '“ gelöscht' + (moved.length ? ', die Einträge stehen jetzt unter Sonstiges.' : '.'), 'Rückgängig', () => {
+      applyCats(before);
+      saveCats();
+      const ids = new Set(moved), back = new Set();
+      for (const k in S.months) S.months[k].items.forEach(i => { if (ids.has(i.id)) { i.cat = id; back.add(k); } });
+      back.forEach(saveMonth);
+      S.fixed.items.forEach(f => { if (movedFixed.indexOf(f.id) >= 0) f.cat = id; });
+      if (movedFixed.length) saveFixed();
+      Object.assign(S.rules.map, rules);
+      if (Object.keys(rules).length) saveRules();
+      if (bud && S.plan) { S.plan.budgets[id] = bud; savePlanNow(); }
+      render();
+    });
+  }
+
+  /* ---------- Monatsabschluss ---------- */
+  function closingState() {
+    if (!S.plan || !isReady()) return null;
+    const now = todayDate(), day = now.getDate();
+    const k = day <= 7 ? prevKey(monthKeyOf(now)) : monthKeyOf(now);
+    const thr = isoOf(new Date(now.getFullYear(), now.getMonth(), day - 10));
+    const hasInc = incomeFor(monthKeyOf(now)) != null;
+    const s1 = (lastValueDate() || '') >= thr;
+    const s2 = !hasInc || (!!S.plan.checkedOn && S.plan.checkedOn >= thr);
+    const s3 = !!S.plan.lastExport && S.plan.lastExport >= thr;
+    return { k, window: day >= 27 || day <= 5, s1, s2, s3, hasInc, done: [s1, s2, s3].filter(Boolean).length, total: 3 };
+  }
+  function openClosing() {
+    if (!S.plan) return;
+    S.ui.abRedo = {};
+    const exp = expectedSplit();
+    $('#abDepot').value = '';
+    $('#abCash').value = exp && exp.cash != null ? NUM2.format(exp.cash) : '';
+    $('#abShares').value = '';
+    $('#abShares').placeholder = exp && exp.shares != null ? NUM2.format(exp.shares) + ' (letzter Stand)' : 'leer lassen, falls keine';
+    $('#abBal').value = '';
+    $('#abOpen').value = '';
+    ['#abErr1', '#abErr2'].forEach(s => showErr(s, ''));
+    $('#abPrev1').textContent = '';
+    $('#abPrev2').textContent = '';
+    setTab('abschluss');
+  }
+  function abSync1() {
+    $('#fixDepot').value = $('#abDepot').value;
+    $('#fixCash').value = $('#abCash').value;
+    $('#fixShares').value = $('#abShares').value;
+    S.ui.cashSrc = null;
+    S.ui.sharesSrc = null;
+    resetFixConfirm();
+    updateFixPreview();
+    showErr('#abErr1', '');
+    $('#abSave1').textContent = 'Übernehmen';
+    const f = readFix();
+    $('#abPrev1').textContent = f.depot != null && f.cash != null ? $('#fixPreview').textContent : '';
+  }
+  function abSave1() {
+    $('#fixDepot').value = $('#abDepot').value;
+    $('#fixCash').value = $('#abCash').value;
+    $('#fixShares').value = $('#abShares').value;
+    submitFix();
+    const err = $('#fixErr');
+    if (!err.hidden) {
+      showErr('#abErr1', err.textContent);
+      $('#abSave1').textContent = S.ui.fixConfirm ? 'Ja, übernehmen' : 'Übernehmen';
+      return;
+    }
+    showErr('#abErr1', '');
+    $('#abSave1').textContent = 'Übernehmen';
+    $('#abDepot').value = '';
+    $('#abShares').value = '';
+    $('#abPrev1').textContent = '';
+    S.ui.abRedo[1] = false;
+    render();
+  }
+  function abSync2() {
+    $('#chkBal').value = $('#abBal').value;
+    $('#chkOpen').value = $('#abOpen').value;
+    renderCheck();
+    const res = $('#chkRes');
+    $('#abPrev2').textContent = res.hidden ? '' : res.textContent;
+    showErr('#abErr2', $('#chkErr').hidden ? '' : $('#chkErr').textContent);
+  }
+  function abSave2() {
+    $('#chkBal').value = $('#abBal').value;
+    $('#chkOpen').value = $('#abOpen').value;
+    const st = checkState();
+    if (!st || !st.ok) { abSync2(); if ($('#abErr2').hidden) showErr('#abErr2', 'Trag den Kontostand vom Girokonto ein, zum Beispiel 1.250,40.'); return; }
+    saveCheck();
+    $('#abBal').value = '';
+    $('#abOpen').value = '';
+    $('#abPrev2').textContent = '';
+    S.ui.abRedo[2] = false;
+    render();
+  }
+  function renderClosing() {
+    const st = closingState();
+    if (!st) return;
+    const mName = MONTHS[Number(st.k.slice(5)) - 1];
+    $('#abTitle').textContent = 'Abschluss ' + mName;
+    $('#abIntro').textContent = st.done >= st.total
+      ? 'Alles erledigt. Dein ' + mName + ' ist abgeschlossen.'
+      : 'Drei kurze Schritte, dann ist dein ' + mName + ' sauber abgeschlossen. ' + st.done + ' von ' + st.total + ' erledigt.';
+    const redo = S.ui.abRedo || {};
+    const step = (n, done, doneText) => {
+      const num = $('#abN' + n);
+      num.textContent = done ? '✓' : String(n);
+      num.classList.toggle('done', done);
+      const open = !done || redo[n];
+      $('#abBody' + n).hidden = !open;
+      $('#abDone' + n).hidden = open;
+      $('#abDoneText' + n).textContent = doneText;
+    };
+    const lv = lastValueDate();
+    step(1, st.s1, st.s1 && lv ? 'Eingetragen am ' + DF_DATE.format(parseISO(lv)) + '.' : '');
+    step(2, st.s2, !st.hasInc ? 'Übersprungen, weil im Plan kein Netto eingetragen ist.' : st.s2 ? 'Abgeglichen am ' + DF_DATE.format(parseISO(S.plan.checkedOn)) + '.' : '');
+    $('#abNoInc').hidden = st.hasInc;
+    $('#abInc').hidden = !st.hasInc;
+    step(3, st.s3, st.s3 ? 'Gesichert am ' + DF_DATE.format(parseISO(S.plan.lastExport)) + '.' : '');
+    $('#abSave3').disabled = !isReady();
+    const c = calc();
+    $('#abSum').textContent = c ? rvSummaryText(monthReview(st.k, c)) : '';
+    $('#abFinish').hidden = st.done < st.total;
+  }
+
+  /* ---------- Abo-Radar ---------- */
+  const aboIgnored = () => { try { return JSON.parse(lsGet('finanzen.aboIgnore', '[]')) || []; } catch (e) { return []; } };
+  function aboRadar() {
+    const since = monthKeyOf(addMonthsDate(todayDate(), -6));
+    const groups = {};
+    allExpenses().forEach(i => {
+      if (i.ex || i.date.slice(0, 7) < since) return;
+      const k = norm(i.text).trim();
+      if (k.length < 2) return;
+      (groups[k] = groups[k] || []).push(i);
+    });
+    const ign = aboIgnored(), out = [];
+    for (const k in groups) {
+      const arr = groups[k].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      const months = new Set(arr.map(i => i.date.slice(0, 7)));
+      const fixed = arr.some(i => i.src === 'fixed') || S.fixed.items.some(f => norm(f.text).trim() === k);
+      if (!fixed && (months.size < 2 || arr.length > months.size * 1.5)) continue;
+      const amts = arr.map(i => i.amount), mn = Math.min(...amts), mx = Math.max(...amts);
+      const last = arr[arr.length - 1];
+      if (!fixed && mx > mn * 1.15 + 0.5 && last.cat !== 'abos') continue;
+      out.push({ key: k, name: last.text, amount: last.amount, months: months.size, last: last.date, cat: last.cat, fixed, ignored: ign.indexOf(k) >= 0 });
+    }
+    S.fixed.items.forEach(f => { const k = norm(f.text).trim(); if (!out.some(o => o.key === k)) out.push({ key: k, name: f.text, amount: f.amount, months: 0, last: null, cat: f.cat, fixed: true, ignored: false }); });
+    return out.sort((a, b) => b.amount - a.amount);
+  }
+  function aboToFixed(a) {
+    S.fixed.items.push({ id: newId().replace(/[^a-z0-9]/gi, '').slice(0, 24), text: a.name.slice(0, 80), amount: round2(a.amount), day: Math.min(31, Math.max(1, Number(a.last.slice(8)) || 1)), cat: a.cat, last: a.last.slice(0, 7) });
+    saveFixed();
+    haptic();
+    render();
+    toast(a.name + ' ist jetzt eine feste Ausgabe und wird jeden Monat eingetragen.');
+  }
+  function aboIgnore(key, on) {
+    let ign = aboIgnored().filter(k => k !== key);
+    if (on) ign.push(key);
+    if (key === '*') ign = [];
+    lsSet('finanzen.aboIgnore', JSON.stringify(ign.slice(-200)));
+    render();
+  }
+  function renderAbo() {
+    const card = $('#aboCard');
+    card.hidden = !(isReady() && S.plan);
+    if (card.hidden) return;
+    const all = aboRadar();
+    const open = all.filter(a => !a.fixed && !a.ignored), fixed = all.filter(a => a.fixed), ign = all.filter(a => a.ignored);
+    const monthly = round2([...open, ...fixed].reduce((t, a) => t + a.amount, 0));
+    $('#aboSum').textContent = monthly ? 'Wiederkehrend insgesamt ' + eur0(monthly) + ' im Monat' : '';
+    $('#aboIntro').textContent = open.length
+      ? 'Diese Ausgaben kommen jeden Monat wieder, sind aber noch keine festen Ausgaben. Brauchst du alles davon noch?'
+      : fixed.length ? 'Keine neuen wiederkehrenden Ausgaben gefunden.' : 'Noch nichts gefunden. Das Radar braucht Einträge aus mindestens zwei Monaten.';
+    $('#aboList').replaceChildren(...open.map(a => h('li', { class: 'item abo-item' },
+      h('span', { class: 't', text: a.name }),
+      h('span', { class: 'meta' },
+        a.months + ' Monate, zuletzt am ' + Number(a.last.slice(8)) + '.' + Number(a.last.slice(5, 7)) + '.',
+        h('button', { type: 'button', class: 'linkbtn', onclick: () => aboToFixed(a) }, 'Als feste Ausgabe'),
+        h('button', { type: 'button', class: 'linkbtn', onclick: () => aboIgnore(a.key, true) }, 'Ignorieren')),
+      h('span', { class: 'amt' }, eur(a.amount), h('small', { text: eur0(a.amount * 12) + ' im Jahr' })))));
+    const fx = $('#aboFixed');
+    fx.replaceChildren();
+    if (fixed.length) {
+      const sumF = round2(fixed.reduce((t, a) => t + a.amount, 0));
+      fx.append('Schon als feste Ausgaben eingetragen: ' + fixed.map(a => a.name).join(', ') + '. Zusammen ' + eur0(sumF) + ' im Monat, ' + eur0(sumF * 12) + ' im Jahr.');
+    }
+    fx.hidden = !fixed.length;
+    const ib = $('#aboIgnBtn');
+    ib.hidden = !ign.length;
+    ib.textContent = ign.length === 1 ? '1 ausgeblendete wieder zeigen' : ign.length + ' ausgeblendete wieder zeigen';
+  }
+
+  function renderV5(c) {
+    renderCats();
+    renderClosing();
+    renderAbo();
+    const q = (S.ui.q || '').trim();
+    $('#searchClear').hidden = !q;
+  }
+  function initV5() {
+    // Suche
+    const si = $('#expSearch');
+    si.addEventListener('input', () => { S.ui.q = si.value; render(); });
+    $('#searchClear').addEventListener('click', () => { si.value = ''; S.ui.q = ''; render(); si.focus(); });
+    // Kategorien
+    $('#catForm').addEventListener('submit', e => { e.preventDefault(); submitCat(); });
+    $('#catName').addEventListener('input', () => showErr('#catErr', ''));
+    $('#catCancel').addEventListener('click', catFormReset);
+    // Monatsabschluss
+    $('#abOpenRv').addEventListener('click', openClosing);
+    $('#abBack').addEventListener('click', () => setTab(S.ui.prevTab || 'ziel'));
+    ['#abDepot', '#abCash', '#abShares'].forEach(s => $(s).addEventListener('input', abSync1));
+    $('#abSave1').addEventListener('click', abSave1);
+    $('#abMore1').addEventListener('click', () => { setTab('ziel'); setTimeout(openDepotForm, 80); });
+    ['#abBal', '#abOpen'].forEach(s => $(s).addEventListener('input', abSync2));
+    $('#abSave2').addEventListener('click', abSave2);
+    $('#abIncBtn').addEventListener('click', () => openPlan('#planIncome'));
+    $('#abSave3').addEventListener('click', exportBackup);
+    $('#abFinish').addEventListener('click', () => { celebrate(); setTab(S.ui.prevTab || 'ziel'); toast('Monat abgeschlossen. Gut gemacht.'); });
+    document.querySelectorAll('[data-redo]').forEach(b => b.addEventListener('click', () => { S.ui.abRedo = S.ui.abRedo || {}; S.ui.abRedo[b.dataset.redo] = true; render(); }));
+    // Abo-Radar
+    $('#aboIgnBtn').addEventListener('click', () => aboIgnore('*', false));
+  }
+
   /* ---------- Speicher auf dem Gerät ---------- */
   // Alle Daten liegen als ein JSON-Objekt im Speicher des Browsers. Die Schnittstelle ist dieselbe wie beim
   // Claude-Speicher der alten Version (doc().set/delete, collection().onSnapshot), deshalb bleibt der Rest gleich.
@@ -5234,6 +5711,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
         delete: async () => { delete data[path]; flush(); }
       }),
       replaceAll: obj => { data = clone(obj); emit(); flush(); },
+      peek: path => clone(data[path]),
       reload: () => { try { data = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; emit(); } catch (e) { /* egal */ } }
     };
   })();
@@ -5272,7 +5750,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     return JSON.stringify({
       app: 'einnahmen-ausgaben', format: 1, exported: todayISO(),
       plan: S.plan, savings: { items: S.savings.items }, rules: { map: S.rules.map }, tips: S.tips,
-      fixed: { items: S.fixed.items }, extras: { items: S.extras.items }, depot: { items: S.depot.items }, months
+      fixed: { items: S.fixed.items }, extras: { items: S.extras.items }, depot: { items: S.depot.items }, cats: { items: customItems() }, months
     }, null, 1);
   }
   async function exportBackup() {
@@ -5293,6 +5771,10 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     try { o = JSON.parse(text); } catch (e) { return null; }
     if (!o || o.app !== 'einnahmen-ausgaben' || !o.months || typeof o.months !== 'object') return null;
     const out = {};
+    const prevCats = customItems();
+    const bCats = o.cats && Array.isArray(o.cats.items) ? o.cats.items : [];
+    applyCats(bCats);
+    if (customItems().length) out[P.cats()] = { items: customItems() };
     if (o.plan) out[P.plan()] = cleanPlan(o.plan);
     const sav = dedupe(cleanList(o.savings, cleanSaving));
     if (sav.length) out[P.savings()] = { items: sav };
@@ -5312,6 +5794,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       const items = cleanList(o.months[k], cleanExpense);
       if (items.length) { out[P.month(k)] = { items }; nExp += items.length; }
     });
+    applyCats(prevCats);
     return { data: out, nSav: sav.length, nExp, date: ISO_RE.test(String(o.exported)) ? DF_DATE.format(parseISO(o.exported)) : 'unbekannten Datum' };
   }
   let pendingImport = null;
@@ -5348,6 +5831,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
   function boot() {
     initUI();
     initFeatures();
+    initV5();
     render();
     S.downloads = Downloads;
     S.downloadsChecked = true;
@@ -5361,6 +5845,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     window.addEventListener('storage', e => { if (e.key === LS_KEY) LocalDB.reload(); });
     S.db = LocalDB;
     S.uid = 'local';
+    applyCats((LocalDB.peek(P.cats()) || {}).items);
     S.mode = 'db';
     subscribe();
     render();
