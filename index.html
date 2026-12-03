@@ -523,6 +523,11 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 .ab-done { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14.5px; color: var(--ink-2); }
 .ab-done .linkbtn { padding: 0; }
 .rv-actions { display: flex; justify-content: center; }
+.intro h2 { font-size: 26px; }
+.intro-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.intro-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; }
+.intro-steps b { font-weight: 600; }
+.intro-steps p { margin-top: 2px; font-size: 14.5px; color: var(--ink-2); }
 
 /* Abo-Radar */
 #dpGainTbl td.dp-up { color: var(--good); font-weight: 600; }
@@ -570,6 +575,20 @@ details.card[open] > summary::after { transform: rotate(45deg); }
   <main class="stack">
     <!-- ZIEL -->
     <section class="tab" id="tab-ziel" role="tabpanel" aria-labelledby="tb-ziel">
+      <article class="card intro" id="introCard" hidden>
+        <h2>Willkommen</h2>
+        <p class="hint">So funktioniert die App, in drei Schritten:</p>
+        <ol class="intro-steps">
+            <li><span class="ab-num">1</span><div><b>Sparziel anlegen</b><p>Wofür du sparst, wie viel und bis wann. Der Ring zeigt dir, wie weit du schon bist, und die App rechnet aus, wie viel du dafür im Monat brauchst.</p></div></li>
+            <li><span class="ab-num">2</span><div><b>Ausgaben eintragen</b><p>Tipp unten rechts auf das <b>+</b> und schreib zum Beispiel „Bäcker 3,80“. Die Kategorie erkennt die App selbst. Miete und Abos trägst du einmal als feste Ausgaben ein, danach bucht die App sie jeden Monat.</p></div></li>
+            <li><span class="ab-num">3</span><div><b>Einmal im Monat abschließen</b><p>Zum Monatsende erinnert dich die App: Depot und Tagesgeld eintragen, Kontostand abgleichen, Sicherung speichern. Das dauert zwei Minuten.</p></div></li>
+          </ol>
+        <p class="hint">Deine Daten bleiben nur auf diesem Gerät, nichts davon geht ins Internet. Das Auge oben rechts blendet alle Beträge aus, die Einstellungen findest du daneben.</p>
+        <div class="banner soft" id="introInstall" hidden>
+          <span>Leg die App zuerst auf deinen Home-Bildschirm und trag erst dann etwas ein. Auf dem iPhone hat die installierte App einen eigenen Speicher.</span>
+          <button class="btn small" type="button" id="introInstallBtn">So geht's</button>
+        </div>
+      </article>
       <article class="card" id="setupCard" hidden>
         <h2>Sparziel anlegen</h2>
         <p class="hint">Ein paar Angaben, dann rechnet der Plan los. Alles lässt sich später ändern.</p>
@@ -1159,7 +1178,19 @@ details.card[open] > summary::after { transform: rotate(45deg); }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 7 vom 3. Dezember 2026</p>
+          <p class="hint">App-Version 8 vom 3. Dezember 2026</p>
+        </div>
+      </details>
+
+      <details class="card fold" id="helpBox">
+        <summary>So funktioniert die App</summary>
+        <div class="data-body">
+          <ol class="intro-steps">
+            <li><span class="ab-num">1</span><div><b>Sparziel anlegen</b><p>Wofür du sparst, wie viel und bis wann. Der Ring zeigt dir, wie weit du schon bist, und die App rechnet aus, wie viel du dafür im Monat brauchst.</p></div></li>
+            <li><span class="ab-num">2</span><div><b>Ausgaben eintragen</b><p>Tipp unten rechts auf das <b>+</b> und schreib zum Beispiel „Bäcker 3,80“. Die Kategorie erkennt die App selbst. Miete und Abos trägst du einmal als feste Ausgaben ein, danach bucht die App sie jeden Monat.</p></div></li>
+            <li><span class="ab-num">3</span><div><b>Einmal im Monat abschließen</b><p>Zum Monatsende erinnert dich die App: Depot und Tagesgeld eintragen, Kontostand abgleichen, Sicherung speichern. Das dauert zwei Minuten.</p></div></li>
+          </ol>
+          <p class="hint">Weitere Bereiche: Unter „Rückblick“ siehst du jeden Monat und das ganze Jahr, unter „Depot“ deine Aktien und ETFs, unter „Tipps“ Sparideen und das Abo-Radar. Einträge löschst du, indem du sie nach links wischst.</p>
         </div>
       </details>
 
@@ -2036,6 +2067,8 @@ details.card[open] > summary::after { transform: rotate(45deg); }
   function renderZiel(c) {
     const ready = isReady();
     $('#setupCard').hidden = !(ready && !S.plan);
+    $('#introCard').hidden = !(ready && !S.plan);
+    $('#introInstall').hidden = isStandalone();
     $('#zielMain').hidden = ready && !S.plan;
     if (!c) {
       $('#savedNow').textContent = '–';
@@ -4700,6 +4733,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       toast('Die Anleitung findest du in den Einstellungen oben rechts.');
     });
     $('#homeCopy').addEventListener('click', copyHomeLink);
+    $('#introInstallBtn').addEventListener('click', () => $('#homeShow').click());
     $('#homeInstall').addEventListener('click', runInstallPrompt);
     $('#jsonExport').addEventListener('click', exportBackup);
     $('#jsonImportBtn').addEventListener('click', () => { const f = $('#jsonFile'); f.value = ''; f.click(); });
