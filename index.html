@@ -574,7 +574,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
         <h2>Sparziel anlegen</h2>
         <p class="hint">Ein paar Angaben, dann rechnet der Plan los. Alles lässt sich später ändern.</p>
         <form id="setupForm" class="form" novalidate>
-          <div class="field"><label for="setupName">Wofür sparst du?</label><input id="setupName" type="text" value="Traumauto" maxlength="60" autocomplete="off"></div>
+          <div class="field"><label for="setupName">Wofür sparst du?</label><input id="setupName" type="text" value="Mein Sparziel" maxlength="60" autocomplete="off"></div>
           <div class="row">
             <div class="field"><label for="setupTarget">Zielbetrag</label><div class="money"><input id="setupTarget" type="text" inputmode="decimal" value="150.000" autocomplete="off"></div></div>
             <div class="field"><label for="setupYears">In wie vielen Jahren?</label><input id="setupYears" type="text" inputmode="numeric" value="10" autocomplete="off"></div>
@@ -1159,7 +1159,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 6 vom 3. Dezember 2026</p>
+          <p class="hint">App-Version 7 vom 3. Dezember 2026</p>
         </div>
       </details>
 
@@ -1548,7 +1548,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
       .sort((x, y) => (x.from < y.from ? -1 : x.from > y.from ? 1 : 0))
       .slice(-24);
     return {
-      goalName: String(p.goalName || 'Traumauto').slice(0, 60),
+      goalName: String(p.goalName || 'Mein Sparziel').slice(0, 60),
       target: Math.max(1, num(p.target, 150000)),
       startDate: ISO_RE.test(String(p.startDate)) ? p.startDate : todayISO(),
       years: Math.min(50, Math.max(1, Math.round(num(p.years, 10)))),
@@ -4469,7 +4469,7 @@ details.card[open] > summary::after { transform: rotate(45deg); }
     // Plan anlegen
     $('#setupForm').addEventListener('submit', e => {
       e.preventDefault();
-      const name = $('#setupName').value.trim() || 'Sparziel';
+      const name = $('#setupName').value.trim() || 'Mein Sparziel';
       const target = parseEuro($('#setupTarget').value);
       const years = Math.round(parseFloat(String($('#setupYears').value).replace(',', '.')));
       const savedRaw = $('#setupSaved').value.trim();
