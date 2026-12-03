@@ -460,10 +460,15 @@ button, summary, .chip, .key { touch-action: manipulation; -webkit-user-select: 
 .haptic-sw { position: fixed; left: -200px; top: 0; opacity: 0; pointer-events: none; }
 
 /* Augen-Schalter */
-.top { position: relative; padding-right: 48px; }
-.eye { position: absolute; top: -6px; right: -8px; width: 44px; height: 44px; color: var(--ink-2); }
-.eye svg { width: 22px; height: 22px; }
-.eye[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-wash); }
+.top { position: relative; padding-right: 96px; min-height: 44px; }
+.top-actions { position: absolute; top: -4px; right: -8px; display: flex; gap: 2px; }
+.top-actions .iconbtn { width: 44px; height: 44px; color: var(--ink-2); }
+.top-actions svg { width: 22px; height: 22px; }
+.top-actions .iconbtn[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-wash); }
+.settings-head { display: flex; align-items: center; gap: 4px; padding-top: 2px; }
+.settings-head .iconbtn { margin-left: -8px; width: 44px; height: 44px; color: var(--ink); }
+.settings-head h2 { font-family: var(--font-num); font-size: 26px; font-weight: 600; line-height: 1.1; }
+#tab-einst details.card > summary { font-family: var(--font-num); font-size: 21px; font-weight: 600; color: var(--ink); }
 
 /* Sperre */
 html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { visibility: hidden; }
@@ -495,6 +500,14 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
 .item.swipe-ready { background: var(--bad-wash); }
 .item.swipe-ready .amt, .item.swipe-ready .t { color: var(--bad); }
 
+/* Meldungen über dem Plus-Knopf, aufklappbare Karten mit Pfeil */
+.toast { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+details.card > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary .fold-sum, details.card > summary .rec-sum { min-width: 0; margin-left: 0; }
+details.card > summary::after { content: ""; margin-left: auto; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s ease; }
+details.card[open] > summary::after { transform: rotate(45deg); }
+
 /* Feier */
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
 .confetti i { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; animation: fall 1.6s ease-in forwards; }
@@ -513,8 +526,10 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
 
 <div class="app">
   <header class="top">
-    <button class="iconbtn eye" id="hideBtn" type="button" aria-pressed="false" aria-label="Beträge ausblenden"></button>
-    <span class="eyebrow">Einnahmen- und Ausgabenübersicht</span>
+    <div class="top-actions">
+      <button class="iconbtn eye" id="hideBtn" type="button" aria-pressed="false" aria-label="Beträge ausblenden"></button>
+      <button class="iconbtn gear" id="setBtn" type="button" aria-pressed="false" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></button>
+    </div>
     <h1 id="goalName">Dein Sparziel</h1>
     <p class="sub" id="goalSub">Wird geladen …</p>
   </header>
@@ -605,7 +620,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
         </article>
 
         <article class="card">
-          <h2>Eintragen</h2>
+          <h2>Sparen eintragen</h2>
           <div class="seg seg3" role="radiogroup" aria-label="Was möchtest du eintragen?">
             <input type="radio" name="entryKind" id="kIn" value="in" checked><label for="kIn">Einzahlung</label>
             <input type="radio" name="entryKind" id="kOut" value="out"><label for="kOut">Abhebung</label>
@@ -662,48 +677,6 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
           <details class="tbl"><summary>Als Tabelle</summary><div class="tbl-wrap"><table id="chartTable"></table></div></details>
         </article>
 
-        <details class="card fold" id="planBox">
-          <summary>Dein Plan<span class="fold-sum" id="planSum"></span></summary>
-          <div class="data-body">
-          <div class="field"><label for="planName">Wofür sparst du?</label><input id="planName" type="text" maxlength="60" autocomplete="off"></div>
-          <div class="row">
-            <div class="field"><label for="planTarget">Zielbetrag heute</label><div class="money"><input id="planTarget" type="text" inputmode="decimal" autocomplete="off"></div></div>
-            <div class="field"><label for="planInfl">Preissteigerung p. a.</label><div class="pct"><input id="planInfl" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
-          </div>
-          <p class="hint" id="inflHint"></p>
-          <div class="field">
-            <span class="lbl" id="yearsLbl">In wie vielen Jahren?</span>
-            <div class="years" id="yearsChips" role="group" aria-labelledby="yearsLbl"></div>
-            <div class="yrs-custom"><label for="planYears">Andere Zahl:</label><input id="planYears" type="text" inputmode="numeric" autocomplete="off"><span>Jahre, gerechnet ab <span id="planStartLbl"></span></span></div>
-          </div>
-          <div class="row">
-            <div class="field"><label for="planMonthly">Sparrate pro Monat</label><div class="money"><input id="planMonthly" type="text" inputmode="decimal" placeholder="z. B. 500" autocomplete="off"></div></div>
-            <div class="field"><label for="planReturn">Rendite pro Jahr</label><div class="pct"><input id="planReturn" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
-          </div>
-          <div class="next-rate">
-            <p class="hint" id="nextRateInfo" hidden></p>
-            <details class="more" id="nextRateMore">
-              <summary>Sparrate ab einem späteren Monat ändern</summary>
-              <div class="row more-body">
-                <div class="field"><label for="nextRateFrom">Ab</label><select id="nextRateFrom"></select></div>
-                <div class="field"><label for="nextRateAmt">Neue Sparrate</label><div class="money"><input id="nextRateAmt" type="text" inputmode="decimal" placeholder="z. B. 560" autocomplete="off"></div></div>
-              </div>
-              <p class="hint">Bis dahin rechnet die App weiter mit deiner jetzigen Sparrate. Am Monatsanfang stellt sie von selbst um. Den Dauerauftrag bei deiner Bank musst du selbst ändern.</p>
-              <p class="err" id="nextRateErr" hidden></p>
-              <button class="btn" type="button" id="nextRateSave">Vormerken</button>
-            </details>
-          </div>
-          <p class="hint" id="avgInfo" hidden></p>
-          <p class="hint">Die Rendite ist nur eine Annahme für die Prognose, Kurse können auch fallen. Mit 0 % rechnest du auf der sicheren Seite. Was dein Depot wirklich wert ist, trägst du oben unter „Eintragen“ bei „Depotwert“ ein.</p>
-          <div class="auto">
-            <div class="switch"><label for="autoOn">Sparrate jeden Monat eintragen</label><input id="autoOn" type="checkbox" role="switch"></div>
-            <div class="auto-day"><label for="autoDay">am</label><select id="autoDay"></select><span>jedes Monats</span></div>
-            <p class="hint" id="autoHint"></p>
-          </div>
-          <div class="field"><label for="planIncome">Netto-Einkommen pro Monat <span class="opt">(optional)</span></label><div class="money"><input id="planIncome" type="text" inputmode="decimal" placeholder="z. B. 1.200" autocomplete="off"></div><p class="hint">Damit zeigen die Tipps, was nach deinen Ausgaben übrig bleibt.</p></div>
-          </div>
-        </details>
-
         <article class="card">
           <h2>Einträge</h2>
           <ul class="list" id="savList"></ul>
@@ -711,47 +684,6 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
           <p class="empty" id="savEmpty" hidden>Noch nichts eingetragen. Oben kannst du deine erste Einzahlung erfassen.</p>
         </article>
 
-        <details class="card" id="homeBox">
-          <summary>Als App auf den Startbildschirm</summary>
-          <div class="data-body">
-            <ol class="home-steps" id="homeSteps"></ol>
-            <div class="linkbox"><code id="homeUrl"></code><button class="btn secondary small" type="button" id="homeCopy">Link kopieren</button></div>
-            <p class="hint" id="homeNote"></p><button class="btn" type="button" id="homeInstall" hidden>Jetzt installieren</button>
-          </div>
-        </details>
-
-        <details class="card" id="dataBox">
-          <summary>Daten und Sicherung</summary>
-          <div class="data-body">
-            <p class="hint">Deine Daten liegen nur auf diesem Gerät, nichts davon geht ins Internet. Mach ab und zu eine Sicherung. Ohne sie sind die Daten weg, wenn du das Handy wechselst oder die App löschst.</p>
-            <h3>Sicherungsdatei</h3>
-            <p class="hint">Enthält alles und lässt sich hier wieder laden, zum Beispiel auf einem neuen Handy. So holst du auch deine Daten aus der Claude-Version rüber: dort unter „Daten und Sicherung“ die Sicherungsdatei speichern und hier laden.</p>
-            <div class="btnrow"><button class="btn secondary" id="jsonExport" type="button">Sicherung speichern</button><button class="btn secondary" id="jsonImportBtn" type="button">Sicherung laden</button></div>
-            <input type="file" id="jsonFile" accept="application/json,.json" hidden>
-            <div class="confirm" id="importConfirm" hidden>
-              <p id="importText"></p>
-              <div class="btnrow"><button class="btn danger" id="importYes" type="button">Ja, ersetzen</button><button class="btn secondary" id="importNo" type="button">Abbrechen</button></div>
-            </div>
-            <p class="hint" id="jsonHint"></p>
-            <h3 class="data-h">Excel-Datei</h3>
-            <p class="hint">Zum Anschauen am Rechner: dein Plan, alle Einzahlungen und Ausgaben, die festen Ausgaben und eine Übersicht pro Monat. Laden kann die App diese Datei nicht, dafür ist die Sicherungsdatei da.</p>
-            <button class="btn secondary" id="exportBtn" type="button" hidden>Als Excel-Datei speichern</button>
-            <p class="hint" id="exportHint"></p>
-            <h3 class="data-h">Erinnerung</h3>
-            <div class="auto-day"><label for="backupEvery">An die Sicherung erinnern alle</label><select id="backupEvery"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option><option value="0">nie</option></select></div>
-            <h3 class="data-h">App-Sperre</h3>
-            <div class="switch"><label for="lockOn">Mit Code sperren</label><input id="lockOn" type="checkbox" role="switch"></div>
-            <p class="hint" id="lockInfo"></p>
-            <button class="btn secondary small" type="button" id="lockChange" hidden>Code ändern</button>
-            <h3 class="data-h">Löschen</h3>
-            <button class="btn secondary danger-text" id="resetBtn" type="button">Alles löschen</button>
-            <div class="confirm" id="resetConfirm" hidden>
-              <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
-              <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
-            </div>
-            <p class="hint">App-Version 2 vom 3. Dezember 2026</p>
-          </div>
-        </details>
       </div>
     </section>
 
@@ -800,8 +732,9 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
           <button class="btn secondary" type="button" id="dayIncBtn">Netto eintragen</button>
         </div>
       </article>
-      <article class="card">
-        <h2>Eintragen</h2>
+      <details class="card fold" id="expBox">
+        <summary>Mit Datum oder als Einnahme eintragen</summary>
+        <div class="data-body">
         <div class="seg" role="radiogroup" aria-label="Ausgabe oder Einnahme">
           <input type="radio" name="expKind" id="ekOut" value="out" checked><label for="ekOut">Ausgabe</label>
           <input type="radio" name="expKind" id="ekIn" value="in"><label for="ekIn">Einnahme</label>
@@ -821,21 +754,6 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
           </details>
           <p class="err" id="expErr" hidden></p>
         </form>
-      </article>
-
-      <details class="card fold" id="csvCard">
-        <summary>Kontoauszug einlesen</summary>
-        <div class="data-body">
-          <p class="hint" id="csvHint">Exportier in deiner Banking-App die Umsätze als CSV-Datei und wähl sie hier aus. Die App zeigt dir, was noch fehlt, und du übernimmst es mit einem Tipp. Die Datei verlässt dein Handy nicht.</p>
-          <input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden>
-          <div class="btnrow"><button class="btn secondary" type="button" id="csvBtn">CSV-Datei auswählen</button></div>
-          <p class="status" id="csvStatus" aria-live="polite" hidden></p>
-          <div class="stack" id="csvOut" hidden>
-            <p class="check-res" id="csvSummary"></p>
-            <ul class="list scan-list" id="csvNew"></ul>
-            <div class="btnrow"><button class="btn" type="button" id="csvApply">Übernehmen</button><button class="btn secondary" type="button" id="csvDiscard">Verwerfen</button></div>
-            <details class="more" id="csvKnownBox" hidden><summary id="csvKnownSum"></summary><ul class="list scan-list" id="csvKnown"></ul></details>
-          </div>
         </div>
       </details>
 
@@ -844,25 +762,6 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
         <div class="lim-bars" id="limBars"></div>
         <div class="budgets" id="budgetEditor" hidden></div>
       </article>
-
-      <details class="card rec" id="recBox">
-        <summary>Feste Ausgaben<span class="rec-sum" id="recSum"></span></summary>
-        <div class="data-body">
-          <p class="hint">Miete, Handyvertrag, Abos und alles, was jeden Monat gleich abgeht. Der Plan trägt es am jeweiligen Tag automatisch ein. Änderst du einen Betrag, gilt er ab der nächsten Buchung.</p>
-          <ul class="list" id="recList"></ul>
-          <form id="recForm" class="form" novalidate>
-            <h3 id="recFormTitle">Neue feste Ausgabe</h3>
-            <div class="field"><label for="recText">Wofür?</label><input id="recText" type="text" maxlength="80" placeholder="z. B. Miete, Handyvertrag, Netflix" autocomplete="off"></div>
-            <div class="row">
-              <div class="field"><label for="recAmount">Betrag pro Monat</label><div class="money"><input id="recAmount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
-              <div class="field"><label for="recDay">Abbuchung am</label><select id="recDay"></select></div>
-            </div>
-            <div class="field"><label for="recCat">Kategorie</label><select id="recCat"><option value="auto">Automatisch erkennen</option></select></div>
-            <p class="err" id="recErr" hidden></p>
-            <div class="btnrow"><button class="btn" type="submit" id="recSubmit">Hinzufügen</button><button class="btn secondary" type="button" id="recCancel" hidden>Abbrechen</button></div>
-          </form>
-        </div>
-      </details>
 
       <div class="chips" id="periodChips" role="group" aria-label="Zeitraum"></div>
 
@@ -1010,6 +909,131 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
       </article>
       <div class="sec-head"><h2>Wo du sparen kannst</h2><p class="hint">Aus deinen Ausgaben der letzten 30 Tage.</p></div>
       <div class="stack" id="tipList"></div>
+    </section>
+    <!-- EINSTELLUNGEN -->
+    <section class="tab" id="tab-einst" aria-labelledby="einstTitle" hidden>
+      <div class="settings-head">
+        <button class="iconbtn" type="button" id="setBack" aria-label="Zurück"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <h2 id="einstTitle">Einstellungen</h2>
+      </div>
+      <details class="card fold" id="planBox">
+        <summary>Dein Plan<span class="fold-sum" id="planSum"></span></summary>
+        <div class="data-body">
+        <div class="field"><label for="planName">Wofür sparst du?</label><input id="planName" type="text" maxlength="60" autocomplete="off"></div>
+        <div class="row">
+          <div class="field"><label for="planTarget">Zielbetrag heute</label><div class="money"><input id="planTarget" type="text" inputmode="decimal" autocomplete="off"></div></div>
+          <div class="field"><label for="planInfl">Preissteigerung p. a.</label><div class="pct"><input id="planInfl" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
+        </div>
+        <p class="hint" id="inflHint"></p>
+        <div class="field">
+          <span class="lbl" id="yearsLbl">In wie vielen Jahren?</span>
+          <div class="years" id="yearsChips" role="group" aria-labelledby="yearsLbl"></div>
+          <div class="yrs-custom"><label for="planYears">Andere Zahl:</label><input id="planYears" type="text" inputmode="numeric" autocomplete="off"><span>Jahre, gerechnet ab <span id="planStartLbl"></span></span></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="planMonthly">Sparrate pro Monat</label><div class="money"><input id="planMonthly" type="text" inputmode="decimal" placeholder="z. B. 500" autocomplete="off"></div></div>
+          <div class="field"><label for="planReturn">Rendite pro Jahr</label><div class="pct"><input id="planReturn" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
+        </div>
+        <div class="next-rate">
+          <p class="hint" id="nextRateInfo" hidden></p>
+          <details class="more" id="nextRateMore">
+            <summary>Sparrate ab einem späteren Monat ändern</summary>
+            <div class="row more-body">
+              <div class="field"><label for="nextRateFrom">Ab</label><select id="nextRateFrom"></select></div>
+              <div class="field"><label for="nextRateAmt">Neue Sparrate</label><div class="money"><input id="nextRateAmt" type="text" inputmode="decimal" placeholder="z. B. 560" autocomplete="off"></div></div>
+            </div>
+            <p class="hint">Bis dahin rechnet die App weiter mit deiner jetzigen Sparrate. Am Monatsanfang stellt sie von selbst um. Den Dauerauftrag bei deiner Bank musst du selbst ändern.</p>
+            <p class="err" id="nextRateErr" hidden></p>
+            <button class="btn" type="button" id="nextRateSave">Vormerken</button>
+          </details>
+        </div>
+        <p class="hint" id="avgInfo" hidden></p>
+        <p class="hint">Die Rendite ist nur eine Annahme für die Prognose, Kurse können auch fallen. Mit 0 % rechnest du auf der sicheren Seite. Was dein Depot wirklich wert ist, trägst du oben unter „Eintragen“ bei „Depotwert“ ein.</p>
+        <div class="auto">
+          <div class="switch"><label for="autoOn">Sparrate jeden Monat eintragen</label><input id="autoOn" type="checkbox" role="switch"></div>
+          <div class="auto-day"><label for="autoDay">am</label><select id="autoDay"></select><span>jedes Monats</span></div>
+          <p class="hint" id="autoHint"></p>
+        </div>
+        <div class="field"><label for="planIncome">Netto-Einkommen pro Monat <span class="opt">(optional)</span></label><div class="money"><input id="planIncome" type="text" inputmode="decimal" placeholder="z. B. 1.200" autocomplete="off"></div><p class="hint">Damit zeigen die Tipps, was nach deinen Ausgaben übrig bleibt.</p></div>
+        </div>
+      </details>
+
+      <details class="card rec" id="recBox">
+        <summary>Feste Ausgaben<span class="rec-sum" id="recSum"></span></summary>
+        <div class="data-body">
+          <p class="hint">Miete, Handyvertrag, Abos und alles, was jeden Monat gleich abgeht. Der Plan trägt es am jeweiligen Tag automatisch ein. Änderst du einen Betrag, gilt er ab der nächsten Buchung.</p>
+          <ul class="list" id="recList"></ul>
+          <form id="recForm" class="form" novalidate>
+            <h3 id="recFormTitle">Neue feste Ausgabe</h3>
+            <div class="field"><label for="recText">Wofür?</label><input id="recText" type="text" maxlength="80" placeholder="z. B. Miete, Handyvertrag, Netflix" autocomplete="off"></div>
+            <div class="row">
+              <div class="field"><label for="recAmount">Betrag pro Monat</label><div class="money"><input id="recAmount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+              <div class="field"><label for="recDay">Abbuchung am</label><select id="recDay"></select></div>
+            </div>
+            <div class="field"><label for="recCat">Kategorie</label><select id="recCat"><option value="auto">Automatisch erkennen</option></select></div>
+            <p class="err" id="recErr" hidden></p>
+            <div class="btnrow"><button class="btn" type="submit" id="recSubmit">Hinzufügen</button><button class="btn secondary" type="button" id="recCancel" hidden>Abbrechen</button></div>
+          </form>
+        </div>
+      </details>
+
+      <details class="card fold" id="csvCard">
+        <summary>Kontoauszug einlesen</summary>
+        <div class="data-body">
+          <p class="hint" id="csvHint">Exportier in deiner Banking-App die Umsätze als CSV-Datei und wähl sie hier aus. Die App zeigt dir, was noch fehlt, und du übernimmst es mit einem Tipp. Die Datei verlässt dein Handy nicht.</p>
+          <input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden>
+          <div class="btnrow"><button class="btn secondary" type="button" id="csvBtn">CSV-Datei auswählen</button></div>
+          <p class="status" id="csvStatus" aria-live="polite" hidden></p>
+          <div class="stack" id="csvOut" hidden>
+            <p class="check-res" id="csvSummary"></p>
+            <ul class="list scan-list" id="csvNew"></ul>
+            <div class="btnrow"><button class="btn" type="button" id="csvApply">Übernehmen</button><button class="btn secondary" type="button" id="csvDiscard">Verwerfen</button></div>
+            <details class="more" id="csvKnownBox" hidden><summary id="csvKnownSum"></summary><ul class="list scan-list" id="csvKnown"></ul></details>
+          </div>
+        </div>
+      </details>
+
+      <details class="card" id="dataBox">
+        <summary>Daten und Sicherung</summary>
+        <div class="data-body">
+          <p class="hint">Deine Daten liegen nur auf diesem Gerät, nichts davon geht ins Internet. Mach ab und zu eine Sicherung. Ohne sie sind die Daten weg, wenn du das Handy wechselst oder die App löschst.</p>
+          <h3>Sicherungsdatei</h3>
+          <p class="hint">Enthält alles und lässt sich hier wieder laden, zum Beispiel auf einem neuen Handy. So holst du auch deine Daten aus der Claude-Version rüber: dort unter „Daten und Sicherung“ die Sicherungsdatei speichern und hier laden.</p>
+          <div class="btnrow"><button class="btn secondary" id="jsonExport" type="button">Sicherung speichern</button><button class="btn secondary" id="jsonImportBtn" type="button">Sicherung laden</button></div>
+          <input type="file" id="jsonFile" accept="application/json,.json" hidden>
+          <div class="confirm" id="importConfirm" hidden>
+            <p id="importText"></p>
+            <div class="btnrow"><button class="btn danger" id="importYes" type="button">Ja, ersetzen</button><button class="btn secondary" id="importNo" type="button">Abbrechen</button></div>
+          </div>
+          <p class="hint" id="jsonHint"></p>
+          <h3 class="data-h">Excel-Datei</h3>
+          <p class="hint">Zum Anschauen am Rechner: dein Plan, alle Einzahlungen und Ausgaben, die festen Ausgaben und eine Übersicht pro Monat. Laden kann die App diese Datei nicht, dafür ist die Sicherungsdatei da.</p>
+          <button class="btn secondary" id="exportBtn" type="button" hidden>Als Excel-Datei speichern</button>
+          <p class="hint" id="exportHint"></p>
+          <h3 class="data-h">Erinnerung</h3>
+          <div class="auto-day"><label for="backupEvery">An die Sicherung erinnern alle</label><select id="backupEvery"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option><option value="0">nie</option></select></div>
+          <h3 class="data-h">App-Sperre</h3>
+          <div class="switch"><label for="lockOn">Mit Code sperren</label><input id="lockOn" type="checkbox" role="switch"></div>
+          <p class="hint" id="lockInfo"></p>
+          <button class="btn secondary small" type="button" id="lockChange" hidden>Code ändern</button>
+          <h3 class="data-h">Löschen</h3>
+          <button class="btn secondary danger-text" id="resetBtn" type="button">Alles löschen</button>
+          <div class="confirm" id="resetConfirm" hidden>
+            <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
+            <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
+          </div>
+          <p class="hint">App-Version 3 vom 3. Dezember 2026</p>
+        </div>
+      </details>
+
+      <details class="card" id="homeBox">
+        <summary>Als App auf den Startbildschirm</summary>
+        <div class="data-body">
+          <ol class="home-steps" id="homeSteps"></ol>
+          <div class="linkbox"><code id="homeUrl"></code><button class="btn secondary small" type="button" id="homeCopy">Link kopieren</button></div>
+          <p class="hint" id="homeNote"></p><button class="btn" type="button" id="homeInstall" hidden>Jetzt installieren</button>
+        </div>
+      </details>
     </section>
   </main>
 </div>
@@ -1996,7 +2020,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
 
     // Verlauf
     if (!$('#tab-ziel').hidden) drawChart(c);
-    let note = 'Trag unter „Dein Plan“ eine Sparrate ein, dann zeigt die gestrichelte Linie, wann du am Ziel bist.';
+    let note = 'Trag in den Einstellungen unter „Dein Plan“ eine Sparrate ein, dann zeigt die gestrichelte Linie, wann du am Ziel bist.';
     if (c.baseRate) note = 'Prognose mit ' + (c.rate ? 'deiner Sparrate von ' : 'deinem Schnitt von ') + eur0(c.baseRate) + ' im Monat' + (c.p.returnPct ? ' und ' + PCT1.format(c.p.returnPct) + ' % Rendite' : '') + '.';
     if (c.infl) note += ' Die Linie für das Ziel steigt mit ' + PCT1.format(c.infl) + ' % Preissteigerung im Jahr.';
     $('#chartNote').textContent = note;
@@ -2300,6 +2324,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     showErr('#fixErr', '');
   }
   function openPlan(focusSel) {
+    if (S.ui.tab !== 'einst') { setTab('einst'); setTimeout(() => openPlan(focusSel), 60); return; }
     const box = $('#planBox');
     box.open = true;
     const el = focusSel ? $(focusSel) : box;
@@ -3774,7 +3799,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     const b = t => h('b', { text: t });
     if (c) {
       if (c.reached) out.textContent = 'Du hast dein Ziel schon erreicht.';
-      else if (!c.baseRate) out.textContent = 'Trag im Bereich „Ziel“ unter „Dein Plan“ ein, wie viel du pro Monat sparen willst. Dann siehst du hier, was ein paar Euro mehr ausmachen.';
+      else if (!c.baseRate) out.textContent = 'Trag in den Einstellungen unter „Dein Plan“ ein, wie viel du pro Monat sparen willst. Dann siehst du hier, was ein paar Euro mehr ausmachen.';
       else {
         const m0 = c.mGoalBase, m1 = goalMonths(c, c.B, c.baseRate + extra);
         if (!extra) out.append('Mit ' + eur0(c.baseRate) + ' im Monat bist du ', b(isFinite(m0) ? doneLabel(m0) : 'erst in über 100 Jahren'), ' fertig.');
@@ -4139,21 +4164,25 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
   }
 
   /* ---------- Tabs ---------- */
-  const TABS = ['ziel', 'ausgaben', 'rueckblick', 'depot', 'tipps'];
+  const NAV_TABS = ['ziel', 'ausgaben', 'rueckblick', 'depot', 'tipps'];
+  const TABS = NAV_TABS.concat(['einst']);
   function setTab(t, focus) {
     if (TABS.indexOf(t) < 0) t = 'ziel';
+    if (t === 'einst' && S.ui.tab !== 'einst') S.ui.prevTab = S.ui.tab;
     S.ui.tab = t;
     TABS.forEach(name => {
       $('#tab-' + name).hidden = name !== t;
       const b = $('#tb-' + name);
+      if (!b) return;
       b.setAttribute('aria-selected', String(name === t));
       b.tabIndex = name === t ? 0 : -1;
     });
-    if (focus) $('#tb-' + t).focus();
-    try { localStorage.setItem('sparplan.tab', t); } catch (e) { /* egal */ }
+    if (focus && $('#tb-' + t)) $('#tb-' + t).focus();
+    if (t !== 'einst') { try { localStorage.setItem('sparplan.tab', t); } catch (e) { /* egal */ } }
     window.scrollTo(0, 0);
     render();
   }
+
 
   /* ---------- Formulare und Bedienung ---------- */
   function readPlanForm() {
@@ -4204,8 +4233,8 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     document.querySelectorAll('.tabbar [role="tab"]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('.tb-in').addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const i = TABS.indexOf(S.ui.tab);
-      setTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length], true);
+      const i = Math.max(0, NAV_TABS.indexOf(S.ui.tab));
+      setTab(NAV_TABS[(i + (e.key === 'ArrowRight' ? 1 : NAV_TABS.length - 1)) % NAV_TABS.length], true);
     });
 
     // Plan anlegen
@@ -4331,7 +4360,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     $('#resetYes').addEventListener('click', doReset);
 
     // Tagesbudget ohne Netto: direkt zum Feld im Plan
-    $('#dayIncBtn').addEventListener('click', () => { setTab('ziel'); setTimeout(() => openPlan('#planIncome'), 60); });
+    $('#dayIncBtn').addEventListener('click', () => openPlan('#planIncome'));
     $('#dayReset').addEventListener('click', resetCarry);
     ['#chkBal', '#chkOpen'].forEach(id => {
       $(id).addEventListener('input', renderCheck);
@@ -4424,6 +4453,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     // Startbildschirm
     $('#homeShow').addEventListener('click', () => {
       if (installEvt) { runInstallPrompt(); return; }
+      setTab('einst');
       const box = $('#homeBox');
       box.open = true;
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4432,7 +4462,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     $('#homeHide').addEventListener('click', () => {
       try { localStorage.setItem('sparplan.home', 'off'); } catch (e) { /* egal */ }
       $('#homeBanner').hidden = true;
-      toast('Die Anleitung findest du weiter unten unter „Als App auf den Startbildschirm“.');
+      toast('Die Anleitung findest du in den Einstellungen oben rechts.');
     });
     $('#homeCopy').addEventListener('click', copyHomeLink);
     $('#homeInstall').addEventListener('click', runInstallPrompt);
@@ -4627,7 +4657,7 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     lsSet(LOCK_KEY, null);
     try { LocalDB.replaceAll({}); } catch (e) { /* egal */ }
     hideLock();
-    setTab('ziel');
+    setTab('einst');
     toast('Alles auf diesem Gerät gelöscht. Lade jetzt deine letzte Sicherung.');
     setTimeout(() => { const box = $('#dataBox'); box.open = true; box.scrollIntoView({ block: 'start' }); }, 300);
   }
@@ -5077,9 +5107,15 @@ html.locked .app, html.locked .tabbar, html.locked .fab, html.locked .toast { vi
     renderCsv();
     renderYear(c);
     if (wantQuick && isReady() && S.plan) { wantQuick = false; openQuick(); }
+    $('#setBtn').setAttribute('aria-pressed', String(S.ui.tab === 'einst'));
+    // Immer nur der wichtigste Hinweis oben: Depotwert zum Monatsende, dann Sicherung, dann Installation
+    let shown = false;
+    ['#monthBanner', '#backupBanner', '#homeBanner'].forEach(sel => { const el = $(sel); if (!el.hidden) { if (shown) el.hidden = true; shown = true; } });
   }
   function initFeatures() {
     document.documentElement.classList.toggle('hide-amounts', HIDE);
+    $('#setBtn').addEventListener('click', () => setTab(S.ui.tab === 'einst' ? (S.ui.prevTab || 'ziel') : 'einst'));
+    $('#setBack').addEventListener('click', () => setTab(S.ui.prevTab || 'ziel'));
     $('#hideBtn').addEventListener('click', () => setHide(!HIDE));
 
     // Sicherung
