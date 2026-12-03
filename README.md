@@ -27,6 +27,16 @@ Die Daten liegen nur im Speicher des Browsers auf diesem Gerät. Wer die App lö
 braucht eine Sicherungsdatei. Die App erinnert nach dem Eintragen des Depotwerts daran, wenn die letzte
 Sicherung länger als 25 Tage her ist.
 
+## Funktionen ab Version 2
+
+- **Beträge ausblenden:** Auge oben rechts, an und aus mit einem Tipp.
+- **App-Sperre:** vierstelliger Code unter „Daten und Sicherung“. Schützt vor Blicken, verschlüsselt aber nicht.
+- **Sicherungs-Erinnerung:** alle 7, 14 oder 30 Tage, einstellbar unter „Daten und Sicherung“.
+- **Schnell-Eintrag:** Plus-Knopf unten rechts. Auf Android auch per langem Druck aufs App-Symbol.
+- **Kontoauszug einlesen:** CSV-Export der Bank unter „Ausgaben“ laden, die App gleicht ab, was fehlt.
+- **Wischen zum Löschen:** Einträge nach links wischen, danach lässt sich das Löschen rückgängig machen.
+- **Jahresrückblick:** unten im Bereich „Rückblick“.
+
 ## Änderungen veröffentlichen
 
 Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v1'` hochzählen (`v2`, `v3` …).
