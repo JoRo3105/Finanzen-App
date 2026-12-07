@@ -99,7 +99,7 @@ main{max-width:1180px;margin:0 auto;padding:16px max(16px,4vw) calc(140px + env(
 /* Sätze */
 .tracker{margin-top:16px;background:var(--panel);border-radius:18px;padding:16px}
 .dots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.dot{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--soft);transition:background .25s,border-color .25s,color .25s}
+.dot{background:none;padding:0;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--soft);transition:background .25s,border-color .25s,color .25s}
 .dot.done{background:var(--ora);border-color:var(--ora);color:#fff}
 .dot.now{border-color:var(--ora);color:var(--ink);animation:breathe 2s ease-in-out infinite}
 @keyframes breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ora) 40%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ora) 0%,transparent)}}
@@ -169,6 +169,33 @@ ul.watch li::marker{color:var(--ora)}
 .fin table{width:100%;border-collapse:collapse;margin:16px 0}
 .fin td{border-bottom:1px solid var(--line);padding:10px 4px;vertical-align:top}
 .fin td:last-child{text-align:right;color:var(--soft)}
+/* Verlauf und Sicherung */
+.best{font-size:15px;margin:0 0 8px}
+.exhist{list-style:none;margin:0;padding:0}
+.exhist li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.exhist li span:first-child{color:var(--soft)}
+.exhist li.empty{display:block;color:var(--soft);border:0;padding:0}
+details.h{border-bottom:1px solid var(--line)}
+details.h summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 0;cursor:pointer}
+details.h summary::-webkit-details-marker{display:none}
+details.h summary small{color:var(--soft);white-space:nowrap;font-size:14px}
+details.h summary::after{content:"›";color:var(--soft);font-size:22px;line-height:1;transition:transform .2s}
+details.h[open] summary::after{transform:rotate(90deg)}
+details.h summary span{margin-right:auto}
+details.h table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:4px}
+details.h td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
+details.h td:last-child{text-align:right;color:var(--soft);padding-left:10px}
+.del{border:0;background:none;color:var(--ora);font-weight:600;padding:0;min-height:44px}
+.sec,.more{border:1px solid var(--line);background:none;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600}
+.more{margin-top:10px;width:100%}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.btnrow .sec{flex:1 1 140px}
+.small{font-size:14px;margin:0}
+.remind{background:var(--panel);border-left:4px solid var(--ora);border-radius:12px;padding:12px 14px;margin:16px 0}
+.remind p{margin:0 0 10px}
+.fin .sec{width:100%;margin-top:10px}
+.rest button.undo{background:none;color:#a3abaf;text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 </style>
 </head>
@@ -216,12 +243,21 @@ ul.watch li::marker{color:var(--ora)}
 <section class="right">
   <div class="card"><h2>So geht's</h2><ol class="steps" id="steps"></ol></div>
   <div class="card"><h2>Achte darauf</h2><ul class="watch" id="watch"></ul><a class="video" id="video" href="#" target="_blank" rel="noopener">Video-Anleitung auf YouTube suchen</a></div>
+  <div class="card"><h2>Verlauf dieser Übung</h2><p class="best" id="exBest" hidden></p><ul class="exhist" id="exHist"></ul></div>
   <div class="card"><h2 id="listTitle">Heute: Tag A</h2><ul class="list" id="list"></ul></div>
   <div class="card">
     <h2>Woche und Aufwärmen</h2>
     <div class="week" id="week"></div>
     <p class="info">Vor jedem Training 5 Minuten aufwärmen: 1–2 leichte Sätze der ersten Übung mit 15 Wiederholungen. Gewicht steigern: erst die Wiederholungen bis 15 erhöhen, dann eine Scheibe mehr und wieder bei 10 anfangen. Eiweiß 145–200 g am Tag. Hanteln immer auf der Matte ablegen.</p>
     <button class="reset" id="resetBtn">Heutiges Training zurücksetzen</button>
+  </div>
+  <div class="card"><h2>Alle Trainings</h2><div id="allHist"></div></div>
+  <div class="card">
+    <h2>Sicherung</h2>
+    <p class="info">Deine Trainings sind nur auf diesem Handy gespeichert. Mit einer Sicherungsdatei holst du sie auf ein neues Handy oder zurück, falls die App mal gelöscht wird.</p>
+    <div class="btnrow"><button class="sec" id="bkSave">Sicherung speichern</button><button class="sec" id="bkLoad">Sicherung laden</button></div>
+    <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    <p class="info small" id="bkHint"></p>
   </div>
 </section>
 </div>
@@ -231,7 +267,7 @@ ul.watch li::marker{color:var(--ora)}
   <div class="rest-in">
     <svg class="ring" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="ringFg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="0"/></svg>
     <div><div class="t" id="restT">1:00</div><div class="nx" id="restNx">Pause, dann Satz 2</div>
-      <div class="btns"><button id="plus15">+15 s</button><button id="minus15">−15 s</button><button class="skip" id="skipBtn">Pause beenden</button></div></div>
+      <div class="btns"><button id="plus15">+15 s</button><button id="minus15">−15 s</button><button class="skip" id="skipBtn">Pause beenden</button><button class="undo" id="undoBtn">Satz rückgängig</button></div></div>
   </div>
 </div>
 
@@ -302,9 +338,33 @@ const $=id=>document.getElementById(id);
 const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let st=load('tp-state',{day:'A',i:{A:0,B:0},done:{A:{},B:{}}});
-st.start=st.start||{};
-let lastLog=load('tp-last',{});
+st.sess=st.sess||{A:0,B:0};
+let lastLog=load('tp-last',{});   /* alte Version: nur das letzte Training pro Übung */
+let hist=load('tp-hist',[]);if(!Array.isArray(hist))hist=[];
+hist.sort((a,b)=>a.id-b.id);
+const saveHist=()=>save('tp-hist',hist);
 const list=()=>EX[st.day],cur=()=>list()[st.i[st.day]],doneOf=e=>st.done[st.day][e.id]||[];
+const ALL={};EX.A.concat(EX.B).forEach(e=>{ALL[e.id]=e});
+const base=id=>id.replace(/2$/,'');   /* Seitheben an Tag A und B zählen als eine Übung */
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtSetT=x=>(x.kg!==''&&x.kg!=null?x.kg+'\u00a0kg\u00a0×\u00a0':'')+(x.r||'–'),fmtSet=x=>esc(fmtSetT(x));
+const fmtD=ms=>new Date(ms).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+const dKey=ms=>new Date(ms).toDateString();
+/* Ein Training = eine Sitzung im Verlauf. Sie beginnt mit dem ersten abgehakten Satz */
+const sessOf=day=>st.sess[day]?hist.find(h=>h.id===st.sess[day])||null:null;
+function ensureSess(){let x=sessOf(st.day);if(!x){x={id:Date.now(),day:st.day,last:Date.now(),end:0,sets:{}};hist.push(x);st.sess[st.day]=x.id}return x}
+function syncSess(e){const x=ensureSess(),dn=doneOf(e);if(dn.length)x.sets[e.id]=dn.slice();else delete x.sets[e.id];x.last=Date.now();
+  if(!Object.keys(x.sets).length){hist=hist.filter(h=>h!==x);st.sess[st.day]=0}saveHist();save('tp-state',st)}
+/* Sätze aus der Version ohne Verlauf übernehmen */
+['A','B'].forEach(d=>{if(!st.sess[d]&&Object.values(st.done[d]||{}).some(a=>a&&a.length)){const x={id:(st.start&&st.start[d])||Date.now(),day:d,last:Date.now(),end:0,sets:JSON.parse(JSON.stringify(st.done[d]))};hist.push(x);st.sess[d]=x.id}});
+delete st.start;
+/* Ein Training vom Vortag wird abgeschlossen, der Tag startet frisch */
+function closeStale(){let ch=false;['A','B'].forEach(d=>{const x=sessOf(d);if(st.sess[d]&&!x){st.sess[d]=0;ch=true}
+  if(x&&dKey(x.last)!==dKey(Date.now())){x.end=x.end||x.last;st.sess[d]=0;st.done[d]={};st.i[d]=0;ch=true}});
+  if(ch){saveHist();save('tp-state',st)}return ch}
+function prevFor(e){const b=base(e.id),cs=st.sess[st.day];
+  for(let k=hist.length-1;k>=0;k--){const h=hist[k];if(h.id===cs)continue;for(const id in h.sets)if(base(id)===b&&h.sets[id].length)return{t:h.last||h.id,sets:h.sets[id]}}
+  const l=lastLog[e.id];return l&&l.length?{t:0,sets:l}:null}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const motion=(el,frames,opt)=>{if(!reduce&&el&&el.animate)try{el.animate(frames,opt)}catch(e){}};
 
@@ -363,11 +423,12 @@ function render(){
   const T=totals();$('progTxt').textContent=`Übung ${i+1} von ${L.length}`;$('setTxt').textContent=`${T.d} von ${T.s} Sätzen`;$('progBar').style.width=(T.d/T.s*100)+'%';
   $('exNum').textContent=`Übung ${i+1} von ${L.length} · Ansicht ${e.view}`;$('exName').textContent=e.name;
   $('chips').innerHTML=`<span class="chip"><b>${e.sets} × ${e.reps}</b></span><span class="chip">Pause ${e.rest} s</span><span class="chip">${e.mus}</span>`;
-  $('dots').innerHTML=Array.from({length:e.sets},(_,k)=>`<div class="dot ${k<n?'done':k===n?'now':''}">${k<n?'✓':k+1}</div>`).join('');
-  const prev=lastLog[e.id]||[],ref=dn[n-1]||prev[Math.min(n,prev.length-1)];
+  $('dots').innerHTML=Array.from({length:e.sets},(_,k)=>k<n?`<button class="dot done" data-set="${k}" aria-label="Satz ${k+1} erledigt, antippen zum Löschen">✓</button>`:`<div class="dot ${k===n?'now':''}">${k+1}</div>`).join('');
+  const pv=prevFor(e),prev=pv?pv.sets:[],ref=dn[n-1]||prev[Math.min(n,prev.length-1)];
   $('kgLbl').textContent=e.bw?'Zusatzgewicht':'Gewicht pro Hantel';$('reps').placeholder=parseInt(e.reps)||'';
   $('kg').value=ref&&ref.kg!==''?ref.kg:'';$('reps').value=ref&&ref.r!==''?ref.r:'';
-  $('last').textContent=prev.length?'Letztes Mal: '+prev.map(x=>(x.kg!==''?x.kg+' kg × ':'')+(x.r||'–')).join(', '):'Noch kein Eintrag für diese Übung.';
+  $('last').textContent=prev.length?`Letztes Mal${pv.t?' ('+fmtD(pv.t)+')':''}: `+prev.map(fmtSetT).join(', '):'Noch kein Eintrag für diese Übung.';
+  renderExHist(e);renderAll();
   $('goBtn').textContent=n<e.sets?`Satz ${n+1} von ${e.sets} erledigt`:(i<L.length-1?'Weiter zur nächsten Übung':'Training abschließen');
   $('prevBtn').disabled=i===0;$('nextBtn').disabled=i===L.length-1;
   $('steps').innerHTML=e.steps.map(x=>`<li>${x}</li>`).join('');$('watch').innerHTML=e.watch.map(x=>`<li>${x}</li>`).join('');$('video').href=yt(e.q);
@@ -384,6 +445,26 @@ function render(){
   if(justDone>=0){const el=$('dots').children[justDone];motion(el,[{transform:'scale(.5)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});justDone=-1}
   if(justFinished){const b=$('list').querySelector(`[data-k="${justFinished}"] .n`);motion(b,[{transform:'scale(.4) rotate(-90deg)'},{transform:'scale(1.3)'},{transform:'none'}],{duration:500,easing:'ease-out'});justFinished=''}
 }
+function renderExHist(e){const b=base(e.id),rows=[];let best=null;
+  for(let k=hist.length-1;k>=0;k--){const h=hist[k];for(const id in h.sets){if(base(id)!==b)continue;const ss=h.sets[id];if(!ss.length)continue;
+    if(rows.length<6)rows.push(`<li><span>${h.id===st.sess[h.day]?'Heute':fmtD(h.last||h.id)}</span><span>${ss.map(fmtSet).join(', ')}</span></li>`);
+    ss.forEach(x=>{const w=parseFloat(x.kg),r=parseInt(x.r)||0;if(w>0&&(!best||w>best.w||(w===best.w&&r>best.r)))best={w,r,x}})}}
+  $('exHist').innerHTML=rows.join('')||'<li class="empty">Hier siehst du später, was du bei dieser Übung in den letzten Trainings geschafft hast.</li>';
+  $('exBest').hidden=!best;if(best)$('exBest').innerHTML=`Bestes Gewicht bisher: <b>${fmtSet(best.x)}</b>`}
+let allMore=false,allSig='';
+function renderAll(force){const sig=hist.map(h=>h.id+'.'+h.last+'.'+h.end).join()+allMore+st.sess.A+st.sess.B;if(!force&&sig===allSig)return;allSig=sig;
+  const ss=hist.slice().reverse(),cnt=allMore?ss.length:Math.min(8,ss.length);
+  $('allHist').innerHTML=ss.length?ss.slice(0,cnt).map(h=>{const n=Object.values(h.sets).reduce((a,x)=>a+x.length,0),m=Math.round(((h.last||h.id)-h.id)/60000),open=h.id===st.sess[h.day];
+    const ids=(EX[h.day]||[]).map(x=>x.id).filter(id=>h.sets[id]).concat(Object.keys(h.sets).filter(id=>!(EX[h.day]||[]).some(x=>x.id===id)));
+    return`<details class="h"><summary><span><b>${fmtD(h.id)}</b> · Tag ${esc(h.day)}${open?' · läuft':''}</span><small>${n} ${n===1?'Satz':'Sätze'}${m>0?' · '+m+' min':''}</small></summary><table>${ids.map(id=>`<tr><td>${ALL[id]?ALL[id].name:esc(id)}</td><td>${h.sets[id].map(fmtSet).join(', ')}</td></tr>`).join('')}</table>${open?'':`<button class="del" data-del="${h.id}">Dieses Training löschen</button>`}</details>`}).join('')
+    +(ss.length>cnt?`<button class="more" data-more="1">Ältere anzeigen (${ss.length-cnt})</button>`:'')
+    :'<p class="info">Noch keine Trainings. Sobald du den ersten Satz abhakst, erscheint das Training hier.</p>'}
+$('allHist').onclick=ev=>{const d=ev.target.closest('[data-del]'),m=ev.target.closest('[data-more]');
+  if(m){allMore=true;renderAll()}
+  if(d){const id=+d.dataset.del,h=hist.find(x=>x.id===id);if(!h||!confirm(`Training vom ${fmtD(id)} (Tag ${h.day}) endgültig löschen?`))return;hist=hist.filter(x=>x!==h);saveHist();render();toast('Training gelöscht')}};
+/* kurze Meldung oben */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);
+  motion(t,[{opacity:0,transform:'translate(-50%,-10px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:220,easing:'ease-out'});setTimeout(()=>t.remove(),2000)}
 const dayIdx=[6,0,1,2,3,4,5][new Date().getDay()];
 $('week').innerHTML=[['Mo','A'],['Di','B'],['Mi','–'],['Do','A'],['Fr','B'],['Sa','–'],['So','–']].map((w,k)=>`<div class="${w[1]==='A'?'a':w[1]==='B'?'b':''}${k===dayIdx?' today':''}">${w[0]}<b>${w[1]}</b></div>`).join('');
 
@@ -409,17 +490,21 @@ $('minus15').onclick=()=>{rEnd-=15000;cancelAnimationFrame(rRaf);restTick()};
 $('skipBtn').onclick=stopRest;
 
 /* ---------- Satz erledigt ---------- */
+let lastAct=null,advT=0;
+$('undoBtn').onclick=()=>{clearTimeout(advT);stopRest();if(!lastAct||lastAct.day!==st.day)return;const e=ALL[lastAct.id],dn=doneOf(e).slice();if(!dn.length)return;
+  dn.pop();st.done[st.day][e.id]=dn;syncSess(e);dir=-1;st.i[st.day]=lastAct.i;lastAct=null;render();toast('Satz zurückgenommen')};
+$('dots').onclick=ev=>{const b=ev.target.closest('button[data-set]');if(!b)return;const e=cur(),dn=doneOf(e).slice(),k=+b.dataset.set;if(!dn[k])return;
+  if(!confirm(`Satz ${k+1} (${fmtSetT(dn[k])}) löschen?`))return;dn.splice(k,1);st.done[st.day][e.id]=dn;syncSess(e);lastAct=null;stopRest();render();toast('Satz gelöscht')};
 $('goBtn').onclick=()=>{
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}wake();
   const L=list(),e=cur(),i=st.i[st.day],dn=st.done[st.day][e.id]=doneOf(e).slice();
   motion($('goBtn'),[{transform:'scale(.96)'},{transform:'scale(1.02)'},{transform:'none'}],{duration:260});
   if(dn.length<e.sets){
-    if(!st.start[st.day])st.start[st.day]=Date.now();
-    dn.push({kg:$('kg').value,r:$('reps').value||String(parseInt(e.reps)||'')});lastLog[e.id]=dn.slice();save('tp-last',lastLog);
-    justDone=dn.length-1;buzz(30);
+    dn.push({kg:$('kg').value,r:$('reps').value||String(parseInt(e.reps)||'')});syncSess(e);
+    lastAct={day:st.day,id:e.id,i};justDone=dn.length-1;buzz(30);
     if(dn.length<e.sets){startRest(e.rest,`Pause, dann Satz ${dn.length+1} von ${e.sets}`);render();return}
     justFinished=String(i);
-    if(i<L.length-1){render();dir=1;setTimeout(()=>{st.i[st.day]=i+1;render()},reduce?0:520);startRest(e.rest,`Als Nächstes: ${L[i+1].name}`);return}
+    if(i<L.length-1){render();dir=1;advT=setTimeout(()=>{st.i[st.day]=i+1;render()},reduce?0:520);startRest(e.rest,`Als Nächstes: ${L[i+1].name}`);return}
     render();setTimeout(finish,reduce?0:500);return}
   dir=1;if(i<L.length-1){st.i[st.day]=i+1;render()}else finish();
 };
@@ -432,16 +517,41 @@ function confetti(){if(reduce)return;const c=document.createElement('canvas');c.
     if(el<3000)requestAnimationFrame(f);else c.remove()})(t0)}
 function countUp(el,to,ms){if(reduce){el.textContent=to.toLocaleString('de-DE');return}const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString('de-DE');if(k<1)requestAnimationFrame(f)})(t0)}
 let finished=false;
-function finish(){if(finished)return;finished=true;stopRest();cancelAnimationFrame(raf);const L=list(),T=totals(),mins=st.start[st.day]?Math.max(1,Math.round((Date.now()-st.start[st.day])/60000)):0;
+function finish(){if(finished)return;finished=true;stopRest();cancelAnimationFrame(raf);const L=list(),T=totals(),day=st.day,x=sessOf(day),mins=x?Math.max(1,Math.round((x.last-x.id)/60000)):0;
   let kg=0;L.forEach(x=>doneOf(x).forEach(s=>{const w=parseFloat(s.kg),r=parseInt(s.r);if(w>0&&r>0)kg+=w*r*(x.bw||x.pose==='oh'||x.pose==='pu'?1:2)}));
-  st.start[st.day]=0;save('tp-state',st);
+  const lb=load('tp-backup',0),remind=hist.length>=3&&(!lb||Date.now()-lb>25*864e5);
   document.querySelector('main').innerHTML=`<div class="fin"><h1>Tag ${st.day} geschafft</h1><p class="info">Gönn den Muskeln jetzt mindestens einen Tag Pause.</p>
   <div class="stats"><div><b id="sSets">0</b><span>${T.d===1?'Satz':'Sätze'}</span></div><div><b id="sKg">0</b><span>kg bewegt</span></div><div><b id="sMin">0</b><span>${mins===1?'Minute':'Minuten'}</span></div></div>
-  <table>${L.map(x=>`<tr><td>${x.name}</td><td>${doneOf(x).map(s=>(s.kg!==''?s.kg+' kg × ':'')+(s.r||'–')).join(', ')||'ausgelassen'}</td></tr>`).join('')}</table><button class="go" id="again">Neues Training starten</button></div>`;
+  <table>${L.map(x=>`<tr><td>${x.name}</td><td>${doneOf(x).map(fmtSet).join(', ')||'ausgelassen'}</td></tr>`).join('')}</table>
+  ${remind?`<div class="remind" id="remind"><p>${lb?'Deine letzte Sicherung ist über drei Wochen her.':'Du hast noch keine Sicherung gespeichert.'} Falls die App gelöscht wird, sind deine Trainings sonst weg.</p><button class="sec" id="finBk">Sicherung speichern</button></div>`:''}
+  <button class="go" id="again">Fertig</button><button class="sec" id="reopen">Zurück zum Training</button></div>`;
+  /* Training abschließen: der Tag startet beim nächsten Mal frisch, der Verlauf behält alles */
+  const keep={done:st.done[day],i:st.i[day]};if(x)x.end=Date.now();st.sess[day]=0;st.done[day]={};st.i[day]=0;saveHist();save('tp-state',st);
   window.scrollTo({top:0});confetti();buzz([60,60,120]);
   countUp($('sSets'),T.d,900);countUp($('sKg'),Math.round(kg),1300);countUp($('sMin'),mins,900);
   motion(document.querySelector('.fin'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});
-  $('again').onclick=()=>{st.done[st.day]={};st.i[st.day]=0;save('tp-state',st);location.reload()}}
+  $('again').onclick=()=>location.reload();
+  $('reopen').onclick=()=>{if(x){x.end=0;st.sess[day]=x.id}st.done[day]=keep.done;st.i[day]=keep.i;saveHist();save('tp-state',st);location.reload()};
+  if($('finBk'))$('finBk').onclick=async()=>{if(await saveBackup())$('remind').remove()}}
+
+/* ---------- Sicherung ---------- */
+async function saveBackup(){const data={app:'trainingsplan',version:1,saved:new Date().toISOString(),state:st,hist,last:lastLog};
+  const name='trainingsplan-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  /* Auf dem Handy klappt das Teilen-Menü zuverlässiger als ein Download, vor allem als installierte App auf dem iPhone */
+  const mobile=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);let done=false;
+  if(mobile&&typeof File==='function'&&navigator.canShare){const f=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});done=true}catch(e){if(e&&e.name==='AbortError')return false}}}
+  if(!done){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  save('tp-backup',Date.now());renderBackup();toast('Sicherung gespeichert');return true}
+function renderBackup(){const el=$('bkHint');if(!el)return;const lb=load('tp-backup',0);el.textContent=lb?'Letzte Sicherung: '+fmtD(lb):'Noch keine Sicherung gespeichert.'}
+$('bkSave').onclick=()=>saveBackup();
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;let d;
+  try{d=JSON.parse(await f.text())}catch(e){alert('Die Datei lässt sich nicht lesen.');return}
+  if(!d||d.app!=='trainingsplan'||!Array.isArray(d.hist)||!d.state||!d.state.done||!d.state.i){alert('Das ist keine Sicherung vom Trainingsplan.');return}
+  const n=d.hist.length;
+  if(!confirm(`Sicherung vom ${fmtD(Date.parse(d.saved)||Date.now())} mit ${n} ${n===1?'Training':'Trainings'} laden? Was gerade auf diesem Handy gespeichert ist, wird ersetzt.`))return;
+  save('tp-state',d.state);save('tp-hist',d.hist);save('tp-last',d.last||{});save('tp-backup',Date.now());location.reload()};
 
 /* ---------- Bedienung ---------- */
 const go=d=>{const k=st.i[st.day]+d;if(k>=0&&k<list().length){dir=d;st.i[st.day]=k;render()}};
@@ -451,12 +561,14 @@ $('list').onclick=ev=>{const b=ev.target.closest('button[data-k]');if(b){const k
 $('dayA').onclick=()=>{if(st.day!=='A'){dir=-1;st.day='A';render()}};
 $('dayB').onclick=()=>{if(st.day!=='B'){dir=1;st.day='B';render()}};
 $('playBtn').onclick=()=>{anim=!anim;$('playBtn').textContent=anim?'Pause':'Abspielen';startAnim()};
-$('resetBtn').onclick=()=>{if(!confirm('Alle heute abgehakten Sätze von Tag '+st.day+' löschen?'))return;st.done[st.day]={};st.i[st.day]=0;st.start[st.day]=0;stopRest();dir=-1;render()};
+$('resetBtn').onclick=()=>{if(!confirm('Alle heute abgehakten Sätze von Tag '+st.day+' löschen? Sie verschwinden auch aus dem Verlauf.'))return;
+  const x=sessOf(st.day);if(x)hist=hist.filter(h=>h!==x);st.sess[st.day]=0;saveHist();st.done[st.day]={};st.i[st.day]=0;lastAct=null;stopRest();dir=-1;render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!finished&&closeStale())render()});
 /* Wischen auf der Matte wechselt die Übung */
 let sx=0,sy=0;$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 $('stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
 if(reduce)$('playBtn').hidden=true;
-render();
+closeStale();render();renderBackup();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

@@ -60,3 +60,8 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 - Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v1'`).
   Nach Änderungen dort hochzählen.
 - Die Trainingsdaten liegen getrennt von den Finanzdaten.
+- **Rückgängig:** In der Pausen-Leiste „Satz rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
+- **Verlauf:** Jedes Training wird mit Datum gespeichert. Bei jeder Übung stehen die letzten Trainings und das beste Gewicht,
+  unten unter „Alle Trainings“ die komplette Liste. Ein Training vom Vortag wird beim Öffnen automatisch abgeschlossen.
+- **Sicherung:** unten unter „Sicherung“. Die Datei lässt sich auf einem neuen Handy wieder laden. Nach dem Training
+  erinnert die App daran, wenn die letzte Sicherung über 25 Tage her ist.
