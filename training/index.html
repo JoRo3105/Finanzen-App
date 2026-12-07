@@ -889,7 +889,18 @@ let sx=0,sy=0;$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clien
 $('stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
 if(reduce)$('playBtn').hidden=true;
 closeStale();autoDay();render();renderBackup();renderBody();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Updates: beim Zurückkehren in die App nach einer neuen Fassung fragen und neu laden, sobald gerade nichts läuft */
+if(sessionStorage.getItem('tp-upd')){sessionStorage.removeItem('tp-upd');toast('App aktualisiert')}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  const sw=navigator.serviceWorker,hadCtl=!!sw.controller;let pend=false;
+  const busy=()=>finished||$('rest').classList.contains('on')||!$('sheet').hidden||(document.activeElement&&document.activeElement.matches('input,textarea,select'));
+  const tryReload=()=>{if(pend&&!busy()){pend=false;sessionStorage.setItem('tp-upd','1');location.reload()}};
+  sw.addEventListener('controllerchange',()=>{if(!hadCtl)return;pend=true;tryReload()});
+  setInterval(tryReload,3000);
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+  }).catch(()=>{});
+}
 }
 </script>
 </body>

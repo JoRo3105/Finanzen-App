@@ -1,6 +1,6 @@
 // Offline-Speicher der Trainings-App. Bei jeder Änderung an den Dateien die Versionsnummer erhöhen,
 // dann holt sich die installierte App beim nächsten Start die neue Fassung.
-const CACHE = 'training-v5';
+const CACHE = 'training-v6';
 const SHELL = [
   './',
   './index.html',
@@ -39,7 +39,7 @@ self.addEventListener('fetch', event => {
   // Die Seite selbst: erst aus dem Netz (damit Updates ankommen), ohne Netz aus dem Speicher
   if (req.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req).then(res => cachePut('./index.html', res)).catch(() => caches.match('./index.html'))
+      fetch(req, { cache: 'no-cache' }).then(res => cachePut('./index.html', res)).catch(() => caches.match('./index.html'))
     );
     return;
   }
