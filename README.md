@@ -70,3 +70,9 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 - **Kurven:** pro Übung das höchste Gewicht je Training, antippen zeigt Datum und Satz.
 - **Körper:** Gewicht, Armumfang und Schultern eintragen, mit Kurve. Ist in der Sicherung enthalten.
 - **Griff-Ansicht:** bei den Curls und der engen Floor Press zeigt ein kleines Bild oben rechts, wie die Hand dreht.
+- **Vorschlag:** Vor dem ersten Satz trägt die App Gewicht und Wiederholungen aus dem letzten Training ein.
+  Regel: Wiederholungen steigern, bis der obere Wert in allen Sätzen geschafft ist, dann mehr Gewicht und unten neu anfangen.
+- **Wie schwer war's?** Nach dem letzten Satz einer Übung Leicht, Passt oder Hart antippen. „Hart“ bremst den nächsten
+  Vorschlag, „Leicht“ beschleunigt ihn.
+- **Plan bearbeiten:** Knopf in der Karte „Woche und Aufwärmen“. Übungen umsortieren, entfernen, hinzufügen oder eigene
+  anlegen, Sätze, Wiederholungen, Pause und Steigerung pro Übung ändern, Wochenplan festlegen. Der Plan ist in der Sicherung.
