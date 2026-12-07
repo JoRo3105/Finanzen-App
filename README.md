@@ -57,7 +57,7 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 
 - Adresse: dieselbe wie die Finanzen-App, nur mit `training/` am Ende.
 - Installieren wie oben beschrieben. Auf dem Startbildschirm erscheint sie als eigene App „Training“.
-- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v5'`).
+- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v8'`).
   Nach Änderungen dort hochzählen.
 - Die Trainingsdaten liegen getrennt von den Finanzdaten.
 - **Rückgängig:** In der Pausen-Leiste „Rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
@@ -78,4 +78,6 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
   anlegen, Sätze, Wiederholungen, Pause und Steigerung pro Übung ändern, Wochenplan festlegen. Der Plan ist in der Sicherung.
 - **Reiter unten:** Training (nur die aktuelle Übung), Verlauf (Woche und alle Trainings), Körper (Maße mit Kurve)
   und Mehr (Plan, Aufwärmen, Sicherung).
+- **Farben:** Tag A ist orange, Tag B türkis. Knöpfe, Fortschritt und Kurven nehmen die Farbe des gewählten Tags an.
+- **Hell oder dunkel:** unter „Mehr“ → „Aussehen“. „Automatisch“ folgt der Einstellung des Handys.
 - **Pausen-Leiste:** kompakt, etwa ein Drittel des Bildschirms. Zeit, nächste Übung, ±15 s und Rückgängig auf einen Blick.
