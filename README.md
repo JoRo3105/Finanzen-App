@@ -65,3 +65,8 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
   unten unter „Alle Trainings“ die komplette Liste. Ein Training vom Vortag wird beim Öffnen automatisch abgeschlossen.
 - **Sicherung:** unten unter „Sicherung“. Die Datei lässt sich auf einem neuen Handy wieder laden. Nach dem Training
   erinnert die App daran, wenn die letzte Sicherung über 25 Tage her ist.
+- **Richtiger Tag:** Beim ersten Öffnen am Tag springt die App auf den Tag laut Wochenplan (Mo/Do A, Di/Fr B).
+  An Ruhetagen zeigt sie, wann das nächste Training ist. In der Woche bekommt jeder Trainingstag einen Haken.
+- **Kurven:** pro Übung das höchste Gewicht je Training, antippen zeigt Datum und Satz.
+- **Körper:** Gewicht, Armumfang und Schultern eintragen, mit Kurve. Ist in der Sicherung enthalten.
+- **Griff-Ansicht:** bei den Curls und der engen Floor Press zeigt ein kleines Bild oben rechts, wie die Hand dreht.
