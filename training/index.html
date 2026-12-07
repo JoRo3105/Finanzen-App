@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trainingsplan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f10" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1125x2436-light.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1125x2436-dark.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1170x2532-light.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1170x2532-dark.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1179x2556-light.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1179x2556-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1206x2622-light.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1206x2622-dark.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1242x2688-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1242x2688-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1284x2778-light.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1284x2778-dark.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1290x2796-light.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1290x2796-dark.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1320x2868-light.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-1320x2868-dark.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-750x1334-light.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-750x1334-dark.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-828x1792-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
+<link rel="apple-touch-startup-image" href="icons/splash/splash-828x1792-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* Mattenschwarz, Türkis für die Figur, Gelb für Hanteln, Orange für Aktionen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f10);--ink:light-dark(#121416,#eef0ef);--soft:light-dark(#5b6266,#a3abaf);--line:light-dark(#e2e5e4,#262b2e);--panel:light-dark(#f3f5f4,#16191b);--mat:#121416;--teal:#27b6c3;--yel:#dcd53a;--ora:#ee5a2b;--ghost:#4f585d;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,4vw,env(safe-area-inset-right,0px)) 10px max(16px,4vw,env(safe-area-inset-left,0px))}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-stretch:112%;font-weight:800;font-size:18px;margin-right:auto}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:4px}
+.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--ink);transition:transform .32s var(--ease)}
+.seg[data-day=B]::before{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;border:0;background:none;border-radius:9px;min-height:40px;padding:0 14px;font-weight:600;color:var(--soft);transition:color .25s;white-space:nowrap}
+.seg button[aria-pressed=true]{color:var(--bg)}
+@media (max-width:480px){.brand{display:none}.seg{flex:1}.seg button{padding:0 8px}}
+.prog{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ora);border-radius:3px;transition:width .5s var(--ease)}
+
+main{max-width:1180px;margin:0 auto;padding:16px max(16px,4vw) calc(140px + env(safe-area-inset-bottom,0px))}
+.grid{display:grid;gap:24px}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.left{position:sticky;top:110px}}
+.eyebrow{font-size:14px;color:var(--soft);margin-bottom:4px}
+#exName{font-size:clamp(30px,6vw,44px);text-wrap:balance}
+
+/* Matte mit Figur */
+.stage{position:relative;margin-top:14px;background:var(--mat);border-radius:18px;aspect-ratio:16/10;overflow:hidden;touch-action:pan-y;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.stage::after{content:"";position:absolute;inset:10px;border:2px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:12px;pointer-events:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .hint{position:absolute;left:20px;bottom:16px;font-size:13px;color:#a3abaf;z-index:1}
+.stage .play{position:absolute;right:16px;bottom:10px;z-index:1;border:0;background:rgba(255,255,255,.08);color:#eef0ef;border-radius:10px;min-height:40px;padding:0 12px;font-size:14px}
+.cue{position:absolute;left:18px;top:16px;z-index:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);color:#eef0ef;border-radius:999px;padding:5px 12px 5px 8px;font-size:14px;font-weight:600}
+.cue i{width:10px;height:10px;border-radius:50%;background:var(--ghost);transition:background .2s,transform .2s}
+.cue.move i{background:var(--ora);transform:scale(1.25)}
+.cue span{display:inline-block}
+.tempo{position:absolute;left:20px;right:20px;top:52px;z-index:1;height:3px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.tempo b{display:block;height:100%;width:100%;background:var(--teal);transform-origin:left;transform:scaleX(0)}
+.fig polyline,.fig circle.head{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.ghost polyline,.ghost circle.head{stroke:var(--ghost)}
+.live polyline,.live circle.head{stroke:var(--teal)}
+.live circle.head{fill:color-mix(in srgb,var(--teal) 35%,transparent)}
+.live{filter:drop-shadow(0 0 3px rgba(39,182,195,.55))}
+.ghost-db *{fill:var(--ghost)}.live-db *{fill:var(--yel)}
+.ghost-db .hole,.live-db .hole{fill:var(--mat)}
+.live-db{filter:drop-shadow(0 0 3px rgba(220,213,58,.5))}
+.trail{fill:none;stroke:var(--yel);stroke-opacity:.35;stroke-width:1.6;stroke-dasharray:3 4;stroke-linecap:round}
+.floor{stroke:#2e3438;stroke-width:2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--panel);border-radius:999px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.chip b{font-weight:700}
+
+/* Sätze */
+.tracker{margin-top:16px;background:var(--panel);border-radius:18px;padding:16px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dot{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--soft);transition:background .25s,border-color .25s,color .25s}
+.dot.done{background:var(--ora);border-color:var(--ora);color:#fff}
+.dot.now{border-color:var(--ora);color:var(--ink);animation:breathe 2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ora) 40%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ora) 0%,transparent)}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{font-size:14px;color:var(--soft);display:block}
+.field{display:flex;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:12px;margin-top:4px;transition:border-color .2s}
+.field input{width:100%;border:0;background:none;font-size:20px;font-weight:700;padding:10px 4px 10px 12px;font-variant-numeric:tabular-nums}
+.field input:focus{outline:none}
+.field:focus-within{border-color:var(--teal)}
+.field span{padding-right:12px;color:var(--soft);white-space:nowrap}
+.last{font-size:14px;color:var(--soft);margin:10px 0 12px}
+.go{width:100%;border:0;background:var(--ora);color:#fff;font-weight:700;font-size:18px;min-height:56px;border-radius:14px;transition:transform .12s}
+.go:active{transform:scale(.98)}
+.nav{display:flex;gap:10px;margin-top:10px}
+.nav button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;font-weight:600}
+.nav button:disabled{opacity:.4}
+
+/* Erklärung und Liste */
+.right h2{font-size:24px;margin:4px 0 10px}
+.card{border-top:3px solid var(--ink);padding-top:14px;margin-bottom:26px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 12px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#0d0f10;font-weight:800;display:grid;place-items:center;font-size:15px}
+ul.watch{margin:0;padding-left:20px}
+ul.watch li{margin-bottom:6px}
+ul.watch li::marker{color:var(--ora)}
+.video{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.list{list-style:none;margin:0;padding:0}
+.list li button{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;min-height:52px}
+.list .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--panel);transition:background .3s,color .3s}
+.list .ok .n{background:var(--ora);color:#fff}
+.list .cur{font-weight:700}
+.list .cur .n{outline:2px solid var(--ora)}
+.list small{color:var(--soft);white-space:nowrap;font-size:14px}
+.info{font-size:15px;color:var(--soft)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 14px}
+.week div{background:var(--panel);border-radius:10px;padding:6px 2px;text-align:center;font-size:13px}
+.week b{display:block;font-size:16px}
+.week .a b{color:var(--teal)}.week .b b{color:var(--ora)}
+.week .today{outline:2px solid var(--ink)}
+.reset{border:1px solid var(--line);background:none;border-radius:12px;min-height:44px;padding:0 16px}
+
+/* Pausen-Timer */
+.rest{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--mat);color:#eef0ef;padding:14px max(16px,4vw) calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .35s var(--ease);box-shadow:0 -8px 24px rgba(0,0,0,.25);border-radius:20px 20px 0 0}
+.rest.on{transform:none}
+.rest-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{width:84px;height:84px}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:#2a3034}.ring .fg{stroke:var(--ora);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke .3s}
+.rest.hurry .ring .fg{stroke:var(--teal)}
+.rest .t{font-size:40px;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1;display:inline-block}
+.rest.hurry .t{color:var(--teal);animation:tick 1s ease-out infinite}
+@keyframes tick{0%{transform:scale(1.12)}40%,100%{transform:scale(1)}}
+.rest .nx{font-size:14px;color:#a3abaf;margin:4px 0 8px}
+.rest .btns{display:flex;gap:8px;flex-wrap:wrap}
+.rest button{border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;background:#2a3034;color:#eef0ef}
+.rest button.skip{background:var(--ora);color:#fff}
+@media print{.rest{display:none}.top{position:static}}
+
+/* Ende */
+.fin{max-width:760px;margin:24px auto 0;padding:0 max(16px,4vw)}
+.fin h1{font-size:clamp(32px,7vw,52px);margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.stats div{background:var(--panel);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:clamp(22px,6.5vw,30px);font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+.fin table{width:100%;border-collapse:collapse;margin:16px 0}
+.fin td{border-bottom:1px solid var(--line);padding:10px 4px;vertical-align:top}
+.fin td:last-child{text-align:right;color:var(--soft)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Trainingsplan</div>
+    <div class="seg" id="seg" data-day="A" role="group" aria-label="Trainingstag">
+      <button id="dayA" aria-pressed="true">Tag A · Arme</button>
+      <button id="dayB" aria-pressed="false">Tag B · Breite</button>
+    </div>
+    <div class="prog"><span id="progTxt">Übung 1 von 8</span><div class="bar"><i id="progBar" style="width:0%"></i></div><span id="setTxt">0 von 24 Sätzen</span></div>
+  </div>
+</header>
+
+<main>
+<div class="grid">
+<section class="left" aria-live="polite">
+  <div class="swap">
+    <div class="eyebrow" id="exNum">Übung 1 von 8</div>
+    <h1 id="exName">Enge Floor Press</h1>
+  </div>
+  <div class="stage" id="stage">
+    <svg id="figSvg" class="fig" role="img" aria-label="Animierte Skizze der Übung"></svg>
+    <div class="cue" id="cue" aria-hidden="true"><i></i><span id="cueTxt">Start</span></div>
+    <div class="tempo" aria-hidden="true"><b id="tempoBar"></b></div>
+    <div class="hint">Grau: Start · Türkis: Bewegung</div>
+    <button class="play" id="playBtn">Pause</button>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div class="tracker">
+    <div class="dots" id="dots"></div>
+    <div class="row">
+      <div><label for="kg" id="kgLbl">Gewicht pro Hantel</label><div class="field"><input id="kg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0"><span>kg</span></div></div>
+      <div><label for="reps">Wiederholungen</label><div class="field"><input id="reps" type="number" inputmode="numeric" min="0" placeholder="12"><span>Wdh.</span></div></div>
+    </div>
+    <div class="last" id="last">Noch kein Eintrag für diese Übung.</div>
+    <button class="go" id="goBtn">Satz 1 erledigt</button>
+    <div class="nav"><button id="prevBtn">Vorherige Übung</button><button id="nextBtn">Nächste Übung</button></div>
+  </div>
+</section>
+
+<section class="right">
+  <div class="card"><h2>So geht's</h2><ol class="steps" id="steps"></ol></div>
+  <div class="card"><h2>Achte darauf</h2><ul class="watch" id="watch"></ul><a class="video" id="video" href="#" target="_blank" rel="noopener">Video-Anleitung auf YouTube suchen</a></div>
+  <div class="card"><h2 id="listTitle">Heute: Tag A</h2><ul class="list" id="list"></ul></div>
+  <div class="card">
+    <h2>Woche und Aufwärmen</h2>
+    <div class="week" id="week"></div>
+    <p class="info">Vor jedem Training 5 Minuten aufwärmen: 1–2 leichte Sätze der ersten Übung mit 15 Wiederholungen. Gewicht steigern: erst die Wiederholungen bis 15 erhöhen, dann eine Scheibe mehr und wieder bei 10 anfangen. Eiweiß 145–200 g am Tag. Hanteln immer auf der Matte ablegen.</p>
+    <button class="reset" id="resetBtn">Heutiges Training zurücksetzen</button>
+  </div>
+</section>
+</div>
+</main>
+
+<div class="rest" id="rest" role="timer" aria-live="off">
+  <div class="rest-in">
+    <svg class="ring" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="ringFg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="0"/></svg>
+    <div><div class="t" id="restT">1:00</div><div class="nx" id="restNx">Pause, dann Satz 2</div>
+      <div class="btns"><button id="plus15">+15 s</button><button id="minus15">−15 s</button><button class="skip" id="skipBtn">Pause beenden</button></div></div>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Posen der Strichfigur: [0] = Start (grau), [1] = Endpunkt der Bewegung ---------- */
+const lie=[[9,-7],[56,-6],[78,-30],[96,0]],stand=[[0,-83],[0,-46],[2,-22],[0,0]],kn=[[0,-56],[0,-26],[2,0],[-24,0]];
+const fr=[[0,-83],[0,-46]],sh=[[-11,-78],[11,-78]],lg=[[-7,0],[0,-46],[7,0]];
+const bl=[[-8,0],[0,-44],[8,0]],bt=[[0,-44],[0,-54]],bs=[[-13,-56],[13,-56]];
+const rl1=[[0,-46],[22,-24],[28,0]],rl2=[[0,-46],[-20,0]],rt=[[0,-46],[40,-66]],box=[[50,0],[50,-36],[84,-36],[84,0]],sup=[[37,-64],[46,-50],[56,-36]];
+const tt=[[0,-95],[0,-42]],ts=[[-14,-88],[14,-88]],tl=[[-10,0],[0,-42],[10,0]],wall=[[-8,0],[-8,-96]],sb=[[0,-56],[0,-6],[26,-20],[50,0]];
+const P={
+fp:[{h:[0,-8],l:[lie,[[14,-7],[38,-5],[38,-27]]],d:[[38,-31,'o',1]]},{h:[0,-8],l:[lie,[[14,-7],[20,-30],[24,-53]]],d:[[24,-57,'o',1]]}],
+fb:[{h:[0,-104],l:[tt,ts,tl,[[-14,-88],[-34,-68]],[[14,-88],[34,-68]]],d:[[-34,-68,'v',3],[34,-68,'v',4]]},{h:[0,-104],l:[tt,ts,tl,[[-14,-88],[-8,-72]],[[14,-88],[8,-72]]],d:[[-7,-68,'v',3],[7,-68,'v',4]]}],
+oh:[{h:[0,-64],l:[kn,[[0,-52],[18,-80],[-14,-72]]],d:[[-17,-72,'o',1]]},{h:[0,-64],l:[kn,[[0,-52],[14,-74],[12,-97]]],d:[[12,-102,'v',1]]}],
+sc:[{h:[0,-8],l:[lie,[[14,-7],[17,-37],[-1,-22]]],d:[[-3,-24,'o',1]]},{h:[0,-8],l:[lie,[[14,-7],[17,-37],[20,-60]]],d:[[20,-64,'o',1]]}],
+cu:[{h:[0,-92],l:[stand,[[0,-78],[6,-56],[9,-35]]],d:[[9,-32,'o',1]]},{h:[0,-92],l:[stand,[[0,-78],[4,-56],[17,-72]]],d:[[18,-74,'o',1]]}],
+ha:[{h:[0,-92],l:[stand,[[0,-78],[6,-56],[9,-35]]],d:[[9,-32,'h',1]]},{h:[0,-92],l:[stand,[[0,-78],[4,-56],[17,-72]]],d:[[18,-74,'v',1]]}],
+la:[{h:[0,-92],l:[fr,sh,lg,[[-11,-78],[-15,-58],[-17,-38]],[[11,-78],[15,-58],[17,-38]]],d:[[-17,-34,'o',3],[17,-34,'o',4]]},{h:[0,-92],l:[fr,sh,lg,[[-11,-78],[-32,-80],[-52,-78]],[[11,-78],[32,-80],[52,-78]]],d:[[-56,-78,'o',3],[56,-78,'o',4]]}],
+rd:[{h:[0,-46],l:[bl,bt,bs,[[-13,-56],[-15,-40],[-15,-24]],[[13,-56],[15,-40],[15,-24]]],d:[[-15,-20,'o',3],[15,-20,'o',4]]},{h:[0,-46],l:[bl,bt,bs,[[-13,-56],[-34,-58],[-54,-56]],[[13,-56],[34,-58],[54,-56]]],d:[[-58,-56,'o',3],[58,-56,'o',4]]}],
+ro:[{h:[49,-70],l:[rl1,rl2,rt,box,sup,[[37,-64],[37,-44],[37,-24]]],d:[[37,-20,'h',5]]},{h:[49,-70],l:[rl1,rl2,rt,box,sup,[[37,-64],[14,-76],[16,-54]]],d:[[16,-50,'h',5]]}],
+pu:[{h:[0,-8],l:[lie,[[14,-7],[15,-30],[16,-52]]],d:[[16,-57,'v',1]]},{h:[0,-8],l:[lie,[[14,-7],[-10,-14],[-34,-10]]],d:[[-39,-10,'h',1]]}],
+sd:[{h:[0,-65],l:[wall,sb,[[0,-52],[14,-40],[16,-60]]],d:[[16,-63,'o',2]]},{h:[0,-65],l:[wall,sb,[[0,-52],[13,-72],[11,-95]]],d:[[11,-100,'o',2]]}],
+fl:[{lin:1,h:[0,-104],l:[tt,ts,tl,[[-14,-88],[-10,-80],[-6,-76]],[[14,-88],[10,-80],[6,-76]]],d:[[-6,-72,'v',3],[6,-72,'v',4]]},{lin:1,h:[0,-104],l:[tt,ts,tl,[[-14,-88],[-36,-90],[-56,-86]],[[14,-88],[36,-90],[56,-86]]],d:[[-60,-86,'v',3],[60,-86,'v',4]]}],
+ps:[{h:[-5,-34,0],l:[[[100,-2],[54,-16],[4,-31]],[[10,0],[10,-15],[8,-30]]],d:[]},{h:[-5,-12,0],l:[[[100,-2],[54,-6],[4,-11]],[[10,0],[24,-14],[8,-10]]],d:[]}]
+};
+/* Ansagen pro Pose: [zum Endpunkt, am Endpunkt, zurück, am Start]. slow: der Weg zum Endpunkt ist der langsame */
+const CUE={
+fp:{c:['Hochdrücken','Oben anspannen','2 s absenken','Unten kurz halten']},
+fb:{c:['Hochdrücken','Oben halten','2 s absenken','Unten kurz halten']},
+oh:{c:['Arme strecken','Oben halten','Hinter den Kopf absenken','Dehnung spüren']},
+sc:{c:['Arme strecken','Oben halten','Zum Kopf absenken','Unten kurz halten']},
+cu:{c:['Hochcurlen','Oben halten','2 s absenken','Arme gestreckt']},
+ha:{c:['Hochcurlen','Oben halten','Langsam absenken','Arme gestreckt']},
+la:{c:['Seitlich heben','Schulterhöhe','2 s absenken','Arme unten']},
+rd:{c:['Nach außen heben','Kurz halten','Langsam absenken','Arme hängen']},
+ro:{c:['Zur Hüfte ziehen','Kurz halten','Langsam ablassen','Lat dehnen']},
+pu:{slow:1,c:['Hinter den Kopf','Dehnung halten','Zurück über die Brust','Über der Brust']},
+sd:{c:['Hochdrücken','Arme gestreckt','Langsam ablassen','Schulterhöhe']},
+fl:{slow:1,c:['Weit öffnen','Dehnung halten','Im Bogen zusammen','Brust anspannen']},
+ps:{slow:1,c:['Runtergehen','Unten halten','Hochdrücken','Körper gerade']}
+};
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const LA={id:'la',name:'Seitheben',sets:3,reps:'12–15',rest:60,mus:'Seitliche Schulter',pose:'la',view:'von vorne',q:'Seitheben Kurzhanteln richtig',steps:['Aufrecht hinstellen, Hanteln seitlich neben dem Körper, Arme leicht gebeugt.','Hanteln seitlich bis auf Schulterhöhe heben und dabei mit den Ellbogen führen.','In 2 Sekunden langsam wieder absenken.'],watch:['Nicht höher als Schulterhöhe heben.','Kein Schwung aus dem Oberkörper, sonst arbeitet der Trapez.','Du brauchst fast 2 m Platz zur Seite, stell dich mit dem Rücken zum Schrank.']};
+const RD={id:'rd',name:'Vorgebeugtes Seitheben',sets:3,reps:'12',rest:60,mus:'Hintere Schulter',pose:'rd',view:'von vorne',q:'vorgebeugtes Seitheben Kurzhantel Reverse Fly',steps:['Knie leicht beugen und den Oberkörper mit geradem Rücken fast waagerecht nach vorne beugen.','Die Arme hängen leicht gebeugt nach unten.','Hanteln seitlich nach außen bis auf Rückenhöhe heben, dann langsam absenken.'],watch:['Schulterblätter nicht stark zusammenziehen, sonst arbeitet der obere Rücken.','Leichtes Gewicht reicht, oft 4–8 kg.']};
+const EX={
+A:[
+{id:'fpe',name:'Enge Floor Press',sets:3,reps:'12',rest:90,mus:'Trizeps, Brust',pose:'fp',view:'von der Seite',q:'Kurzhantel Floor Press eng Trizeps',steps:['Auf den Rücken legen, Knie anwinkeln, Füße auf den Boden.','Hanteln im Hammergriff eng zusammen über der unteren Brust halten.','In 2 Sekunden absenken, bis die Oberarme den Boden berühren, kurz halten.','Senkrecht hochdrücken und oben den Trizeps anspannen.'],watch:['Ellbogen bleiben nah am Körper, etwa 15–30 Grad.','Unten nicht abfedern.','Hanteln am Ende seitlich auf der Matte ablegen.']},
+{id:'oh',name:'Überkopf-Trizepsdrücken',sets:3,reps:'12',rest:60,mus:'Trizeps (langer Kopf)',pose:'oh',view:'von der Seite',q:'Überkopf Trizepsdrücken Kurzhantel beidarmig',steps:['Hinknien oder auf den Boden setzen, Oberkörper aufrecht.','Eine Hantel mit beiden Händen an der oberen Scheibe greifen und über den Kopf strecken.','Hinter dem Kopf absenken, bis der Trizeps deutlich gedehnt ist.','Wieder nach oben drücken, bis die Arme gestreckt sind.'],watch:['Die Ellbogen zeigen nach vorne und gehen nicht weit auseinander.','Bauch anspannen, kein Hohlkreuz.']},
+{id:'sc',name:'Skullcrusher am Boden',sets:3,reps:'12',rest:60,mus:'Trizeps',pose:'sc',view:'von der Seite',q:'Skullcrusher Kurzhantel liegend Boden',steps:['Auf den Rücken legen, Hanteln mit gestreckten Armen über der Brust, Handflächen zueinander.','Nur die Ellbogen beugen und die Hanteln neben den Kopf absenken.','Die Arme wieder strecken.'],watch:['Die Oberarme bleiben ruhig und sind leicht Richtung Kopf geneigt.','Langsam absenken, die Hanteln kommen nah an den Kopf.']},
+{id:'cs',name:'Curls mit Supination',sets:3,reps:'12',rest:60,mus:'Bizeps',pose:'cu',view:'von der Seite',q:'Kurzhantel Curl mit Supination',steps:['Aufrecht stehen, Hanteln seitlich im Hammergriff.','Hochcurlen und dabei die Handfläche nach oben drehen.','Oben den kleinen Finger leicht nach außen drehen und kurz halten.','In 2 Sekunden absenken.'],watch:['Die Ellbogen bleiben seitlich am Körper.','Kein Schwung aus dem Oberkörper.']},
+{id:'ha',name:'Hammercurls',sets:3,reps:'12',rest:60,mus:'Brachialis, Unterarm',pose:'ha',view:'von der Seite',q:'Hammercurls richtig ausführen',steps:['Aufrecht stehen, die Handflächen zeigen zueinander.','Hochcurlen, bis der Unterarm fast senkrecht steht, der Griff bleibt gleich.','Langsam absenken.'],watch:['Die Handgelenke bleiben gerade.','Der Oberkörper bleibt ruhig.']},
+{id:'rc',name:'Reverse Curls',sets:3,reps:'12',rest:60,mus:'Brachialis, Unterarm',pose:'cu',view:'von der Seite',q:'Reverse Curls Kurzhantel Obergriff',steps:['Hanteln im Obergriff halten, die Handrücken zeigen nach oben.','Hochcurlen, ohne dass die Handgelenke abknicken.','Langsam absenken.'],watch:['Nimm 30–40 % weniger Gewicht als bei normalen Curls.','Die Ellbogen bleiben am Körper.']},
+LA,RD],
+B:[
+{id:'ro',name:'Einarmiges Kurzhantelrudern',sets:4,reps:'12 je Seite',rest:90,mus:'Lat, oberer Rücken, Bizeps',pose:'ro',view:'von der Seite',q:'einarmiges Kurzhantelrudern stehend abstützen',steps:['Eine Hand an einem Stuhl oder Schrank abstützen, beide Füße im Schrittstand auf dem Boden.','Rücken gerade, der Arm mit der Hantel hängt nach unten.','Die Hantel Richtung Hüfte ziehen, der Ellbogen bleibt nah am Körper.','Langsam ablassen, bis du den Lat dehnst. Erst eine Seite, dann die andere.'],watch:['Zur Hüfte ziehen, nicht zur Brust.','Den Oberkörper nicht aufdrehen.']},
+{id:'fpb',name:'Floor Press breit',sets:3,reps:'12',rest:90,mus:'Brust, Trizeps',pose:'fb',view:'von oben',q:'Kurzhantel Floor Press',steps:['Auf den Rücken legen, Knie anwinkeln.','Hanteln über der Brust, die Ellbogen etwa 45 Grad vom Körper weg.','Absenken, bis die Oberarme den Boden berühren, kurz halten.','Hochdrücken, bis die Arme gestreckt sind.'],watch:['Die Ellbogen nicht ganz seitlich rausstellen, 45 Grad reichen.','Unten nicht abfedern.']},
+{id:'ps',bw:1,name:'Liegestütze',sets:3,reps:'max. minus 2',rest:60,mus:'Brust, Trizeps, vordere Schulter',pose:'ps',view:'von der Seite',q:'Liegestütze richtig ausführen',steps:['Hände etwas breiter als schulterbreit aufsetzen, Körper von Kopf bis Fuß gerade.','Die Ellbogen etwa 45 Grad vom Körper, runtergehen, bis die Brust fast den Boden berührt.','Wieder hochdrücken. Pro Satz aufhören, wenn noch 1–2 Wiederholungen gehen würden.'],watch:['Die Hüfte nicht durchhängen lassen.','Ab etwa 25 Wiederholungen die Füße auf einen Stuhl stellen oder 3 Sekunden absenken.']},
+{id:'fly',name:'Fliegende am Boden',sets:3,reps:'12–15',rest:60,mus:'Brust',pose:'fl',view:'von oben',q:'Kurzhantel Fliegende am Boden Floor Fly',steps:['Auf den Rücken legen, Knie anwinkeln, Hanteln mit gestreckten Armen über der Brust, Handflächen zueinander.','Die Arme leicht beugen und diesen Winkel festhalten.','Die Hanteln in einem großen Bogen seitlich absenken, bis die Oberarme den Boden berühren.','Im gleichen Bogen wieder über der Brust zusammenführen und die Brust anspannen.'],watch:['Der Ellbogenwinkel bleibt die ganze Zeit gleich, sonst wird es ein Drücken.','Nimm etwa 40–50 % des Gewichts der Floor Press.','Oben die Hanteln nicht zusammenschlagen.']},
+{id:'sd',name:'Schulterdrücken an der Wand',sets:3,reps:'12',rest:90,mus:'Schultern, Trizeps',pose:'sd',view:'von der Seite',q:'Kurzhantel Schulterdrücken sitzend',steps:['Auf den Boden setzen, den Rücken an die Wand lehnen.','Hanteln auf Schulterhöhe, die Handflächen zeigen nach vorne.','Über den Kopf drücken, bis die Arme gestreckt sind.','Langsam zurück auf Schulterhöhe.'],watch:['Der Rücken bleibt an der Wand.','Nicht ins Hohlkreuz gehen.']},
+{id:'pu',name:'Pullover am Boden',sets:3,reps:'12',rest:60,mus:'Lat, Brust',pose:'pu',view:'von der Seite',q:'Kurzhantel Pullover liegend Boden',steps:['Auf den Rücken legen, Knie anwinkeln, eine Hantel mit beiden Händen über der Brust.','Mit leicht gebeugten Armen hinter den Kopf absenken, bis sie fast den Boden berührt.','Die Hantel mit dem Lat zurück über die Brust ziehen.'],watch:['Der Winkel im Ellbogen bleibt gleich.','Die Rippen unten halten, kein Hohlkreuz.']},
+Object.assign({},LA,{id:'la2',sets:4,reps:'15'}),
+Object.assign({},RD,{id:'rd2',reps:'15'})]
+};
+
+/* ---------- Speicher ---------- */
+const $=id=>document.getElementById(id);
+const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let st=load('tp-state',{day:'A',i:{A:0,B:0},done:{A:{},B:{}}});
+st.start=st.start||{};
+let lastLog=load('tp-last',{});
+const list=()=>EX[st.day],cur=()=>list()[st.i[st.day]],doneOf=e=>st.done[st.day][e.id]||[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion=(el,frames,opt)=>{if(!reduce&&el&&el.animate)try{el.animate(frames,opt)}catch(e){}};
+
+/* ---------- Figur berechnen und zeichnen ---------- */
+const lerp=(a,b,t)=>a+(b-a)*t;
+function interp(A,B,t){
+  const l=A.lin?A.l.map((la,i)=>la.map((q,j)=>[lerp(q[0],B.l[i][j][0],t),lerp(q[1],B.l[i][j][1],t)])):A.l.map((la,i)=>{const lb=B.l[i],o=[[lerp(la[0][0],lb[0][0],t),lerp(la[0][1],lb[0][1],t)]];
+    for(let j=1;j<la.length;j++){const ax=la[j][0]-la[j-1][0],ay=la[j][1]-la[j-1][1],bx=lb[j][0]-lb[j-1][0],by=lb[j][1]-lb[j-1][1];
+      const aa=Math.atan2(ay,ax);let da=Math.atan2(by,bx)-aa;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+      const r=lerp(Math.hypot(ax,ay),Math.hypot(bx,by),t),an=aa+da*t,p=o[j-1];o.push([p[0]+r*Math.cos(an),p[1]+r*Math.sin(an)])}
+    return o});
+  const att=(pa,pb,li)=>{if(li==null)return[lerp(pa[0],pb[0],t),lerp(pa[1],pb[1],t)];const ea=A.l[li].at(-1),eb=B.l[li].at(-1),e=l[li].at(-1);return[e[0]+lerp(pa[0]-ea[0],pb[0]-eb[0],t),e[1]+lerp(pa[1]-ea[1],pb[1]-eb[1],t)]};
+  return{h:att(A.h,B.h,A.h[2]),l,d:A.d.map((a,i)=>{const b=B.d[i],p=att(a,b,a[3]);return[p[0],p[1],t<.5?a[2]:b[2]]})};
+}
+const f1=n=>n.toFixed(1);
+/* Hantel: o = von der Stirnseite, v = senkrecht, h = waagerecht */
+function dbS(d){const x=d[0],y=d[1];
+  if(d[2]==='o')return`<circle cx="${f1(x)}" cy="${f1(y)}" r="6.5"/><circle class="hole" cx="${f1(x)}" cy="${f1(y)}" r="2.2"/>`;
+  const v=d[2]==='v',R=(cx,cy,w,h)=>`<rect x="${f1(cx-w/2)}" y="${f1(cy-h/2)}" width="${f1(w)}" height="${f1(h)}" rx="1.6"/>`;
+  return v?R(x,y,2.6,16)+R(x,y-8,10,4.5)+R(x,y+8,10,4.5):R(x,y,16,2.6)+R(x-8,y,4.5,10)+R(x+8,y,4.5,10)}
+const figS=(p,c)=>`<g class="${c}"><circle class="head" cx="${f1(p.h[0])}" cy="${f1(p.h[1])}" r="7"/>${p.l.map(l=>`<polyline points="${l.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}"/>`).join('')}</g><g class="${c}-db">${p.d.map(dbS).join('')}</g>`;
+let vb=null,anim=true,t0=performance.now(),raf=0,trail='',pp=null,cueIdx=-1,cueSet=null;
+const CYCLE=3400;
+function fitBox(pp){let x0=1e9,y0=1e9,x1=-1e9,y1=0;for(let k=0;k<=10;k++){const p=interp(pp[0],pp[1],k/10);const add=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};add(p.h[0],p.h[1],9);p.l.forEach(l=>l.forEach(q=>add(q[0],q[1],4)));p.d.forEach(d=>add(d[0],d[1],10))}
+  let w=x1-x0,h=y1-y0;const pad=Math.max(w,h)*.16;w+=pad*2;h+=pad*2;
+  /* oben Platz für die Ansage lassen, unten für den Hinweis */
+  const top=h*.34,bot=h*.12;h+=top+bot;const cx=(x0+x1)/2;let y=y0-pad-top;
+  if(w/h<1.6)w=h*1.6;else{const nh=w/1.6;y-=(nh-h)*.6;h=nh}return{x:cx-w/2,y,w,h}}
+/* Bahn der Hanteln (oder des Kopfes) als gestrichelte Linie */
+function trailOf(pp){const pts=[];for(let k=0;k<=24;k++){const p=interp(pp[0],pp[1],k/24);(p.d.length?p.d:[p.h]).forEach((d,i)=>{(pts[i]=pts[i]||[]).push(f1(d[0])+','+f1(d[1]))})}
+  return pts.map(a=>`<polyline class="trail" points="${a.join(' ')}"/>`).join('')}
+/* Ablauf einer Wiederholung: halten, hin, halten, zurück. Der langsame Weg bekommt mehr Zeit */
+function phase(ms,slow){const u=(ms%CYCLE)/CYCLE,s=slow?[.1,.46,.12,.32]:[.1,.3,.12,.48];
+  const e=x=>.5-.5*Math.cos(Math.PI*x);
+  if(u<s[0])return{t:0,k:3,p:u/s[0]};
+  let a=s[0];if(u<a+s[1])return{t:e((u-a)/s[1]),k:0,p:(u-a)/s[1]};
+  a+=s[1];if(u<a+s[2])return{t:1,k:1,p:(u-a)/s[2]};
+  a+=s[2];return{t:1-e((u-a)/s[3]),k:2,p:(u-a)/s[3]}}
+function drawFig(ph){const s=$('figSvg');
+  s.innerHTML=`<line class="floor" x1="${f1(vb.x)}" x2="${f1(vb.x+vb.w)}" y1="2" y2="2"/>${trail}${figS(pp[0],'ghost')}${figS(interp(pp[0],pp[1],ph.t),'live')}`;
+  if(ph.k!==cueIdx){cueIdx=ph.k;const c=$('cue');$('cueTxt').textContent=cueSet.c[ph.k];c.classList.toggle('move',ph.k===0||ph.k===2);motion($('cueTxt'),[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'})}
+  $('tempoBar').style.transform=`scaleX(${(ph.k===0||ph.k===2)?ph.p.toFixed(3):ph.k===1?1:0})`}
+function loop(now){drawFig(phase(now-t0,cueSet.slow));raf=requestAnimationFrame(loop)}
+function startAnim(){cancelAnimationFrame(raf);const e=cur();pp=P[e.pose];cueSet=CUE[e.pose];vb=fitBox(pp);trail=trailOf(pp);cueIdx=-1;
+  $('figSvg').setAttribute('viewBox',`${f1(vb.x)} ${f1(vb.y)} ${f1(vb.w)} ${f1(vb.h)}`);
+  t0=performance.now();
+  if(anim&&!reduce){drawFig(phase(0,cueSet.slow));raf=requestAnimationFrame(loop)}else drawFig({t:1,k:1,p:1})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(document.querySelector('.stage'))startAnim()});
+
+/* ---------- Ansicht ---------- */
+function totals(){let s=0,d=0;list().forEach(e=>{s+=e.sets;d+=Math.min(doneOf(e).length,e.sets)});return{s,d}}
+let shown='',dir=1,justDone=-1,justFinished='';
+function render(){
+  const L=list(),e=cur(),i=st.i[st.day],dn=doneOf(e),n=Math.min(dn.length,e.sets);
+  $('dayA').setAttribute('aria-pressed',st.day==='A');$('dayB').setAttribute('aria-pressed',st.day==='B');$('seg').dataset.day=st.day;
+  const T=totals();$('progTxt').textContent=`Übung ${i+1} von ${L.length}`;$('setTxt').textContent=`${T.d} von ${T.s} Sätzen`;$('progBar').style.width=(T.d/T.s*100)+'%';
+  $('exNum').textContent=`Übung ${i+1} von ${L.length} · Ansicht ${e.view}`;$('exName').textContent=e.name;
+  $('chips').innerHTML=`<span class="chip"><b>${e.sets} × ${e.reps}</b></span><span class="chip">Pause ${e.rest} s</span><span class="chip">${e.mus}</span>`;
+  $('dots').innerHTML=Array.from({length:e.sets},(_,k)=>`<div class="dot ${k<n?'done':k===n?'now':''}">${k<n?'✓':k+1}</div>`).join('');
+  const prev=lastLog[e.id]||[],ref=dn[n-1]||prev[Math.min(n,prev.length-1)];
+  $('kgLbl').textContent=e.bw?'Zusatzgewicht':'Gewicht pro Hantel';$('reps').placeholder=parseInt(e.reps)||'';
+  $('kg').value=ref&&ref.kg!==''?ref.kg:'';$('reps').value=ref&&ref.r!==''?ref.r:'';
+  $('last').textContent=prev.length?'Letztes Mal: '+prev.map(x=>(x.kg!==''?x.kg+' kg × ':'')+(x.r||'–')).join(', '):'Noch kein Eintrag für diese Übung.';
+  $('goBtn').textContent=n<e.sets?`Satz ${n+1} von ${e.sets} erledigt`:(i<L.length-1?'Weiter zur nächsten Übung':'Training abschließen');
+  $('prevBtn').disabled=i===0;$('nextBtn').disabled=i===L.length-1;
+  $('steps').innerHTML=e.steps.map(x=>`<li>${x}</li>`).join('');$('watch').innerHTML=e.watch.map(x=>`<li>${x}</li>`).join('');$('video').href=yt(e.q);
+  $('listTitle').textContent=`Heute: Tag ${st.day}`;
+  $('list').innerHTML=L.map((x,k)=>{const d=Math.min(doneOf(x).length,x.sets);return`<li class="${d>=x.sets?'ok':''}"><button data-k="${k}" class="${k===i?'cur':''}"><span class="n">${d>=x.sets?'✓':k+1}</span><span>${x.name}</span><small>${d?d+'/':''}${x.sets} × ${x.reps}</small></button></li>`}).join('');
+  save('tp-state',st);
+  /* Bewegung beim Wechsel */
+  const key=st.day+i;
+  if(key!==shown){
+    if(shown){const fr=[{opacity:0,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],o={duration:340,easing:'cubic-bezier(.2,.8,.2,1)'};
+      motion(document.querySelector('.swap'),fr,o);motion($('stage'),fr,{...o,delay:40});motion($('chips'),fr,{...o,delay:80});
+      motion(document.querySelector('.right'),[{opacity:0},{opacity:1}],{duration:300})}
+    shown=key;startAnim()}
+  if(justDone>=0){const el=$('dots').children[justDone];motion(el,[{transform:'scale(.5)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});justDone=-1}
+  if(justFinished){const b=$('list').querySelector(`[data-k="${justFinished}"] .n`);motion(b,[{transform:'scale(.4) rotate(-90deg)'},{transform:'scale(1.3)'},{transform:'none'}],{duration:500,easing:'ease-out'});justFinished=''}
+}
+const dayIdx=[6,0,1,2,3,4,5][new Date().getDay()];
+$('week').innerHTML=[['Mo','A'],['Di','B'],['Mi','–'],['Do','A'],['Fr','B'],['Sa','–'],['So','–']].map((w,k)=>`<div class="${w[1]==='A'?'a':w[1]==='B'?'b':''}${k===dayIdx?' today':''}">${w[0]}<b>${w[1]}</b></div>`).join('');
+
+/* ---------- Ton, Vibration, Bildschirm wach halten ---------- */
+let ac=null,wl=null;
+const wake=()=>{try{if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wl=w;w.addEventListener('release',()=>{wl=null})}).catch(()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)wake()});
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const beep=()=>{try{if(!ac)return;[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.22)})}catch(e){}buzz([200,100,200])};
+
+/* ---------- Pausen-Timer ---------- */
+let rEnd=0,rLen=60,rRaf=0,rSec=-1;
+function restTick(){const left=Math.max(0,rEnd-Date.now()),s=Math.ceil(left/1000);
+  if(s!==rSec){rSec=s;$('restT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('rest').classList.toggle('hurry',s<=3&&s>0)}
+  $('ringFg').setAttribute('stroke-dashoffset',(226.2*(1-left/(rLen*1000))).toFixed(1));
+  if(left<=0){stopRest();beep();return}
+  rRaf=requestAnimationFrame(restTick)}
+function startRest(sec,txt){rLen=sec;rEnd=Date.now()+sec*1000;rSec=-1;$('restNx').textContent=txt;$('rest').classList.add('on');cancelAnimationFrame(rRaf);restTick()}
+function stopRest(){cancelAnimationFrame(rRaf);$('rest').classList.remove('on','hurry')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('rest').classList.contains('on')){cancelAnimationFrame(rRaf);restTick()}});
+$('plus15').onclick=()=>{rEnd+=15000;rLen+=15;cancelAnimationFrame(rRaf);restTick()};
+$('minus15').onclick=()=>{rEnd-=15000;cancelAnimationFrame(rRaf);restTick()};
+$('skipBtn').onclick=stopRest;
+
+/* ---------- Satz erledigt ---------- */
+$('goBtn').onclick=()=>{
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}wake();
+  const L=list(),e=cur(),i=st.i[st.day],dn=st.done[st.day][e.id]=doneOf(e).slice();
+  motion($('goBtn'),[{transform:'scale(.96)'},{transform:'scale(1.02)'},{transform:'none'}],{duration:260});
+  if(dn.length<e.sets){
+    if(!st.start[st.day])st.start[st.day]=Date.now();
+    dn.push({kg:$('kg').value,r:$('reps').value||String(parseInt(e.reps)||'')});lastLog[e.id]=dn.slice();save('tp-last',lastLog);
+    justDone=dn.length-1;buzz(30);
+    if(dn.length<e.sets){startRest(e.rest,`Pause, dann Satz ${dn.length+1} von ${e.sets}`);render();return}
+    justFinished=String(i);
+    if(i<L.length-1){render();dir=1;setTimeout(()=>{st.i[st.day]=i+1;render()},reduce?0:520);startRest(e.rest,`Als Nächstes: ${L[i+1].name}`);return}
+    render();setTimeout(finish,reduce?0:500);return}
+  dir=1;if(i<L.length-1){st.i[st.day]=i+1;render()}else finish();
+};
+
+/* ---------- Ende mit Konfetti ---------- */
+function confetti(){if(reduce)return;const c=document.createElement('canvas');c.id='confetti';document.body.appendChild(c);
+  const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+  const col=['#27b6c3','#dcd53a','#ee5a2b','#eef0ef'],ps=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,w:6+Math.random()*6,h:3+Math.random()*4,c:col[Math.random()*4|0]}));
+  const t0=performance.now();(function f(now){const el=now-t0;x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-el/3000);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(el<3000)requestAnimationFrame(f);else c.remove()})(t0)}
+function countUp(el,to,ms){if(reduce){el.textContent=to.toLocaleString('de-DE');return}const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString('de-DE');if(k<1)requestAnimationFrame(f)})(t0)}
+let finished=false;
+function finish(){if(finished)return;finished=true;stopRest();cancelAnimationFrame(raf);const L=list(),T=totals(),mins=st.start[st.day]?Math.max(1,Math.round((Date.now()-st.start[st.day])/60000)):0;
+  let kg=0;L.forEach(x=>doneOf(x).forEach(s=>{const w=parseFloat(s.kg),r=parseInt(s.r);if(w>0&&r>0)kg+=w*r*(x.bw||x.pose==='oh'||x.pose==='pu'?1:2)}));
+  st.start[st.day]=0;save('tp-state',st);
+  document.querySelector('main').innerHTML=`<div class="fin"><h1>Tag ${st.day} geschafft</h1><p class="info">Gönn den Muskeln jetzt mindestens einen Tag Pause.</p>
+  <div class="stats"><div><b id="sSets">0</b><span>${T.d===1?'Satz':'Sätze'}</span></div><div><b id="sKg">0</b><span>kg bewegt</span></div><div><b id="sMin">0</b><span>${mins===1?'Minute':'Minuten'}</span></div></div>
+  <table>${L.map(x=>`<tr><td>${x.name}</td><td>${doneOf(x).map(s=>(s.kg!==''?s.kg+' kg × ':'')+(s.r||'–')).join(', ')||'ausgelassen'}</td></tr>`).join('')}</table><button class="go" id="again">Neues Training starten</button></div>`;
+  window.scrollTo({top:0});confetti();buzz([60,60,120]);
+  countUp($('sSets'),T.d,900);countUp($('sKg'),Math.round(kg),1300);countUp($('sMin'),mins,900);
+  motion(document.querySelector('.fin'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:450,easing:'ease-out'});
+  $('again').onclick=()=>{st.done[st.day]={};st.i[st.day]=0;save('tp-state',st);location.reload()}}
+
+/* ---------- Bedienung ---------- */
+const go=d=>{const k=st.i[st.day]+d;if(k>=0&&k<list().length){dir=d;st.i[st.day]=k;render()}};
+$('prevBtn').onclick=()=>go(-1);
+$('nextBtn').onclick=()=>go(1);
+$('list').onclick=ev=>{const b=ev.target.closest('button[data-k]');if(b){const k=+b.dataset.k;dir=k<st.i[st.day]?-1:1;st.i[st.day]=k;render();window.scrollTo({top:0,behavior:'smooth'})}};
+$('dayA').onclick=()=>{if(st.day!=='A'){dir=-1;st.day='A';render()}};
+$('dayB').onclick=()=>{if(st.day!=='B'){dir=1;st.day='B';render()}};
+$('playBtn').onclick=()=>{anim=!anim;$('playBtn').textContent=anim?'Pause':'Abspielen';startAnim()};
+$('resetBtn').onclick=()=>{if(!confirm('Alle heute abgehakten Sätze von Tag '+st.day+' löschen?'))return;st.done[st.day]={};st.i[st.day]=0;st.start[st.day]=0;stopRest();dir=-1;render()};
+/* Wischen auf der Matte wechselt die Übung */
+let sx=0,sy=0;$('stage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
+if(reduce)$('playBtn').hidden=true;
+render();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

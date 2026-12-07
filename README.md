@@ -48,3 +48,15 @@ Sicherung länger als 25 Tage her ist.
 
 Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v1'` hochzählen (`v2`, `v3` …).
 Sonst zeigt die installierte App weiter die alte Fassung aus ihrem Speicher.
+
+## Trainingsplan (zweite App im Ordner `training/`)
+
+Ein eigener Trainingsbegleiter mit Tag A (Arme) und Tag B (Breite). Jede Übung zeigt eine animierte
+Strichfigur mit Ansage für jede Phase („Hochdrücken“, „2 s absenken“ …), dazu Satz-Tracker, Pausen-Timer
+mit Ton und Vibration und eine Zusammenfassung am Ende.
+
+- Adresse: dieselbe wie die Finanzen-App, nur mit `training/` am Ende.
+- Installieren wie oben beschrieben. Auf dem Startbildschirm erscheint sie als eigene App „Training“.
+- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v1'`).
+  Nach Änderungen dort hochzählen.
+- Die Trainingsdaten liegen getrennt von den Finanzdaten.
