@@ -1,6 +1,6 @@
 // Offline-Speicher der Trainings-App. Bei jeder Änderung an den Dateien die Versionsnummer erhöhen,
 // dann holt sich die installierte App beim nächsten Start die neue Fassung.
-const CACHE = 'training-v4';
+const CACHE = 'training-v5';
 const SHELL = [
   './',
   './index.html',

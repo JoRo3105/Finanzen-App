@@ -57,13 +57,13 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 
 - Adresse: dieselbe wie die Finanzen-App, nur mit `training/` am Ende.
 - Installieren wie oben beschrieben. Auf dem Startbildschirm erscheint sie als eigene App „Training“.
-- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v1'`).
+- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v5'`).
   Nach Änderungen dort hochzählen.
 - Die Trainingsdaten liegen getrennt von den Finanzdaten.
-- **Rückgängig:** In der Pausen-Leiste „Satz rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
+- **Rückgängig:** In der Pausen-Leiste „Rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
 - **Verlauf:** Jedes Training wird mit Datum gespeichert. Bei jeder Übung stehen die letzten Trainings und das beste Gewicht,
-  unten unter „Alle Trainings“ die komplette Liste. Ein Training vom Vortag wird beim Öffnen automatisch abgeschlossen.
-- **Sicherung:** unten unter „Sicherung“. Die Datei lässt sich auf einem neuen Handy wieder laden. Nach dem Training
+  im Reiter „Verlauf“ die komplette Liste. Ein Training vom Vortag wird beim Öffnen automatisch abgeschlossen.
+- **Sicherung:** im Reiter „Mehr“. Die Datei lässt sich auf einem neuen Handy wieder laden. Nach dem Training
   erinnert die App daran, wenn die letzte Sicherung über 25 Tage her ist.
 - **Richtiger Tag:** Beim ersten Öffnen am Tag springt die App auf den Tag laut Wochenplan (Mo/Do A, Di/Fr B).
   An Ruhetagen zeigt sie, wann das nächste Training ist. In der Woche bekommt jeder Trainingstag einen Haken.
@@ -74,5 +74,8 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
   Regel: Wiederholungen steigern, bis der obere Wert in allen Sätzen geschafft ist, dann mehr Gewicht und unten neu anfangen.
 - **Wie schwer war's?** Nach dem letzten Satz einer Übung Leicht, Passt oder Hart antippen. „Hart“ bremst den nächsten
   Vorschlag, „Leicht“ beschleunigt ihn.
-- **Plan bearbeiten:** Knopf in der Karte „Woche und Aufwärmen“. Übungen umsortieren, entfernen, hinzufügen oder eigene
+- **Plan bearbeiten:** im Reiter „Mehr“. Übungen umsortieren, entfernen, hinzufügen oder eigene
   anlegen, Sätze, Wiederholungen, Pause und Steigerung pro Übung ändern, Wochenplan festlegen. Der Plan ist in der Sicherung.
+- **Reiter unten:** Training (nur die aktuelle Übung), Verlauf (Woche und alle Trainings), Körper (Maße mit Kurve)
+  und Mehr (Plan, Aufwärmen, Sicherung).
+- **Pausen-Leiste:** kompakt, etwa ein Drittel des Bildschirms. Zeit, nächste Übung, ±15 s und Rückgängig auf einen Blick.
