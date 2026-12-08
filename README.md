@@ -52,7 +52,7 @@ Sie liegt im Ordner `vendor/tesseract`, läuft komplett auf dem Gerät und wird 
 
 ## Änderungen veröffentlichen
 
-Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v1'` hochzählen (`v2`, `v3` …).
+Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v…'` hochzählen (`v2`, `v3` …).
 Sonst zeigt die installierte App weiter die alte Fassung aus ihrem Speicher.
 
 ## Trainingsplan (zweite App im Ordner `training/`)
