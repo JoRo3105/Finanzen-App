@@ -44,6 +44,12 @@ Sicherung länger als 25 Tage her ist.
 - **Monatsabschluss:** Depot und Tagesgeld, Kontostand-Abgleich und Sicherung auf einer Seite. Zum Monatsende erscheint ein Hinweis, sonst über „Monat abschließen“ im Rückblick.
 - **Abo-Radar:** unter „Tipps“, findet wiederkehrende Ausgaben und macht sie auf Wunsch zu festen Ausgaben.
 
+## Buchungen aus Screenshots (ab Version 9)
+
+Unter „Ausgaben“ → „Buchungen übernehmen“: Screenshot aus der Banking-App, eingefügter Text oder CSV-Datei.
+Die Texterkennung ist [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) mit deutschen Sprachdaten.
+Sie liegt im Ordner `vendor/tesseract`, läuft komplett auf dem Gerät und wird beim ersten Screenshot einmal geladen (etwa 9 MB).
+
 ## Änderungen veröffentlichen
 
 Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v1'` hochzählen (`v2`, `v3` …).
