@@ -890,6 +890,16 @@ html.locked .tb-add { visibility: hidden; }
 .add-opt b { display: block; font-size: 15.5px; font-weight: 600; }
 .add-opt small { display: block; font-size: 12.5px; color: var(--muted); }
 .add-opt:active { transform: scale(.98); }
+.add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.add-opt:not(.main) { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 6px; padding: 12px 6px; }
+.add-opt:not(.main) small { display: none; }
+#expBox, #csvCard { scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)); }
+.add-more { display: grid; border-top: 1px solid var(--line); }
+.add-row { font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
+.add-row:last-child { border-bottom: 0; }
+.add-row b { display: block; font-size: 15px; font-weight: 600; }
+.add-row small { display: block; font-size: 12.5px; color: var(--muted); }
+.add-row::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
 /* Auswertung: Monat, Jahr, Tipps */
 .ana-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-2); }
 .ana-seg button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 4px; border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer; }
@@ -1234,7 +1244,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
           <button class="btn secondary" type="button" id="dayIncBtn">Netto eintragen</button>
         </div>
       </article>
-      <details class="card fold" id="expBox">
+      <details class="card fold" id="expBox" hidden>
         <summary>Ausführlich eintragen<span class="fold-sum">mit Datum, Kategorie oder als Einnahme</span></summary>
         <div class="data-body">
         <div class="seg" role="radiogroup" aria-label="Ausgabe oder Einnahme">
@@ -1259,7 +1269,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         </div>
       </details>
 
-      <details class="card fold" id="csvCard">
+      <details class="card fold" id="csvCard" hidden>
         <summary>Buchungen übernehmen<span class="fold-sum">Screenshot, Text oder CSV</span></summary>
         <div class="data-body">
           <p class="hint" id="csvHint">Übernimm Buchungen aus deiner Banking-App. Die App zeigt dir danach, was noch fehlt, und du übernimmst es mit einem Tipp. Alles wird auf deinem Handy ausgelesen, nichts geht ins Internet.</p>
@@ -1661,7 +1671,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 20 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 21 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -1815,6 +1825,10 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     <button type="button" class="add-opt" id="addIn"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path></svg></span><span><b>Einzahlen</b><small>aufs Sparen</small></span></button>
     <button type="button" class="add-opt" id="addOut"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"></path><path d="M7.5 8.5L12 4l4.5 4.5"></path><path d="M5 19.5h14"></path></svg></span><span><b>Abheben</b><small>vom Sparen genommen</small></span></button>
     <button type="button" class="add-opt" id="addDepot"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-5.5 4 3.5 7-8"></path><path d="M15.5 8H20v4.5"></path></svg></span><span><b>Depotwert</b><small>aktueller Stand</small></span></button>
+  </div>
+  <div class="add-more">
+    <button type="button" class="add-row" id="addFull"><span><b>Ausführlich eintragen</b><small>mit Datum, Kategorie oder als Einnahme</small></span></button>
+    <button type="button" class="add-row" id="addImport"><span><b>Buchungen übernehmen</b><small>Screenshot, Text oder CSV aus der Banking-App</small></span></button>
   </div>
 </div>
 <div class="sheet sheet-tall" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catTitle" hidden>
@@ -4000,6 +4014,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     renderDayBudget();
     renderLimits();
     renderCal();
+    ['#expBox', '#csvCard'].forEach(sel => { $(sel).hidden = !$(sel).open; });
     if (catOpen && !$('#catSheet').hidden) renderCatHist();
     const cur = monthKeyOf(new Date());
     const keys = Object.keys(S.months).filter(k => S.months[k].items.length);
@@ -6078,6 +6093,13 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     fitSheets();
     $('#addExp').focus({ preventScroll: true });
   }
+  function openFold(sel) {
+    if (S.ui.tab !== 'ausgaben') setTab('ausgaben');
+    const box = $(sel);
+    box.hidden = false;
+    box.open = true;
+    setTimeout(() => box.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+  }
   function closeAdd() {
     if ($('#addSheet').hidden) return;
     $('#addSheet').hidden = true;
@@ -6809,6 +6831,10 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#addIn').addEventListener('click', () => { closeAdd(); openSave('in'); });
     $('#addOut').addEventListener('click', () => { closeAdd(); openSave('out'); });
     $('#addDepot').addEventListener('click', () => { closeAdd(); openSave('depot'); });
+    $('#addFull').addEventListener('click', () => { closeAdd(); openFold('#expBox'); });
+    $('#addImport').addEventListener('click', () => { closeAdd(); openFold('#csvCard'); });
+    // Die beiden Karten unter Ausgaben gibt es nur, solange sie offen sind
+    ['#expBox', '#csvCard'].forEach(sel => $(sel).addEventListener('toggle', () => { if (!$(sel).open) $(sel).hidden = true; }));
     $('#sheetBg').addEventListener('click', closeSheets);
     $('#quickClose').addEventListener('click', closeQuick);
     $('#quickX').addEventListener('click', closeQuick);

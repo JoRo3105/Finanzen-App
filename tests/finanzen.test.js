@@ -69,8 +69,8 @@ test('Kontoauszug als CSV einlesen', async ({ newPage, base }) => {
     H.de(H.daysAgo(1)) + ';;Lastschrift;Kartenzahlung;ARAL STATION;-54,20',
     H.de(H.daysAgo(1)) + ';;Gutschrift;LOHN;ARBEITGEBER GMBH;1.900,00',
     H.de(H.daysAgo(2)) + ';;Lastschrift;NETFLIX.COM;NETFLIX INTERNATIONAL B.V.;-13,99'].join('\r\n');
-  await page.click('#tb-ausgaben');
-  await page.click('#csvCard > summary');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
   await page.setInputFiles('#csvFile', { name: 'umsaetze.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'latin1') });
   await page.waitForTimeout(500);
   const rows = await page.$$eval('#csvNew .scan-row', r => r.length);
@@ -234,8 +234,8 @@ test('Screenshot aus der Banking-App auslesen', async ({ newPage, base }) => {
     '<div style="background:#f2f2f2;padding:8px 16px;font-size:14px;color:#666">' + d + '</div>' + r.map(x =>
       '<div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee;font-size:17px"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('')).join('') + '</body>');
   const png = await shotPage.screenshot();
-  await page.click('#tb-ausgaben');
-  await page.click('#csvCard > summary');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
   await page.setInputFiles('#shotFile', { name: 'screenshot.png', mimeType: 'image/png', buffer: png });
   await page.waitForSelector('#csvOut:not([hidden])', { timeout: 120000 });
   const got = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.querySelector('.t').textContent + '|' + x.querySelector('.amt').textContent.replace(/\s/g, '')));
@@ -619,4 +619,22 @@ test('Übersicht ohne doppelte Eintragen-Knöpfe', async ({ newPage, base }) => 
   await H.loadBackup(page, base, H.backup({}));
   expect(!(await page.$('#quickActs')), 'Die vier Knöpfe stehen noch auf der Übersicht');
   expect(await page.isVisible('#tbAdd'), 'Plus fehlt');
+});
+
+test('Ausführlich eintragen und Übernehmen über das Plus', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#tb-ausgaben');
+  expect(!(await page.isVisible('#expBox')) && !(await page.isVisible('#csvCard')), 'Die beiden Zeilen stehen noch unter Ausgaben');
+  await page.click('#tb-ziel');
+  await page.click('#tbAdd');
+  await page.click('#addFull');
+  await page.waitForTimeout(200);
+  expect(await page.isVisible('#expForm') && (await page.getAttribute('#tb-ausgaben', 'aria-selected')) === 'true', 'Ausführlich eintragen öffnet nicht');
+  await page.click('#expBox > summary');
+  await page.waitForTimeout(200);
+  expect(!(await page.isVisible('#expBox')), 'Zugeklappt bleibt die Karte stehen');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  expect(await page.isVisible('#csvHint'), 'Übernehmen öffnet nicht');
 });
