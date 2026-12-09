@@ -686,7 +686,7 @@ const flip=d=>d==='A'?'B':'A',hasSets=h=>!!h&&Object.values(h.sets||{}).some(a=>
 function day0(t){const d=new Date(t);d.setHours(0,0,0,0);return+d}
 function lastBefore(t){let b=null;for(const h of hist)if(h.id<t&&hasSets(h)&&(!b||h.id>b.id))b=h;return b}
 /* Welcher Tag ist als Nächstes dran? Immer abwechselnd zum letzten Training, ohne Verlauf laut Wochenplan */
-function nextDay(fallback){const l=lastBefore(day0(Date.now()));return l?flip(l.day):fallback}
+function nextDay(fallback,t){const l=lastBefore(t??day0(Date.now()));return l?flip(l.day):fallback}
 function renderWeek(){const now=new Date(),di=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-di),days=new Set(hist.map(h=>dKey(h.id)));
   const t0=day0(now);let cur=nextDay(null);
   $('week').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,k)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k),dk=d.toDateString(),pw=plan.week[k];
@@ -698,14 +698,15 @@ function renderWeek(){const now=new Date(),di=(now.getDay()+6)%7,mon=new Date(no
   let dn=0;for(let k=0;k<7;k++)if(days.has(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k).toDateString()))dn++;const pn=plan.week.filter(x=>x!=='–').length;
   if($('weekInfo'))$('weekInfo').textContent=`${dn} von ${pn} ${pn===1?'Training':'Trainings'} diese Woche geschafft.`}
 /* Beim ersten Öffnen am Tag springt die App auf den Tag laut Plan, außer der andere Tag läuft heute schon */
-function autoDay(){const today=dKey(Date.now());if(st.autoDate===today)return false;st.autoDate=today;let ch=false;
-  const pp=PLAN[new Date().getDay()],pl=pp==='–'?'–':nextDay(pp),o=pl==='A'?'B':'A';
-  if(pl!=='–'&&st.day!==pl){const os=sessOf(o);if(!(os&&dKey(os.last)===today)){st.day=pl;ch=true}}
+function autoDay(){const today=dKey(Date.now());if(st.auto===today)return false;st.auto=today;let ch=false;
+  const pp=PLAN[new Date().getDay()],pl=nextDay(pp==='–'?st.day:pp),o=pl==='A'?'B':'A';
+  if(st.day!==pl){const os=sessOf(o);if(!(os&&dKey(os.last)===today)){st.day=pl;ch=true}}
   save('tp-state',st);return ch}
 function renderDayHint(){const el=$('dayHint');if(!el)return;const now=new Date(),today=dKey(now),pp=PLAN[now.getDay()],pl=pp==='–'?'–':nextDay(pp);
   if(st.hintOff===today){el.hidden=true;return}
   if(pl==='–'){let k=1;while(k<8&&PLAN[(now.getDay()+k)%7]==='–')k++;if(k>=8){el.hidden=true;return}const nd=(now.getDay()+k)%7;
-    el.innerHTML=`<p>Heute ist laut Plan Ruhetag. Nächstes Training: ${k===1?'morgen':WD[nd]}, Tag ${nextDay(PLAN[nd])}.</p><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
+    const did=hist.some(h=>dKey(h.id)===today&&hasSets(h)),when=k===1?'morgen':'am '+WD[nd];
+    el.innerHTML=`<p>${did?`Nächstes Training: ${when}, Tag ${nextDay(PLAN[nd],Infinity)}.`:`Heute ist laut Plan Ruhetag. Wenn du trotzdem trainierst, ist Tag ${nextDay(st.day)} dran. Sonst geht's ${when} weiter.`}</p><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
   else if(st.day!==pl){el.innerHTML=`<p>Heute ist Tag ${pl} dran${lastBefore(day0(Date.now()))?', weil du zuletzt Tag '+flip(pl)+' gemacht hast':''}.</p><button class="to" data-to="${pl}">Zu Tag ${pl}</button><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
   else el.hidden=true}
 $('dayHint').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.to){dir=t.dataset.to==='A'?-1:1;st.day=t.dataset.to}else st.hintOff=dKey(Date.now());render()};
