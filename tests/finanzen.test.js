@@ -638,3 +638,36 @@ test('Ausführlich eintragen und Übernehmen über das Plus', async ({ newPage, 
   await page.click('#addImport');
   expect(await page.isVisible('#csvHint'), 'Übernehmen öffnet nicht');
 });
+
+test('Apple-Pay-Datei aus dem Kurzbefehl übernehmen', async ({ newPage, base }) => {
+  const page = await newPage();
+  const d0 = H.daysAgo(0), d1 = H.daysAgo(1), d2 = H.daysAgo(2);
+  const mk = d1.slice(0, 7);
+  // Eine Zahlung ist schon eingetragen und darf nicht doppelt kommen
+  await H.loadBackup(page, base, H.backup({ months: { [mk]: { items: [{ id: 'x1', date: d1, text: 'Aral', amount: 54.2, cat: 'mobil', src: 'manual' }] } } }));
+  const months = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+  const long = Number(d2.slice(8)) + '. ' + months[Number(d2.slice(5, 7)) - 1] + ' ' + d2.slice(0, 4);
+  const txt = [H.de(d0) + ';REWE Markt;23,40 €', H.de(d1) + ';ARAL Station;54,20 €', long + ';Bäckerei Schmidt;3,80 €', ''].join('\n');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  expect(await page.isVisible('#walletHelp'), 'Anleitung für den Kurzbefehl fehlt');
+  await page.setInputFiles('#csvFile', { name: 'ApplePay.txt', mimeType: 'text/plain', buffer: Buffer.from(txt, 'utf8') });
+  await page.waitForTimeout(500);
+  expect(/Apple-Pay-Datei mit 3 Zahlungen/.test(await page.textContent('#csvStatus')), 'Datei nicht als Apple-Pay-Datei erkannt: ' + (await page.textContent('#csvStatus')));
+  const rows = await page.$$eval('#csvNew .scan-row', r => r.length);
+  expect(rows === 2, 'Erwartet 2 neue Zahlungen, gefunden ' + rows);
+  await page.click('#csvApply');
+  await page.waitForTimeout(300);
+  const all = [];
+  for (const k of new Set([d0, d1, d2].map(d => d.slice(0, 7)))) { const m = await H.stored(page, 'ledger/months/' + k); if (m) all.push(...m.items); }
+  const rewe = all.find(i => /rewe/i.test(i.text));
+  expect(rewe && rewe.amount === 23.4 && rewe.date === d0 && rewe.cat === 'lebensmittel', 'Rewe falsch übernommen: ' + JSON.stringify(rewe));
+  expect(all.some(i => /b.ckerei/i.test(i.text) && i.date === d2 && i.amount === 3.8), 'Langes Datum nicht erkannt');
+  expect(all.filter(i => /aral/i.test(i.text)).length === 1, 'Aral doppelt übernommen');
+  // Dieselbe Datei noch einmal: nichts Neues
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.setInputFiles('#csvFile', { name: 'ApplePay.txt', mimeType: 'text/plain', buffer: Buffer.from(txt, 'utf8') });
+  await page.waitForTimeout(500);
+  expect((await page.$$eval('#csvNew .scan-row', r => r.length)) === 0, 'Beim zweiten Laden kommen Zahlungen doppelt');
+});

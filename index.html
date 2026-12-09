@@ -894,6 +894,11 @@ html.locked .tb-add { visibility: hidden; }
 .add-opt:not(.main) { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 6px; padding: 12px 6px; }
 .add-opt:not(.main) small { display: none; }
 #expBox, #csvCard { scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)); }
+.wallet-help { display: grid; gap: 8px; padding-bottom: 6px; }
+.wallet-help h4 { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.wallet-help .steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.wallet-help .steps ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }
+.wallet-help code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
 .add-more { display: grid; border-top: 1px solid var(--line); }
 .add-row { font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
 .add-row:last-child { border-bottom: 0; }
@@ -1275,7 +1280,29 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
           <p class="hint" id="csvHint">Übernimm Buchungen aus deiner Banking-App. Die App zeigt dir danach, was noch fehlt, und du übernimmst es mit einem Tipp. Alles wird auf deinem Handy ausgelesen, nichts geht ins Internet.</p>
           <input type="file" id="shotFile" accept="image/*" multiple hidden>
           <input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden>
-          <div class="btnrow"><button class="btn" type="button" id="shotBtn">Screenshot</button><button class="btn secondary" type="button" id="pasteBtn">Text einfügen</button><button class="btn secondary" type="button" id="csvBtn">CSV-Datei</button></div>
+          <div class="btnrow"><button class="btn" type="button" id="shotBtn">Screenshot</button><button class="btn secondary" type="button" id="pasteBtn">Text einfügen</button><button class="btn secondary" type="button" id="csvBtn">Datei</button></div>
+          <details class="more" id="walletHelp">
+            <summary>Apple-Pay-Zahlungen automatisch sammeln</summary>
+            <div class="wallet-help">
+              <p class="hint">Das iPhone kann jede Zahlung mit Apple Pay in eine Datei schreiben. Die lädst du ab und zu hier über „Datei“, und die App übernimmt alles Neue auf einmal. Lastschriften und Überweisungen sind nicht dabei, die trägst du als feste Ausgaben ein. Die Datei bleibt auf deinem iPhone und in deiner iCloud.</p>
+              <h4>Einmal einrichten</h4>
+              <ol class="steps">
+                <li>Öffne die App <b>Kurzbefehle</b>, tippe unten auf <b>Automation</b> und dann auf <b>+</b>.</li>
+                <li>Wähl <b>Transaktion</b>. Hak deine Karten an, stell <b>Sofort ausführen</b> ein und tippe auf <b>Weiter</b>. Wähl dann <b>Neuer leerer Kurzbefehl</b>.</li>
+                <li>Füg die Aktion <b>Text</b> hinzu. Dort kommen drei Variablen hinein, jeweils mit einem Semikolon dazwischen:
+                  <ul>
+                    <li><b>Aktuelles Datum</b>. Tipp danach auf die Variable, wähl beim Datumsformat <b>Eigenes</b> und gib <code>dd.MM.yyyy</code> ein.</li>
+                    <li><b>Kurzbefehleingabe</b>. Tipp darauf und wähl <b>Händler</b>.</li>
+                    <li>Noch einmal <b>Kurzbefehleingabe</b>, diesmal mit <b>Betrag</b>.</li>
+                  </ul>
+                  Fertig sieht der Text so aus: <code>Datum;Händler;Betrag</code></li>
+                <li>Füg darunter die Aktion <b>An Textdatei anhängen</b> hinzu. Am schnellsten findest du sie, wenn du in der Suche „anhängen“ eingibst. Als Datei trägst du <code>ApplePay.txt</code> ein. Schalt <b>Neue Zeile</b> ein, falls es den Schalter gibt.</li>
+                <li>Tippe auf <b>Fertig</b>. Am besten bezahlst du einmal etwas Kleines mit Apple Pay und schaust nach, ob die Zeile ankommt.</li>
+              </ol>
+              <h4>Übernehmen</h4>
+              <p class="hint">Plus, dann „Buchungen übernehmen“, „Datei“, iCloud Drive, Ordner <b>Kurzbefehle</b>, <b>ApplePay.txt</b>. Zahlungen, die schon drin sind, übernimmt die App nicht doppelt. Eine Zeile in der Datei sieht so aus: <code>09.12.2026;Rewe;23,40 €</code></p>
+            </div>
+          </details>
           <div class="form" id="pasteBox" hidden>
             <p class="hint">So kopierst du den Text: Screenshot in Fotos öffnen, lange auf den Text drücken, „Alles auswählen“ und dann „Kopieren“ tippen. Danach hier einfügen.</p>
             <textarea id="pasteText" rows="6" placeholder="Hier einfügen" aria-label="Kopierter Text aus dem Screenshot"></textarea>
@@ -1671,7 +1698,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 21 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 22 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -6564,17 +6591,52 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     known.reverse();
     return { rows, known, applied: false, added: null, old: rows.filter(r => !r.on).length };
   }
+  // Datei aus der Kurzbefehle-Automation „Transaktion“: eine Zeile pro Apple-Pay-Zahlung, „Datum;Händler;Betrag“
+  const MON_KEYS = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
+  function walletDate(s) {
+    s = String(s || '').trim();
+    let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)/);
+    if (m) return csvDate(m[0]);
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[0];
+    m = s.match(/^(\d{1,2})\.?\s+([A-Za-zÄÖÜäöü]+)\.?\s+(\d{4})/);
+    if (m) {
+      const k = m[2].toLowerCase().replace('ä', 'a').slice(0, 3).replace('mrz', 'mar').replace('may', 'mai').replace('oct', 'okt').replace('dec', 'dez');
+      const i = MON_KEYS.indexOf(k);
+      if (i >= 0) return m[3] + '-' + pad(i + 1) + '-' + pad(Number(m[1]));
+    }
+    return null;
+  }
+  function parseWallet(text) {
+    const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return null;
+    const out = [], t = todayISO();
+    let fit = 0;
+    lines.forEach(l => {
+      const parts = l.split(/\s*;\s*/);
+      if (parts.length !== 3) return;
+      const datum = walletDate(parts[0]), amount = csvAmount(parts[2]);
+      if (!datum || !isFinite(amount) || Math.abs(amount) < 0.005) return;
+      fit++;
+      if (datum > t) return;
+      out.push({ datum, amount: -Math.abs(amount), name: tidyName(parts[1]) || 'Apple Pay', zweck: 'Apple Pay', art: 'normal' });
+    });
+    // Nur wenn fast alle Zeilen so aussehen, sonst ist es eine andere Datei
+    return fit && fit >= lines.length * 0.8 ? out : null;
+  }
   function readCsvFile(file) {
     if (!file) return;
     if (!S.plan) { toast('Leg zuerst unter „Ziel“ dein Sparziel an.'); return; }
     setCsvStatus('Lese die Datei …');
     const fr = new FileReader();
     fr.onload = () => {
-      const list = parseCsv(decodeBytes(fr.result));
+      const txt = decodeBytes(fr.result);
+      const wallet = parseWallet(txt);
+      const list = wallet || parseCsv(txt);
       if (!list) { csvState = null; setCsvStatus('In der Datei habe ich keine Spalten für Datum und Betrag gefunden. Ist es wirklich der CSV-Export der Umsätze?'); render(); return; }
       if (!list.length) { csvState = null; setCsvStatus('In der Datei stehen keine Buchungen.'); render(); return; }
       csvState = csvMatch(list);
-      setCsvStatus('');
+      setCsvStatus(wallet ? 'Apple-Pay-Datei mit ' + (list.length === 1 ? 'einer Zahlung' : list.length + ' Zahlungen') + '. Was schon eingetragen ist, übernimmt die App nicht doppelt.' : '');
       $('#csvCard').open = true;
       render();
     };
@@ -7528,7 +7590,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#pasteCancel').addEventListener('click', () => { $('#pasteBox').hidden = true; $('#pasteText').value = ''; });
     $('#pasteGo').addEventListener('click', () => {
       if (!S.plan) { toast('Leg zuerst unter „Ziel“ dein Sparziel an.'); return; }
-      const list = parseBankText($('#pasteText').value);
+      const list = parseWallet($('#pasteText').value) || parseBankText($('#pasteText').value);
       if (list.length) { $('#pasteText').value = ''; $('#pasteBox').hidden = true; }
       showParsed(list, 'paste');
     });
