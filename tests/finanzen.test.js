@@ -133,7 +133,8 @@ test('Sparrate unterwegs zählt nicht als Verlust', async ({ newPage, base }) =>
   ];
   await H.loadBackup(page, base, H.backup({ plan: H.plan({ balances: { depot: 5790, cash: 800, shares: null, date: H.monthKey(1) + '-27' } }), savings: { items } }));
   expect((await H.gains(page)) === 230, 'Ausgangsgewinn stimmt nicht');
-  await page.click('label[for="kDepot"]');
+  await page.click('#actDepot');
+  expect(await page.isVisible('#saveSheet'), 'Fenster zum Eintragen geht nicht auf');
   await page.fill('#fixDepot', '5.946');
   await page.fill('#fixCash', '800');
   await page.waitForTimeout(200);
@@ -141,6 +142,8 @@ test('Sparrate unterwegs zählt nicht als Verlust', async ({ newPage, base }) =>
   await page.click('#fixSubmit');
   await page.waitForTimeout(300);
   expect((await H.gains(page)) === 386, 'Gewinn mit Sparrate unterwegs falsch: ' + (await H.gains(page)));
+  expect(!(await page.isVisible('#saveSheet')), 'Fenster bleibt nach dem Speichern offen');
+  await page.click('#actDepot');
   await page.fill('#fixDepot', '6.506');
   await page.fill('#fixCash', '800');
   await page.click('#fixSubmit');
@@ -266,4 +269,73 @@ test('Sparziel umbenennen, leeres Feld ergibt „Mein Sparziel“', async ({ new
   await page.waitForTimeout(300);
   expect((await page.textContent('#goalName')) === 'Mein Sparziel', 'Leeres Feld holt den alten Namen zurück');
   expect((await H.stored(page, 'plan')).goalName === 'Mein Sparziel', 'Neuer Name nicht gespeichert');
+});
+
+test('Einzahlen über die Schnellaktion', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ savings: { items: [{ id: 's1', date: H.monthKey(2) + '-01', amount: 1000, note: 'Startguthaben', kind: 'start' }] } }));
+  await page.click('#actIn');
+  expect(await page.isVisible('#savAmount'), 'Betragsfeld nicht sichtbar');
+  await page.fill('#savAmount', '250');
+  await page.click('#savSubmit');
+  await page.waitForTimeout(300);
+  expect(!(await page.isVisible('#saveSheet')), 'Fenster bleibt offen');
+  const sav = await H.stored(page, 'savings');
+  expect(sav.items.some(i => i.kind === 'in' && i.amount === 250), 'Einzahlung nicht gespeichert');
+  await page.waitForTimeout(1200);
+  expect(/1\.250/.test(await page.textContent('#savedNow')), 'Einzahlung nicht im Stand: ' + (await page.textContent('#savedNow')));
+  expect(await page.isVisible('#fab'), 'Plus-Knopf fehlt nach dem Schließen');
+  await page.click('#actOut');
+  expect(await page.isChecked('#kOut'), 'Abheben öffnet nicht die Abhebung');
+  await page.click('#sheetBg', { position: { x: 20, y: 20 } });
+  expect(!(await page.isVisible('#saveSheet')), 'Tipp daneben schließt das Fenster nicht');
+});
+
+test('Titel pro Bereich und kleine Leiste beim Scrollen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(3) }));
+  expect(await page.isVisible('#goalName') && !(await page.isVisible('#tabTitle')), 'Auf der Startseite fehlt der Name des Sparziels');
+  await page.click('#tb-ausgaben');
+  expect((await page.textContent('#tabTitle')) === 'Ausgaben' && !(await page.isVisible('#goalName')), 'Titel unter Ausgaben falsch');
+  expect(!(await page.isVisible('#miniBar.on')), 'Kleine Leiste schon oben sichtbar');
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.waitForTimeout(300);
+  expect(await page.isVisible('#miniBar.on') && (await page.textContent('#miniTitle')) === 'Ausgaben', 'Kleine Leiste erscheint nicht beim Scrollen');
+  await page.click('#setBtn');
+  expect((await page.textContent('#tabTitle')) === 'Einstellungen' && await page.isVisible('#hdrBack'), 'Einstellungen ohne Titel oder Zurück');
+  await page.click('#hdrBack');
+  expect((await page.textContent('#tabTitle')) === 'Ausgaben', 'Zurück führt nicht zum letzten Bereich');
+});
+
+test('Ausgaben-Ring zeigt Kategorien und Vergleich zum Vormonat', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2) }));
+  await page.click('#tb-ausgaben');
+  const segs = await page.$$eval('#donut .d-seg', e => e.length);
+  const leg = await page.$$eval('#srLegend li .n', e => e.map(x => x.textContent));
+  expect(segs === leg.length && leg.length >= 1, 'Ring und Legende passen nicht zusammen');
+  expect(leg.indexOf('Lebensmittel') >= 0, 'Lebensmittel fehlt in der Legende: ' + leg.join(', '));
+  expect(await page.isVisible('#expList .item .ic'), 'Buchungen ohne Symbol');
+});
+
+test('Verlauf: Zeitraum wechseln und mit dem Finger Werte ablesen', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [{ id: 's1', date: H.monthKey(8) + '-01', amount: 3000, note: 'Startguthaben', kind: 'start' }];
+  for (let i = 7; i >= 0; i--) items.push({ id: 'a' + i, date: H.monthKey(i) + '-01', amount: 500, note: 'Dauerauftrag', kind: 'auto' });
+  await H.loadBackup(page, base, H.backup({ savings: { items } }));
+  await page.click('#chRange button[data-r="all"]');
+  expect(/7\.000/.test(await page.textContent('#chVal')), 'Aktueller Stand fehlt über dem Verlauf');
+  const svg = await page.$('#chartSvg svg');
+  await svg.scrollIntoViewIfNeeded();
+  const r = await svg.boundingBox();
+  await page.mouse.move(r.x + 6, r.y + r.height / 2);
+  await page.mouse.down();
+  const early = await page.textContent('#chVal');
+  await page.mouse.up();
+  expect(/3\.[05]00/.test(early), 'Am Anfang sollte der alte Stand stehen, steht: ' + early);
+  await page.click('#chRange button[data-r="goal"]');
+  expect(await page.isVisible('#chLegend') && !(await page.isVisible('#chHead')), 'Ansicht bis zum Ziel fehlt');
+  await page.reload();
+  await page.waitForTimeout(600);
+  expect((await page.getAttribute('#chRange button[data-r="goal"]', 'aria-pressed')) === 'true', 'Zeitraum wird nicht gemerkt');
 });

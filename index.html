@@ -746,15 +746,123 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
 /* Verlaufs-Diagramm in der Akzentfarbe */
 .k.act { border-top-color: var(--accent); }
 .k.proj { border-top-color: var(--accent); }
+
+/* ===== Version 13: näher an Banking-Apps ===== */
+/* Links ohne Unterstrich, aufklappbare Bereiche als Zeilen mit Pfeil */
+.btn.ghost, .linkbtn { text-decoration: none; }
+.btn.ghost { padding: 8px 0; font-size: 15px; }
+details.more > summary, details.tbl > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 2px 10px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 500; color: var(--ink); }
+details.more > summary::-webkit-details-marker, details.tbl > summary::-webkit-details-marker { display: none; }
+details.more > summary::after, details.tbl > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s ease; }
+details.more[open] > summary::after, details.tbl[open] > summary::after { transform: rotate(45deg); }
+details.more[open] > summary { margin-bottom: 6px; }
+.day-card details.more { margin-top: 0; }
+.day-card details.more:first-of-type { margin-top: 8px; }
+.abo-acts { grid-column: 2 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.abo-acts .linkbtn { padding: 6px 13px; border-radius: 999px; background: var(--accent-wash); font-size: 13px; }
+.abo-acts .linkbtn + .linkbtn { background: var(--surface-2); color: var(--ink-2); }
+
+/* Kopf: Titel pro Bereich, kleine Leiste beim Scrollen */
+header.top #tabTitle { font-size: 30px; }
+header.top.has-back { padding-left: 52px; }
+.hdr-back { position: absolute; left: 6px; top: 12px; width: 44px; height: 44px; color: var(--on-navy); }
+.hdr-back:hover { background: rgba(255, 255, 255, 0.1); color: var(--on-navy); }
+#tab-einst > .settings-head, #tab-abschluss > .settings-head { display: none; }
+.minibar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: calc(46px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 64px 0;
+  display: flex; align-items: center; justify-content: center; background: var(--navy); color: var(--on-navy); font-family: var(--font-num); font-weight: 600; font-size: 16.5px; letter-spacing: -0.01em;
+  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; box-shadow: 0 6px 18px rgba(14, 42, 71, 0.18); }
+.minibar.on { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
+.minibar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.locked .minibar { visibility: hidden; }
+
+/* Schnellaktionen unter dem Ring */
+.qa { order: -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.qa-btn { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: none; border: 0; padding: 2px 0; display: grid; justify-items: center; gap: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qa-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); box-shadow: 0 2px 10px rgba(14, 42, 71, 0.08); transition: transform .12s ease; }
+.qa-ic svg { width: 24px; height: 24px; }
+.qa-btn:active .qa-ic { transform: scale(.92); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qa-ic { background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); } }
+:root[data-theme="dark"] .qa-ic { background: var(--surface-2); box-shadow: none; border: 1px solid var(--line); }
+
+/* Fenster von unten */
+.sheet::before { content: ""; justify-self: center; width: 38px; height: 5px; border-radius: 3px; background: var(--line-2); margin: -8px 0 -4px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-head .iconbtn { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); margin-right: -4px; }
+.sheet-tall { max-height: calc(100dvh - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+html.locked .sheet, html.locked .sheet-bg { visibility: hidden; }
+
+/* Buchungslisten mit runden Symbolen */
+.item.has-ic { grid-template-columns: 40px minmax(0, 1fr) auto auto; column-gap: 12px; }
+.item.has-ic > .ic { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.item.has-ic > .t, .item.has-ic > .meta { grid-column: 2; }
+.item.has-ic > .amt { grid-column: 3; }
+.item.has-ic > .iconbtn { grid-column: 4; }
+.ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); flex: none; }
+.ic svg { width: 21px; height: 21px; }
+.ic b { font-family: var(--font-num); font-size: 16px; font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ic { background: color-mix(in srgb, var(--c) 24%, transparent); color: color-mix(in srgb, var(--c) 70%, white); } }
+:root[data-theme="dark"] .ic { background: color-mix(in srgb, var(--c) 24%, transparent); color: color-mix(in srgb, var(--c) 70%, white); }
+.item.has-ic .iconbtn { width: 30px; height: 30px; margin-right: -6px; opacity: .55; }
+.item.has-ic .amt:not(.plus):not(.minus) { color: var(--ink); }
+select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; font-size: 13px; color: var(--muted); field-sizing: content; }
+.daygroup { padding-top: 14px; padding-bottom: 2px; }
+#expList .list .item:first-child { border-top: 0; }
+
+/* Ausgaben-Ring */
+.spend { display: grid; gap: 10px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sr-main { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: center; }
+.donut-wrap { position: relative; width: 132px; height: 132px; }
+.donut { width: 100%; height: 100%; display: block; }
+.d-track { fill: none; stroke: var(--surface-2); stroke-width: 13; }
+.d-seg { fill: none; stroke-width: 13; }
+.donut-c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 0; }
+.donut-c b { font-family: var(--font-num); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.donut-c span { font-size: 12px; color: var(--muted); }
+.sr-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; min-width: 0; }
+.sr-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13.5px; }
+.sr-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.sr-legend .n { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-legend b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.sr-legend .sr-empty { display: block; color: var(--muted); }
+.sr-cmp { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.sr-cmp.up::before, .sr-cmp.down::before { content: ""; width: 20px; height: 20px; flex: none; border-radius: 50%; background-repeat: no-repeat; background-position: center; background-size: 12px; }
+.sr-cmp.down::before { background-color: var(--good-wash); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2v8M2.5 6.5L6 10l3.5-3.5' fill='none' stroke='%231F9D6B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.sr-cmp.up::before { background-color: var(--bad-wash); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 10V2M2.5 5.5L6 2l3.5 3.5' fill='none' stroke='%23D64545' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.free-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.free-row h3, .free-h { font-family: var(--font-ui); font-size: 15px; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.day-card .day-free { font-size: 22px; margin: 0; }
+.day-card .day-per { font-size: 14px; }
+@media (max-width: 360px) { .sr-main { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; } .donut-wrap { width: 112px; height: 112px; } .donut-c b { font-size: 18px; } }
+
+/* Verlauf wie in Depot-Apps */
+.chart-card { gap: 8px; }
+.ch-val { display: grid; gap: 0; }
+.ch-val b { font-family: var(--font-num); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ch-val span { font-size: 14px; font-weight: 600; color: var(--muted); min-height: 1.4em; }
+.ch-val span.up { color: var(--good); }
+.ch-val span.down { color: var(--bad); }
+.hist { display: block; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.h-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.h-ref { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.h-end { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+.c-area { opacity: 1; }
+.rng { display: grid; grid-template-columns: 1fr 1fr 1fr 1.7fr; gap: 4px; padding: 3px; background: var(--surface-2); border-radius: 11px; }
+.rng button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-2); background: none; border: 0; border-radius: 8px; padding: 7px 4px; cursor: pointer; white-space: nowrap; }
+.rng button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(14, 42, 71, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rng button[aria-pressed="true"] { background: var(--line-2); } }
+:root[data-theme="dark"] .rng button[aria-pressed="true"] { background: var(--line-2); }
 </style>
 
+<div class="minibar" id="miniBar" aria-hidden="true"><span id="miniTitle"></span></div>
 <div class="app">
   <header class="top">
     <div class="top-actions">
       <button class="iconbtn eye" id="hideBtn" type="button" aria-pressed="false" aria-label="Beträge ausblenden"></button>
       <button class="iconbtn gear" id="setBtn" type="button" aria-pressed="false" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></button>
     </div>
-    <h1 id="goalName">Dein Sparziel</h1>
+    <button class="iconbtn hdr-back" id="hdrBack" type="button" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <h1 id="pageTitle"><span id="goalName">Dein Sparziel</span><span id="tabTitle" hidden></span></h1>
     <p class="sub" id="goalSub">Wird geladen …</p>
   </header>
 
@@ -828,6 +936,13 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
           </dl>
         </article>
 
+        <div class="qa" id="quickActs" role="group" aria-label="Schnell eintragen">
+          <button type="button" class="qa-btn" id="actIn"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path></svg></span><span>Einzahlen</span></button>
+          <button type="button" class="qa-btn" id="actOut"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"></path><path d="M7.5 8.5L12 4l4.5 4.5"></path><path d="M5 19.5h14"></path></svg></span><span>Abheben</span></button>
+          <button type="button" class="qa-btn" id="actDepot"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-5.5 4 3.5 7-8"></path><path d="M15.5 8H20v4.5"></path></svg></span><span>Depotwert</span></button>
+          <button type="button" class="qa-btn" id="actExp"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"></path><path d="M9 9h6M9 12.5h6"></path></svg></span><span>Ausgabe</span></button>
+        </div>
+
         <article class="card" id="startCard" hidden>
           <h2>Was hast du schon gespart?</h2>
           <p class="hint">Trag ein, was jetzt schon auf der Seite liegt. Ab diesem Stand rechnet der Plan.</p>
@@ -855,76 +970,27 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
           <p class="hint" id="streakQuote"></p>
         </article>
 
-        <article class="card">
-          <h2>Sparen eintragen</h2>
-          <div class="seg seg3" role="radiogroup" aria-label="Was möchtest du eintragen?">
-            <input type="radio" name="entryKind" id="kIn" value="in" checked><label for="kIn">Einzahlung</label>
-            <input type="radio" name="entryKind" id="kOut" value="out"><label for="kOut">Abhebung</label>
-            <input type="radio" name="entryKind" id="kDepot" value="depot"><label for="kDepot">Depotwert</label>
-          </div>
-          <p class="hint" id="entryHint">Geld, das du aufs Sparkonto oder ins Depot gelegt hast.</p>
-          <form id="savForm" class="form" novalidate>
-            <div class="row">
-              <div class="field"><label for="savAmount">Betrag</label><div class="money"><input id="savAmount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
-              <div class="field"><label for="savDate">Datum</label><input id="savDate" type="date"></div>
-            </div>
-            <div class="field"><label for="savNote">Notiz <span class="opt">(optional)</span></label><input id="savNote" type="text" maxlength="80" placeholder="z. B. Gehalt Oktober" autocomplete="off"></div>
-            <p class="err" id="savErr" hidden></p>
-            <button class="btn" type="submit" id="savSubmit">Einzahlung eintragen</button>
-          </form>
-          <form id="fixForm" class="form" hidden novalidate>
-            <div class="row">
-              <div class="field"><label for="fixDepot">Depot</label><div class="money"><input id="fixDepot" type="text" inputmode="decimal" placeholder="Wert laut App" autocomplete="off"></div></div>
-              <div class="field"><label for="fixCash">Tagesgeld</label><div class="money"><input id="fixCash" type="text" inputmode="decimal" placeholder="Kontostand" autocomplete="off"></div></div>
-            </div>
-            <div class="field"><label for="fixShares">Mitarbeiteraktien <span class="opt">(falls vorhanden)</span></label><div class="money"><input id="fixShares" type="text" inputmode="decimal" placeholder="Wert laut App" autocomplete="off"></div></div>
-            <p class="preview" id="fixPreview" aria-live="polite"></p>
-            <div class="cashsrc" id="fixTransitBox" hidden>
-              <span class="hint" data-transit-q></span>
-              <div class="chips" role="group" aria-label="Ist die Sparrate schon im Depot?">
-                <button class="chip" type="button" data-transit="yes" aria-pressed="false">Ja, ist drin</button>
-                <button class="chip" type="button" data-transit="no" aria-pressed="false">Nein, noch unterwegs</button>
-              </div>
-            </div>
-            <div class="cashsrc" id="fixSharesSrc" hidden>
-              <span class="hint" id="fixSharesQ"></span>
-              <div class="chips" id="fixSharesChips" role="group" aria-label="Woher kommt der Unterschied?"></div>
-              <div class="field" id="fixPaidBox" hidden>
-                <label for="fixSharesPaid">Davon selbst bezahlt</label>
-                <div class="money"><input id="fixSharesPaid" type="text" inputmode="decimal" autocomplete="off"></div>
-                <span class="hint">Was du wirklich bezahlt hast. Der Rest, zum Beispiel der Rabatt vom Arbeitgeber, zählt als Gewinn.</span>
-              </div>
-            </div>
-            <div class="cashsrc" id="fixCashSrc" hidden>
-              <span class="hint">Woher kommt das Plus beim Tagesgeld?</span>
-              <div class="chips" role="group" aria-label="Woher kommt das Plus beim Tagesgeld?">
-                <button class="chip" type="button" data-src="zins" aria-pressed="true">Zinsen</button>
-                <button class="chip" type="button" data-src="giro" aria-pressed="false">Vom Girokonto überwiesen</button>
-              </div>
-            </div>
-            <p class="err" id="fixErr" hidden></p>
-            <button class="btn" type="submit" id="fixSubmit">Werte übernehmen</button>
-            <p class="hint" id="valueInfo"></p>
-          </form>
-        </article>
-
-        <article class="card">
+        <article class="card chart-card">
           <h2>Verlauf</h2>
-          <div class="legend" aria-hidden="true">
+          <div class="ch-val" id="chHead" aria-live="polite"><b id="chVal">–</b><span id="chSub"></span></div>
+          <div class="legend" id="chLegend" aria-hidden="true" hidden>
             <span><i class="k act"></i>Stand</span>
             <span><i class="k proj"></i>Prognose</span>
             <span><i class="k plan"></i>Plan</span>
           </div>
           <div class="chart" id="chart"><div id="chartSvg"></div><div class="tt" id="tt" hidden></div></div>
-          <p class="hint" id="chartNote"></p>
-          <details class="tbl"><summary>Als Tabelle</summary><div class="tbl-wrap"><table id="chartTable"></table></div></details>
+          <div class="rng" id="chRange" role="group" aria-label="Zeitraum">
+            <button type="button" data-r="6">6 M</button><button type="button" data-r="12">1 J</button><button type="button" data-r="all">Alles</button><button type="button" data-r="goal">Bis zum Ziel</button>
+          </div>
+          <p class="hint" id="chartNote" hidden></p>
+          <details class="tbl" id="chTable" hidden><summary>Als Tabelle</summary><div class="tbl-wrap"><table id="chartTable"></table></div></details>
         </article>
 
         <article class="card">
           <h2>Einträge</h2>
           <ul class="list" id="savList"></ul>
           <button class="btn ghost" type="button" id="savMore" hidden></button>
-          <p class="empty" id="savEmpty" hidden>Noch nichts eingetragen. Oben kannst du deine erste Einzahlung erfassen.</p>
+          <p class="empty" id="savEmpty" hidden>Noch nichts eingetragen. Tipp oben auf „Einzahlen“, um deine erste Einzahlung zu erfassen.</p>
         </article>
 
       </div>
@@ -937,9 +1003,19 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
         <button class="btn secondary small" id="exDelete" type="button">Beispiele löschen</button>
       </div>
       <article class="card day-card" id="dayCard" hidden>
+        <div class="spend" id="spendRing">
+          <h3 id="srTitle">Ausgegeben</h3>
+          <div class="sr-main">
+            <div class="donut-wrap">
+              <svg class="donut" id="donut" viewBox="0 0 120 120" aria-hidden="true"></svg>
+              <div class="donut-c"><b id="srTotal">–</b><span>ausgegeben</span></div>
+            </div>
+            <ul class="sr-legend" id="srLegend"></ul>
+          </div>
+          <p class="sr-cmp" id="srCmp" hidden></p>
+        </div>
         <div class="day-body" id="dayMain">
-          <h3 id="dayLabel">Noch frei diesen Monat</h3>
-          <p class="day-free" id="dayFree">–</p>
+          <div class="free-row"><h3 id="dayLabel">Noch frei diesen Monat</h3><p class="day-free" id="dayFree">–</p></div>
           <p class="day-per" id="dayPer"></p>
           <p class="day-carry" id="dayCarry" hidden></p>
           <div class="ms-track day-track" aria-hidden="true"><div class="ms-fill" id="dayFill"></div></div>
@@ -970,7 +1046,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
           </details>
         </div>
         <div class="day-body" id="dayNoInc" hidden>
-          <h3>Noch frei diesen Monat</h3>
+          <h3 class="free-h">Noch frei diesen Monat</h3>
           <p class="day-empty">Trag im Plan dein Netto ein. Dann siehst du hier, wie viel du diesen Monat noch ausgeben kannst, nachdem feste Kosten und Sparrate weg sind.</p>
           <button class="btn secondary" type="button" id="dayIncBtn">Netto eintragen</button>
         </div>
@@ -1372,7 +1448,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 12 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 13 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -1441,14 +1517,66 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
 <button class="fab" id="fab" type="button" aria-label="Ausgabe schnell eintragen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 <div class="sheet-bg" id="sheetBg" hidden></div>
 <div class="sheet" id="quickSheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden>
-  <h2 id="quickTitle">Ausgabe eintragen</h2>
+  <div class="sheet-head"><h2 id="quickTitle">Ausgabe eintragen</h2><button class="iconbtn" type="button" id="quickX" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
   <form id="quickForm" class="form" novalidate>
     <div class="quick"><input id="quickText" type="text" maxlength="120" placeholder="z. B. Bäcker 3,80" autocomplete="off" enterkeyhint="done" aria-label="Wofür und wie viel, zum Beispiel Bäcker 3,80"><button class="btn" type="submit">Speichern</button></div>
     <p class="preview" id="quickPreview" aria-live="polite"></p>
     <p class="err" id="quickErr" hidden></p>
   </form>
-  <button class="btn secondary" type="button" id="quickClose">Schließen</button>
+  <button class="btn secondary" type="button" id="quickClose" hidden>Schließen</button>
 </div>
+<div class="sheet sheet-tall" id="saveSheet" role="dialog" aria-modal="true" aria-labelledby="saveTitle" hidden>
+  <div class="sheet-head"><h2 id="saveTitle">Sparen eintragen</h2><button class="iconbtn" type="button" id="saveClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+          <div class="seg seg3" role="radiogroup" aria-label="Was möchtest du eintragen?">
+            <input type="radio" name="entryKind" id="kIn" value="in" checked><label for="kIn">Einzahlung</label>
+            <input type="radio" name="entryKind" id="kOut" value="out"><label for="kOut">Abhebung</label>
+            <input type="radio" name="entryKind" id="kDepot" value="depot"><label for="kDepot">Depotwert</label>
+          </div>
+          <p class="hint" id="entryHint">Geld, das du aufs Sparkonto oder ins Depot gelegt hast.</p>
+          <form id="savForm" class="form" novalidate>
+            <div class="row">
+              <div class="field"><label for="savAmount">Betrag</label><div class="money"><input id="savAmount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+              <div class="field"><label for="savDate">Datum</label><input id="savDate" type="date"></div>
+            </div>
+            <div class="field"><label for="savNote">Notiz <span class="opt">(optional)</span></label><input id="savNote" type="text" maxlength="80" placeholder="z. B. Gehalt Oktober" autocomplete="off"></div>
+            <p class="err" id="savErr" hidden></p>
+            <button class="btn" type="submit" id="savSubmit">Einzahlung eintragen</button>
+          </form>
+          <form id="fixForm" class="form" hidden novalidate>
+            <div class="row">
+              <div class="field"><label for="fixDepot">Depot</label><div class="money"><input id="fixDepot" type="text" inputmode="decimal" placeholder="Wert laut App" autocomplete="off"></div></div>
+              <div class="field"><label for="fixCash">Tagesgeld</label><div class="money"><input id="fixCash" type="text" inputmode="decimal" placeholder="Kontostand" autocomplete="off"></div></div>
+            </div>
+            <div class="field"><label for="fixShares">Mitarbeiteraktien <span class="opt">(falls vorhanden)</span></label><div class="money"><input id="fixShares" type="text" inputmode="decimal" placeholder="Wert laut App" autocomplete="off"></div></div>
+            <p class="preview" id="fixPreview" aria-live="polite"></p>
+            <div class="cashsrc" id="fixTransitBox" hidden>
+              <span class="hint" data-transit-q></span>
+              <div class="chips" role="group" aria-label="Ist die Sparrate schon im Depot?">
+                <button class="chip" type="button" data-transit="yes" aria-pressed="false">Ja, ist drin</button>
+                <button class="chip" type="button" data-transit="no" aria-pressed="false">Nein, noch unterwegs</button>
+              </div>
+            </div>
+            <div class="cashsrc" id="fixSharesSrc" hidden>
+              <span class="hint" id="fixSharesQ"></span>
+              <div class="chips" id="fixSharesChips" role="group" aria-label="Woher kommt der Unterschied?"></div>
+              <div class="field" id="fixPaidBox" hidden>
+                <label for="fixSharesPaid">Davon selbst bezahlt</label>
+                <div class="money"><input id="fixSharesPaid" type="text" inputmode="decimal" autocomplete="off"></div>
+                <span class="hint">Was du wirklich bezahlt hast. Der Rest, zum Beispiel der Rabatt vom Arbeitgeber, zählt als Gewinn.</span>
+              </div>
+            </div>
+            <div class="cashsrc" id="fixCashSrc" hidden>
+              <span class="hint">Woher kommt das Plus beim Tagesgeld?</span>
+              <div class="chips" role="group" aria-label="Woher kommt das Plus beim Tagesgeld?">
+                <button class="chip" type="button" data-src="zins" aria-pressed="true">Zinsen</button>
+                <button class="chip" type="button" data-src="giro" aria-pressed="false">Vom Girokonto überwiesen</button>
+              </div>
+            </div>
+            <p class="err" id="fixErr" hidden></p>
+            <button class="btn" type="submit" id="fixSubmit">Werte übernehmen</button>
+            <p class="hint" id="valueInfo"></p>
+          </form>
+        </div>
 <div class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
   <div class="lock-in">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
@@ -2259,11 +2387,22 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     renderFeatures(c);
     renderV5(c);
   }
+  const TAB_TITLE = { ausgaben: 'Ausgaben', rueckblick: 'Rückblick', depot: 'Depot', tipps: 'Tipps', einst: 'Einstellungen', abschluss: 'Monatsabschluss' };
   function renderHeader(c) {
+    const tab = S.ui.tab || 'ziel';
     $('#goalName').textContent = c ? c.p.goalName : 'Dein Sparziel';
     let sub = 'Wird geladen …';
     if (isReady()) sub = c ? eur0(c.Gend) + ' bis ' + dateMonthName(c.target) + (c.infl ? ' · heute ' + eur0(c.G) : '') : 'Leg los mit deinem Sparziel.';
+    const own = TAB_TITLE[tab];
+    $('#goalName').hidden = !!own;
+    $('#tabTitle').hidden = !own;
+    $('#tabTitle').textContent = own || '';
+    if (own) sub = tab === 'ausgaben' ? monthName(monthKeyOf(new Date())) : '';
     $('#goalSub').textContent = sub;
+    $('#goalSub').hidden = !sub;
+    $('#hdrBack').hidden = tab !== 'einst' && tab !== 'abschluss';
+    document.querySelector('header.top').classList.toggle('has-back', !$('#hdrBack').hidden);
+    $('#miniTitle').textContent = own || (c ? c.p.goalName : 'Dein Sparziel');
   }
   function setStat(sel, val, small) {
     const dd = $(sel);
@@ -2431,7 +2570,8 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     (S.ui.savAll ? sorted : sorted.slice(0, SHOW)).forEach(it => {
       const title = it.note || KIND[it.kind];
       const meta = DF_DATE.format(parseISO(it.date)) + (it.note && it.note !== KIND[it.kind] ? ' · ' + KIND[it.kind] : '');
-      list.append(h('li', { class: 'item' },
+      list.append(h('li', { class: 'item has-ic' },
+        kindIcon(it),
         h('span', { class: 't', text: title }),
         h('span', { class: 'meta', text: meta }),
         h('span', { class: 'amt ' + (it.amount >= 0 ? 'plus' : 'minus'), text: (it.amount >= 0 ? '+' : '−') + eur(Math.abs(it.amount)) }),
@@ -2738,13 +2878,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     $('#monthBannerBtn').textContent = st.done ? 'Weitermachen' : 'Starten';
   }
 
-  function openDepotForm() {
-    $('#kDepot').checked = true;
-    syncEntryMode();
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('#fixForm').closest('article').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
-    setTimeout(() => $('#fixDepot').focus({ preventScroll: true }), 350);
-  }
+  function openDepotForm() { openSave('depot'); }
 
   /* ---------- Eintragen-Karte, Plan öffnen, Etappen ---------- */
   function syncEntryMode() {
@@ -2944,7 +3078,94 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     const f = raw / p;
     return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
   }
+  function chartRange() { let v = 'all'; try { v = localStorage.getItem('finanzen.chartRange') || 'all'; } catch (e) { /* egal */ } return ['6', '12', 'all', 'goal'].indexOf(v) >= 0 ? v : 'all'; }
   function drawChart(c) {
+    const rg = chartRange();
+    document.querySelectorAll('#chRange button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === rg)));
+    const goal = rg === 'goal';
+    $('#chLegend').hidden = !goal;
+    $('#chartNote').hidden = !goal;
+    $('#chTable').hidden = !goal;
+    $('#chHead').hidden = goal;
+    if (goal) drawGoalChart(c); else drawHistory(c, rg === 'all' ? 0 : Number(rg));
+  }
+  // Stand über die Zeit als Fläche, wie in Depot-Apps. Mit dem Finger drüberfahren zeigt den Wert an dem Tag.
+  let histModel = null;
+  function histHead(v, sub, cls) {
+    $('#chVal').textContent = eur0(v);
+    const e = $('#chSub');
+    e.textContent = sub;
+    e.className = cls || '';
+  }
+  function histReset() {
+    const M = histModel;
+    if (!M) return;
+    const first = M.pts[0][1], last = M.pts[M.pts.length - 1][1], diff = round2(last - first);
+    const since = M.pts[0][0];
+    histHead(last, (diff >= 0 ? '+' : '−') + eur0(Math.abs(diff)) + ' seit ' + DF_DATE.format(since), Math.abs(diff) < 0.5 ? '' : diff > 0 ? 'up' : 'down');
+    ['#hLine', '#hDot'].forEach(id => { const e = $('#chartSvg ' + id); if (e) e.setAttribute('visibility', 'hidden'); });
+    const end = $('#chartSvg #hEnd');
+    if (end) end.setAttribute('visibility', 'visible');
+  }
+  function drawHistory(c, months) {
+    const host = $('#chartSvg');
+    const w = Math.round(host.clientWidth);
+    if (!w) return;
+    $('#tt').hidden = true;
+    const today = c.today;
+    let first = c.items.reduce((m, i) => (i.date < m ? i.date : m), isoOf(today));
+    let from = parseISO(first);
+    if (months) { const lim = addMonthsDate(today, -months); if (lim > from) from = lim; }
+    if (from >= today) from = new Date(today.getTime() - 86400000 * 7);
+    const days = Math.round((today - from) / 86400000);
+    const step = Math.max(1, Math.ceil(days / 240));
+    const pts = [];
+    for (let d = 0; d < days; d += step) { const dt = new Date(from); dt.setDate(dt.getDate() + d); pts.push([dt, c.balAt(dt)]); }
+    pts.push([new Date(today), c.B]);
+    const H = 190, m = { l: 2, r: 8, t: 12, b: 24 };
+    const iw = w - m.l - m.r, ih = H - m.t - m.b;
+    const vals = pts.map(p => p[1]);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = hi - lo > 0 ? (hi - lo) * 0.14 : Math.max(50, hi * 0.05);
+    lo = Math.max(0, lo - pad); hi = hi + pad;
+    const t0 = from.getTime(), span = Math.max(1, today.getTime() - t0);
+    const X = dt => m.l + (dt.getTime() - t0) / span * iw;
+    const Y = v => m.t + ih - (v - lo) / (hi - lo) * ih;
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    const base = (m.t + ih).toFixed(1);
+    let s = '<defs><linearGradient id="hGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.28"></stop><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"></stop></linearGradient></defs>';
+    const y0 = Y(pts[0][1]).toFixed(1);
+    s += '<line class="h-ref" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + y0 + '" y2="' + y0 + '"></line>';
+    s += '<path d="' + line + 'L' + X(today).toFixed(1) + ',' + base + 'L' + m.l + ',' + base + 'Z" fill="url(#hGrad)"></path>';
+    s += '<path class="h-line" d="' + line + '"></path>';
+    s += '<text class="c-ax" x="' + m.l + '" y="' + (H - 6) + '" text-anchor="start">' + esc(DF_DATE.format(from)) + '</text>';
+    s += '<text class="c-ax" x="' + (m.l + iw) + '" y="' + (H - 6) + '" text-anchor="end">Heute</text>';
+    s += '<circle id="hEnd" class="h-end" cx="' + X(today).toFixed(1) + '" cy="' + Y(c.B).toFixed(1) + '" r="4.5"></circle>';
+    s += '<line id="hLine" class="c-cross" x1="0" x2="0" y1="' + m.t + '" y2="' + base + '" visibility="hidden"></line>';
+    s += '<circle id="hDot" class="h-end" r="5" cx="0" cy="0" visibility="hidden"></circle>';
+    s += '<rect id="hHit" x="0" y="0" width="' + w + '" height="' + H + '" fill="transparent"></rect>';
+    host.innerHTML = '<svg class="hist" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="Verlauf deines Stands. Mit dem Finger über die Linie fahren zeigt den Wert an einem Tag.">' + s + '</svg>';
+    histModel = { pts, X, Y, w, m, iw };
+    histReset();
+    const svg = host.firstChild;
+    const move = ev => {
+      const r = svg.getBoundingClientRect();
+      const x = (ev.clientX - r.left) * (w / r.width);
+      const f = Math.max(0, Math.min(1, (x - m.l) / iw));
+      const idx = Math.round(f * (pts.length - 1));
+      const [dt, v] = pts[idx];
+      const px = X(dt).toFixed(1), py = Y(v).toFixed(1);
+      const L = svg.querySelector('#hLine'), D = svg.querySelector('#hDot');
+      L.setAttribute('x1', px); L.setAttribute('x2', px); L.setAttribute('visibility', 'visible');
+      D.setAttribute('cx', px); D.setAttribute('cy', py); D.setAttribute('visibility', 'visible');
+      svg.querySelector('#hEnd').setAttribute('visibility', 'hidden');
+      histHead(v, idx === pts.length - 1 ? 'Heute' : DF_DATE.format(dt), '');
+    };
+    svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) move(e); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => svg.addEventListener(t, histReset));
+  }
+  function drawGoalChart(c) {
     const host = $('#chartSvg');
     const w = Math.round(host.clientWidth);
     if (!w) return;
@@ -3008,7 +3229,8 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     }
     s += '<path class="c-plan" d="' + d(planPts) + '"></path>';
     const last = actPts[actPts.length - 1];
-    s += '<path class="c-area" d="' + d(actPts) + 'L' + X(last[0]).toFixed(1) + ',' + Y(0).toFixed(1) + 'L' + X(0).toFixed(1) + ',' + Y(0).toFixed(1) + 'Z"></path>';
+    s += '<defs><linearGradient id="gGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.22"></stop><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"></stop></linearGradient></defs>';
+    s += '<path class="c-area" fill="url(#gGrad)" d="' + d(actPts) + 'L' + X(last[0]).toFixed(1) + ',' + Y(0).toFixed(1) + 'L' + X(0).toFixed(1) + ',' + Y(0).toFixed(1) + 'Z"></path>';
     s += '<path class="c-act" d="' + d(actPts) + '"></path>';
     if (projPts.length > 1) s += '<path class="c-proj" d="' + d(projPts) + '"></path>';
     s += '<circle class="c-dot" cx="' + X(c.elapsed).toFixed(1) + '" cy="' + Y(c.B).toFixed(1) + '" r="4.5"></circle>';
@@ -3077,6 +3299,61 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     if (left + tw > M.w) left = x - 12 - tw;
     tt.style.left = Math.max(0, left) + 'px';
     tt.style.top = M.m.t + 'px';
+  }
+
+
+  /* ---------- Runde Symbole für Kategorien und Spar-Einträge ---------- */
+  const CAT_LOOK = {
+    lebensmittel: ['#2E9E6A', '<path d="M3.5 4.5h2l2 10.5h10.5l2-7.5H7"></path><circle cx="9.5" cy="19" r="1.3"></circle><circle cx="17" cy="19" r="1.3"></circle>'],
+    essen: ['#E07A2E', '<path d="M7 3.5v6.5a2 2 0 0 0 4 0V3.5M9 3.5v17"></path><path d="M17 20.5v-17c-2 1.5-3 4-3 7v3h3"></path>'],
+    mobil: ['#2F6FD6', '<path d="M4 16.5v-4l2-5.5h12l2 5.5v4z"></path><path d="M4 12.5h16M6.5 16.5v2.5M17.5 16.5v2.5"></path><circle cx="8" cy="14.5" r=".5"></circle><circle cx="16" cy="14.5" r=".5"></circle>'],
+    wohnen: ['#7A5AE0', '<path d="M4 11l8-6.5 8 6.5"></path><path d="M6 9.5v10h12v-10"></path><path d="M10 19.5v-5h4v5"></path>'],
+    abos: ['#D6457A', '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"></rect><path d="M10.5 9.5v5l4-2.5z"></path>'],
+    shopping: ['#B8508F', '<path d="M5.5 8h13l-1 12.5h-11z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path>'],
+    technik: ['#56657E', '<rect x="3" y="8" width="18" height="9.5" rx="4.5"></rect><path d="M7.5 11v3.5M5.75 12.75h3.5"></path><circle cx="15.5" cy="11.5" r=".7"></circle><circle cx="17.5" cy="14" r=".7"></circle>'],
+    freizeit: ['#D99A00', '<path d="M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 8v1.5M14.5 11.25v1.5M14.5 14.5V16"></path>'],
+    sport: ['#1E9E9E', '<path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"></path><path d="M7.5 12.5h2.5l1.5-2.5 2 4 1.5-1.5h1.5"></path>'],
+    drogerie: ['#8C6DD6', '<path d="M12 3.5s-6 6.5-6 10.5a6 6 0 0 0 12 0c0-4-6-10.5-6-10.5z"></path><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"></path>'],
+    reisen: ['#0E8FD6', '<path d="M10.5 13.5L4 11l1-1.5 7 .5 4.5-5a1.6 1.6 0 0 1 2.3 2.3l-5 4.5.5 7L13 20z"></path>'],
+    versicherung: ['#5D6B82', '<path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path>'],
+    bildung: ['#A0622D', '<path d="M4 5.5c3-1 5.5-1 8 .5 2.5-1.5 5-1.5 8-.5v13c-3-1-5.5-1-8 .5-2.5-1.5-5-1.5-8-.5z"></path><path d="M12 6v13"></path>'],
+    geschenke: ['#D64545', '<rect x="4" y="9" width="16" height="11" rx="1.5"></rect><path d="M3.5 9h17M12 9v11"></path><path d="M12 9c-1-3-5-4-5-1.5S12 9 12 9zM12 9c1-3 5-4 5-1.5S12 9 12 9z"></path>'],
+    sonstiges: ['#7D8A9C', '<circle cx="6.5" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="17.5" cy="12" r="1.2"></circle>']
+  };
+  const CUSTOM_COLORS = ['#3D8BD9', '#C45FA0', '#3AA676', '#D98A2B', '#6C63D9', '#C9564B', '#2C9AA8', '#8A7A3C'];
+  const KIND_LOOK = {
+    start: ['#1F6FD1', '<path d="M6 20.5V4"></path><path d="M6 4.5h11l-2 3.5 2 3.5H6"></path>'],
+    in: ['#2E9E6A', '<path d="M12 4v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path>'],
+    auto: ['#2E9E6A', '<path d="M17 3.5l3 3-3 3"></path><path d="M4 11.5v-1a4 4 0 0 1 4-4h12"></path><path d="M7 20.5l-3-3 3-3"></path><path d="M20 12.5v1a4 4 0 0 1-4 4H4"></path>'],
+    out: ['#D64545', '<path d="M12 15V4"></path><path d="M7.5 8.5L12 4l4.5 4.5"></path><path d="M5 19.5h14"></path>'],
+    fix: ['#7D8A9C', '<path d="M4 20h4L19 9l-4-4L4 16z"></path>'],
+    value: ['#1F6FD1', '<path d="M4 18l5-5.5 4 3.5 7-8"></path><path d="M15.5 8H20v4.5"></path>'],
+    valueDown: ['#D64545', '<path d="M4 6l5 5.5 4-3.5 7 8"></path><path d="M15.5 16H20v-4.5"></path>'],
+    income: ['#2E9E6A', '<path d="M17 7L7 17"></path><path d="M7 9v8h8"></path>']
+  };
+  function icoEl(color, svg, letter) {
+    const e = h('span', { class: 'ic', 'aria-hidden': 'true' });
+    e.style.setProperty('--c', color);
+    if (letter) e.append(h('b', { text: letter }));
+    else e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + svg + '</svg>';
+    return e;
+  }
+  function catColor(id) {
+    if (CAT_LOOK[id]) return CAT_LOOK[id][0];
+    let n = 0;
+    for (const ch of String(id)) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+    return CUSTOM_COLORS[n % CUSTOM_COLORS.length];
+  }
+  function catIcon(id) {
+    const L = CAT_LOOK[id];
+    if (L) return icoEl(L[0], L[1]);
+    const name = (CAT[id] && CAT[id].name) || '?';
+    return icoEl(catColor(id), '', name.trim().charAt(0).toUpperCase());
+  }
+  function kindIcon(it) {
+    const k = it.kind === 'value' && it.amount < 0 ? 'valueDown' : it.kind;
+    const L = KIND_LOOK[k] || KIND_LOOK.fix;
+    return icoEl(L[0], L[1]);
   }
 
   /* ---------- Ausgaben ---------- */
@@ -3239,10 +3516,54 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     render();
     toast('Abgeglichen. Noch frei: ' + (st.real < 0 ? '−' : '') + eur(Math.abs(st.real)) + '.', 'Rückgängig', () => restoreCarry(before));
   }
+  // Ring mit den Ausgaben dieses Monats nach Kategorien, dazu der Vergleich mit dem Vormonat bis zum selben Tag
+  function renderSpendRing() {
+    const now = todayDate(), cur = monthKeyOf(now), day = now.getDate();
+    const items = periodItems(cur).filter(i => !i.ex && i.date <= todayISO());
+    const total = sum(items);
+    const sums = groupSum(items);
+    const keys = Object.keys(sums).filter(k => sums[k] > 0).sort((a, b) => sums[b] - sums[a]);
+    const segs = keys.slice(0, 5).map(k => ({ name: CAT[k] ? CAT[k].name : 'Sonstiges', v: sums[k], color: catColor(k) }));
+    const rest = keys.slice(5).reduce((t, k) => t + sums[k], 0);
+    if (rest > 0) segs.push({ name: 'Weitere', v: rest, color: '#A5B0BF' });
+    $('#srTitle').textContent = MONTHS[now.getMonth()] + ' bisher';
+    $('#srTotal').textContent = eur0(total);
+    let svg = '<circle class="d-track" cx="60" cy="60" r="50"></circle>';
+    if (total > 0) {
+      const gap = segs.length > 1 ? 1.2 : 0;
+      let at = 0;
+      segs.forEach(sg => {
+        const len = sg.v / total * 100;
+        const vis = Math.max(0.6, len - gap);
+        svg += '<circle class="d-seg" cx="60" cy="60" r="50" pathLength="100" stroke="' + sg.color + '" stroke-dasharray="' + vis.toFixed(2) + ' ' + (100 - vis).toFixed(2) + '" stroke-dashoffset="' + (-at).toFixed(2) + '" transform="rotate(-90 60 60)"></circle>';
+        at += len;
+      });
+    }
+    $('#donut').innerHTML = svg;
+    const leg = $('#srLegend');
+    leg.replaceChildren();
+    if (!segs.length) leg.append(h('li', { class: 'sr-empty', text: 'Noch keine Ausgaben in diesem Monat.' }));
+    segs.forEach(sg => {
+      const dot = h('i');
+      dot.style.background = sg.color;
+      leg.append(h('li', null, dot, h('span', { class: 'n', text: sg.name }), h('b', { text: eur0(sg.v) })));
+    });
+    const pk = prevKey(cur);
+    const prevSum = sum(((S.months[pk] && S.months[pk].items) || []).filter(i => !i.ex && Number(i.date.slice(8)) <= day));
+    const cmp = $('#srCmp');
+    cmp.hidden = !(prevSum > 0 && total > 0);
+    if (!cmp.hidden) {
+      const dlt = (total - prevSum) / prevSum * 100;
+      const ref = 'im ' + MONTHS[Number(pk.slice(5)) - 1] + ' bis zum ' + day + '.';
+      cmp.className = 'sr-cmp ' + (Math.abs(dlt) < 1 ? '' : dlt > 0 ? 'up' : 'down');
+      cmp.textContent = Math.abs(dlt) < 1 ? 'Etwa so viel wie ' + ref : PCT0.format(Math.abs(dlt)) + ' % ' + (dlt > 0 ? 'mehr' : 'weniger') + ' als ' + ref;
+    }
+  }
   function renderDayBudget() {
     const ready = isReady() && !!S.plan;
     $('#dayCard').hidden = !ready;
     if (!ready) return;
+    renderSpendRing();
     const b = dayBudget();
     const noInc = b.income == null;
     $('#dayMain').hidden = noInc;
@@ -3360,6 +3681,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
       const v = sums[k], b = budgets[k], over = b && v > b;
       const fill = h('div', { class: 'fill' + (over ? ' over' : idx === 0 ? ' top' : '') });
       fill.style.width = (v / maxV * 100).toFixed(2) + '%';
+      if (!over) fill.style.background = catColor(k);
       const track = h('div', { class: 'track' }, fill);
       if (b) { const lim = h('div', { class: 'limit', title: 'Limit ' + eur0(b) }); lim.style.left = 'calc(' + (b / maxV * 100).toFixed(2) + '% - 1px)'; track.append(lim); }
       const row = h('div', { class: 'bar' },
@@ -3406,7 +3728,8 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     const total = sum(items);
     $('#incSum').textContent = 'Zusammen +' + eur(total) + (per === 'last30' ? ' in den letzten 30 Tagen.' : ' im ' + monthName(per) + '.');
     const ul = $('#incList');
-    ul.replaceChildren(...items.map(it => h('li', { class: 'item' },
+    ul.replaceChildren(...items.map(it => h('li', { class: 'item has-ic' },
+      icoEl(KIND_LOOK.income[0], KIND_LOOK.income[1]),
       h('span', { class: 't', text: it.text }), h('span', { class: 'meta', text: dayLabel(it.date) }),
       h('span', { class: 'amt plus', text: '+' + eur(it.amount) }),
       iconBtn('Einnahme löschen', () => {
@@ -3506,7 +3829,8 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     sel.addEventListener('change', () => setItemCat(it.id, sel.value));
     const title = h('span', { class: 't', text: it.text });
     if (it.ex) title.append(h('span', { class: 'tag', text: 'Beispiel' }));
-    return h('li', { class: 'item' },
+    return h('li', { class: 'item has-ic' },
+      catIcon(it.cat),
       title,
       h('span', { class: 'meta' }, sel, it.src === 'claude' ? h('span', { class: 'src', text: 'von Claude' }) : it.src === 'fixed' ? h('span', { class: 'src', text: 'fest' }) : null),
       h('span', { class: 'amt', text: eur(it.amount) }),
@@ -3919,7 +4243,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
         const avgExp = exp3.reduce((t, v) => t + v, 0) / 3;
         if (avgExp > 0 && cash < avgExp * 3) tips.push(tip('Notgroschen dünn.', 'Auf dem Tagesgeld liegen ' + eur0(cash) + '. Drei Monate deiner Ausgaben wären etwa ' + eur0(avgExp * 3) + '. Ein Polster auf dem Tagesgeld schützt davor, im falschen Moment Aktien verkaufen zu müssen.'));
       } else {
-        box.append(h('p', { class: 'hint', text: 'Trag unter „Ziel“ bei „Eintragen“ einmal deinen Depotwert ein. Dann siehst du hier, wie sich dein Geld auf Depot, Tagesgeld und Mitarbeiteraktien verteilt.' }));
+        box.append(h('p', { class: 'hint', text: 'Tipp unter „Ziel“ auf „Depotwert“ und trag ihn einmal ein. Dann siehst du hier, wie sich dein Geld auf Depot, Tagesgeld und Mitarbeiteraktien verteilt.' }));
       }
     }
     $('#dpTips').replaceChildren(...tips);
@@ -4765,10 +5089,11 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
       saveSavings();
       $('#savAmount').value = '';
       $('#savNote').value = '';
+      closeSave();
       render();
       toast((out ? 'Abhebung ' : 'Einzahlung ') + eur(v) + ' eingetragen');
     });
-    $('#fixForm').addEventListener('submit', e => { e.preventDefault(); submitFix(); });
+    $('#fixForm').addEventListener('submit', e => { e.preventDefault(); submitFix(); if ($('#fixErr').hidden) closeSave(); });
     ['#fixDepot', '#fixCash', '#fixShares', '#fixSharesPaid'].forEach(sel => $(sel).addEventListener('input', () => { showErr('#fixErr', ''); resetFixConfirm(); updateFixPreview(); }));
     $('#fixCashSrc').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S.ui.cashSrc = b.dataset.src; updateFixPreview(); }));
     document.querySelectorAll('[data-transit]').forEach(b => b.addEventListener('click', () => {
@@ -5213,8 +5538,33 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
 
   /* ---------- Schnell-Eintrag ---------- */
   let wantQuick = false;
+  function anySheet() { return !$('#quickSheet').hidden || !$('#saveSheet').hidden; }
+  function openSave(kind) {
+    if (!S.plan) return;
+    if (!$('#quickSheet').hidden) closeQuick();
+    $(kind === 'depot' ? '#kDepot' : kind === 'out' ? '#kOut' : '#kIn').checked = true;
+    syncEntryMode();
+    $('#savDate').value = todayISO();
+    $('#sheetBg').hidden = false;
+    $('#saveSheet').hidden = false;
+    $('#saveSheet').scrollTop = 0;
+    $('#fab').hidden = true;
+    document.documentElement.classList.add('sheet-open');
+    if (kind !== 'depot') $('#savAmount').focus();
+  }
+  function closeSave() {
+    if ($('#saveSheet').hidden) return;
+    const a = document.activeElement;
+    if (a && $('#saveSheet').contains(a)) a.blur();
+    $('#saveSheet').hidden = true;
+    if ($('#quickSheet').hidden) { $('#sheetBg').hidden = true; document.documentElement.classList.remove('sheet-open'); }
+    renderFab();
+  }
+  function closeSheets() { closeQuick(); closeSave(); }
   function openQuick() {
     if (!S.plan) return;
+    if (!$('#saveSheet').hidden) closeSave();
+    document.documentElement.classList.add('sheet-open');
     $('#sheetBg').hidden = false;
     $('#quickSheet').hidden = false;
     $('#fab').hidden = true;
@@ -5224,9 +5574,10 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     $('#quickText').focus();
   }
   function closeQuick() {
+    if ($('#quickSheet').hidden) return;
     $('#quickText').blur();
-    $('#sheetBg').hidden = true;
     $('#quickSheet').hidden = true;
+    if ($('#saveSheet').hidden) { $('#sheetBg').hidden = true; document.documentElement.classList.remove('sheet-open'); }
     renderFab();
   }
   function readQuick() {
@@ -5253,8 +5604,20 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     closeQuick();
     toast('Gespeichert: ' + x.text + ' · ' + eur(x.amount) + ' · ' + CAT[x.auto.cat].name + limitNote(x.auto.cat, date));
   }
+  // Kleine Titelleiste oben, sobald der große Titel aus dem Bild gescrollt ist
+  function initMiniBar() {
+    const bar = $('#miniBar'), title = $('#pageTitle');
+    let raf = 0;
+    const upd = () => { raf = 0; bar.classList.toggle('on', title.getBoundingClientRect().bottom < bar.offsetHeight - 6); };
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    bar.addEventListener('click', () => {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    upd();
+  }
   function renderFab() {
-    $('#fab').hidden = !(isReady() && S.plan) || !$('#quickSheet').hidden;
+    $('#fab').hidden = !(isReady() && S.plan) || anySheet();
   }
 
   /* ---------- Kontoauszug als CSV ---------- */
@@ -5609,7 +5972,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
       kp.append(b);
     });
     document.addEventListener('keydown', e => {
-      if (!lockMode) { if (e.key === 'Escape' && !$('#quickSheet').hidden) closeQuick(); return; }
+      if (!lockMode) { if (e.key === 'Escape' && anySheet()) closeSheets(); return; }
       if (/^\d$/.test(e.key)) pinKey(e.key);
       else if (e.key === 'Backspace') pinKey('del');
     });
@@ -5639,8 +6002,22 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
 
     // Schnell-Eintrag
     $('#fab').addEventListener('click', () => { haptic(); openQuick(); });
-    $('#sheetBg').addEventListener('click', closeQuick);
+    $('#sheetBg').addEventListener('click', closeSheets);
     $('#quickClose').addEventListener('click', closeQuick);
+    $('#quickX').addEventListener('click', closeQuick);
+    $('#saveClose').addEventListener('click', closeSave);
+    document.querySelectorAll('#chRange button').forEach(b => b.addEventListener('click', () => {
+      try { localStorage.setItem('finanzen.chartRange', b.dataset.r); } catch (e) { /* egal */ }
+      haptic();
+      const c = calc();
+      if (c) drawChart(c);
+    }));
+    $('#actIn').addEventListener('click', () => { haptic(); openSave('in'); });
+    $('#actOut').addEventListener('click', () => { haptic(); openSave('out'); });
+    $('#actDepot').addEventListener('click', () => { haptic(); openSave('depot'); });
+    $('#actExp').addEventListener('click', () => { haptic(); openQuick(); });
+    $('#hdrBack').addEventListener('click', () => $(S.ui.tab === 'abschluss' ? '#abBack' : '#setBack').click());
+    initMiniBar();
     $('#quickText').addEventListener('input', () => { showErr('#quickErr', ''); quickPreview(); });
     $('#quickForm').addEventListener('submit', e => { e.preventDefault(); submitQuick(); });
     if (location.hash === '#neu') {
@@ -5959,13 +6336,15 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
     $('#aboIntro').textContent = open.length
       ? 'Diese Ausgaben kommen jeden Monat wieder, sind aber noch keine festen Ausgaben. Brauchst du alles davon noch?'
       : fixed.length ? 'Keine neuen wiederkehrenden Ausgaben gefunden.' : 'Noch nichts gefunden. Das Radar braucht Einträge aus mindestens zwei Monaten.';
-    $('#aboList').replaceChildren(...open.map(a => h('li', { class: 'item abo-item' },
+    $('#aboList').replaceChildren(...open.map(a => h('li', { class: 'item abo-item has-ic' },
+      catIcon(a.cat),
       h('span', { class: 't', text: a.name }),
       h('span', { class: 'meta' },
-        a.months + ' Monate, zuletzt am ' + Number(a.last.slice(8)) + '.' + Number(a.last.slice(5, 7)) + '.',
+        a.months + ' Monate, zuletzt am ' + Number(a.last.slice(8)) + '.' + Number(a.last.slice(5, 7)) + '.'),
+      h('span', { class: 'amt' }, eur(a.amount), h('small', { text: eur0(a.amount * 12) + ' im Jahr' })),
+      h('span', { class: 'abo-acts' },
         h('button', { type: 'button', class: 'linkbtn', onclick: () => aboToFixed(a) }, 'Als feste Ausgabe'),
-        h('button', { type: 'button', class: 'linkbtn', onclick: () => aboIgnore(a.key, true) }, 'Ignorieren')),
-      h('span', { class: 'amt' }, eur(a.amount), h('small', { text: eur0(a.amount * 12) + ' im Jahr' })))));
+        h('button', { type: 'button', class: 'linkbtn', onclick: () => aboIgnore(a.key, true) }, 'Ignorieren')))));
     const fx = $('#aboFixed');
     fx.replaceChildren();
     if (fixed.length) {
