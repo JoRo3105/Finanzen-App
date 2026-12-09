@@ -135,7 +135,7 @@ test('Sparrate unterwegs zählt nicht als Verlust', async ({ newPage, base }) =>
   ];
   await H.loadBackup(page, base, H.backup({ plan: H.plan({ balances: { depot: 5790, cash: 800, shares: null, date: H.monthKey(1) + '-27' } }), savings: { items } }));
   expect((await H.gains(page)) === 230, 'Ausgangsgewinn stimmt nicht');
-  await page.click('#actDepot');
+  await page.click('#tbAdd'); await page.click('#addDepot');
   expect(await page.isVisible('#saveSheet'), 'Fenster zum Eintragen geht nicht auf');
   await page.fill('#fixDepot', '5.946');
   await page.fill('#fixCash', '800');
@@ -145,7 +145,7 @@ test('Sparrate unterwegs zählt nicht als Verlust', async ({ newPage, base }) =>
   await page.waitForTimeout(300);
   expect((await H.gains(page)) === 386, 'Gewinn mit Sparrate unterwegs falsch: ' + (await H.gains(page)));
   expect(!(await page.isVisible('#saveSheet')), 'Fenster bleibt nach dem Speichern offen');
-  await page.click('#actDepot');
+  await page.click('#tbAdd'); await page.click('#addDepot');
   await page.fill('#fixDepot', '6.506');
   await page.fill('#fixCash', '800');
   await page.click('#fixSubmit');
@@ -276,7 +276,7 @@ test('Sparziel umbenennen, leeres Feld ergibt „Mein Sparziel“', async ({ new
 test('Einzahlen über die Schnellaktion', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ savings: { items: [{ id: 's1', date: H.monthKey(2) + '-01', amount: 1000, note: 'Startguthaben', kind: 'start' }] } }));
-  await page.click('#actIn');
+  await page.click('#tbAdd'); await page.click('#addIn');
   expect(await page.isVisible('#savAmount'), 'Betragsfeld nicht sichtbar');
   await page.fill('#savAmount', '250');
   await page.click('#savSubmit');
@@ -287,7 +287,7 @@ test('Einzahlen über die Schnellaktion', async ({ newPage, base }) => {
   await page.waitForTimeout(1200);
   expect(/1\.250/.test(await page.textContent('#savedNow')), 'Einzahlung nicht im Stand: ' + (await page.textContent('#savedNow')));
   expect(await page.isVisible('#tbAdd'), 'Plus in der Leiste fehlt');
-  await page.click('#actOut');
+  await page.click('#tbAdd'); await page.click('#addOut');
   expect(await page.isChecked('#kOut'), 'Abheben öffnet nicht die Abhebung');
   await page.click('#sheetBg', { position: { x: 20, y: 20 } });
   expect(!(await page.isVisible('#saveSheet')), 'Tipp daneben schließt das Fenster nicht');
@@ -357,9 +357,10 @@ test('Fenster rutscht über die Tastatur', async ({ newPage, base }) => {
   });
   await H.loadBackup(page, base, H.backup({}));
   const vh = await page.evaluate(() => window.innerHeight);
-  for (const btn of ['#actIn', '#actDepot', '#actExp']) {
+  for (const btn of ['#addIn', '#addDepot', '#addExp']) {
+    await page.click('#tbAdd');
     await page.click(btn);
-    const field = btn === '#actIn' ? '#savAmount' : btn === '#actDepot' ? '#fixCash' : '#quickText';
+    const field = btn === '#addIn' ? '#savAmount' : btn === '#addDepot' ? '#fixCash' : '#quickText';
     await page.focus(field);
     await page.evaluate(() => window.__keyboard(336));
     await page.waitForTimeout(250);
@@ -611,4 +612,11 @@ test('Plus in der Leiste ist farbig und rund', async ({ newPage, base }) => {
   await H.loadBackup(page, base, H.backup({}));
   const st = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#tbAdd')); return { bg: c.backgroundColor, r: c.borderTopLeftRadius }; });
   expect(st.bg !== 'rgba(0, 0, 0, 0)' && st.r === '50%', 'Plus sieht nicht wie ein runder Knopf aus: ' + JSON.stringify(st));
+});
+
+test('Übersicht ohne doppelte Eintragen-Knöpfe', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  expect(!(await page.$('#quickActs')), 'Die vier Knöpfe stehen noch auf der Übersicht');
+  expect(await page.isVisible('#tbAdd'), 'Plus fehlt');
 });
