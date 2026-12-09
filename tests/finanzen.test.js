@@ -339,3 +339,28 @@ test('Verlauf: Zeitraum wechseln und mit dem Finger Werte ablesen', async ({ new
   await page.waitForTimeout(600);
   expect((await page.getAttribute('#chRange button[data-r="goal"]', 'aria-pressed')) === 'true', 'Zeitraum wird nicht gemerkt');
 });
+
+test('Fenster rutscht über die Tastatur', async ({ newPage, base }) => {
+  const page = await newPage();
+  // Tastatur nachstellen: der sichtbare Bereich wird unten um 336 Pixel kleiner
+  await page.addInitScript(() => {
+    const vv = new EventTarget();
+    vv.height = window.innerHeight; vv.offsetTop = 0; vv.width = window.innerWidth;
+    Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+    window.__keyboard = h => { vv.height = window.innerHeight - h; vv.dispatchEvent(new Event('resize')); };
+  });
+  await H.loadBackup(page, base, H.backup({}));
+  const vh = await page.evaluate(() => window.innerHeight);
+  for (const btn of ['#actIn', '#actDepot', '#actExp']) {
+    await page.click(btn);
+    const field = btn === '#actIn' ? '#savAmount' : btn === '#actDepot' ? '#fixCash' : '#quickText';
+    await page.focus(field);
+    await page.evaluate(() => window.__keyboard(336));
+    await page.waitForTimeout(250);
+    const r = await page.$eval(field, e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; });
+    expect(r.bottom <= vh - 336 && r.top >= 0, btn + ': Eingabefeld liegt hinter der Tastatur (' + Math.round(r.top) + '–' + Math.round(r.bottom) + ', sichtbar bis ' + (vh - 336) + ')');
+    await page.evaluate(() => window.__keyboard(0));
+    await page.waitForTimeout(150);
+    await page.click('#sheetBg', { position: { x: 20, y: 20 } });
+  }
+});

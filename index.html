@@ -789,7 +789,8 @@ html.locked .minibar { visibility: hidden; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet-head .iconbtn { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); margin-right: -4px; }
 .sheet-tall { max-height: calc(100dvh - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
-html.sheet-open, html.sheet-open body { overflow: hidden; }
+/* Tastatur offen: Fenster sitzt direkt über der Tastatur und lässt sich in sich scrollen */
+.sheet.kb { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; border-radius: 18px; animation: none; }
 html.locked .sheet, html.locked .sheet-bg { visibility: hidden; }
 
 /* Buchungslisten mit runden Symbolen */
@@ -1448,7 +1449,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 13 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 14 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -5538,6 +5539,38 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 
   /* ---------- Schnell-Eintrag ---------- */
   let wantQuick = false;
+  // Das iPhone schiebt Fenster, die unten am Bildschirm festsitzen, nicht über die Tastatur.
+  // Deshalb rechnet die App selbst aus, wie hoch die Tastatur ist, und hebt das offene Fenster an.
+  function fitSheets() {
+    const vv = window.visualViewport;
+    const open = ['#quickSheet', '#saveSheet'].map(sel => $(sel)).filter(e => !e.hidden);
+    const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+    ['#quickSheet', '#saveSheet'].forEach(sel => {
+      const sh = $(sel), on = kb > 40 && !sh.hidden;
+      sh.classList.toggle('kb', on);
+      sh.style.bottom = on ? kb + 'px' : '';
+      sh.style.maxHeight = on ? Math.max(160, Math.floor(vv.height) - 10 - safeTop()) + 'px' : '';
+    });
+    const a = document.activeElement;
+    const sh = open.find(e => e.contains(a));
+    if (kb > 40 && sh && a !== sh) {
+      const r = a.getBoundingClientRect(), sr = sh.getBoundingClientRect();
+      const lab = a.closest('.field') || a;
+      const top = lab.getBoundingClientRect().top;
+      if (r.bottom > sr.bottom - 12) sh.scrollTop += r.bottom - sr.bottom + 12;
+      else if (top < sr.top + 8) sh.scrollTop -= sr.top + 8 - top;
+    }
+  }
+  function safeTop() { return parseFloat(getComputedStyle(document.documentElement).paddingTop) || 0; }
+  function initSheetFit() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let raf = 0;
+    const go = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fitSheets(); }); };
+    vv.addEventListener('resize', go);
+    vv.addEventListener('scroll', go);
+    document.addEventListener('focusin', () => setTimeout(fitSheets, 60));
+  }
   function anySheet() { return !$('#quickSheet').hidden || !$('#saveSheet').hidden; }
   function openSave(kind) {
     if (!S.plan) return;
@@ -5551,6 +5584,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#fab').hidden = true;
     document.documentElement.classList.add('sheet-open');
     if (kind !== 'depot') $('#savAmount').focus();
+    fitSheets();
   }
   function closeSave() {
     if ($('#saveSheet').hidden) return;
@@ -5558,6 +5592,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     if (a && $('#saveSheet').contains(a)) a.blur();
     $('#saveSheet').hidden = true;
     if ($('#quickSheet').hidden) { $('#sheetBg').hidden = true; document.documentElement.classList.remove('sheet-open'); }
+    fitSheets();
     renderFab();
   }
   function closeSheets() { closeQuick(); closeSave(); }
@@ -5572,12 +5607,14 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     showErr('#quickErr', '');
     quickPreview();
     $('#quickText').focus();
+    fitSheets();
   }
   function closeQuick() {
     if ($('#quickSheet').hidden) return;
     $('#quickText').blur();
     $('#quickSheet').hidden = true;
     if ($('#saveSheet').hidden) { $('#sheetBg').hidden = true; document.documentElement.classList.remove('sheet-open'); }
+    fitSheets();
     renderFab();
   }
   function readQuick() {
@@ -6018,6 +6055,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#actExp').addEventListener('click', () => { haptic(); openQuick(); });
     $('#hdrBack').addEventListener('click', () => $(S.ui.tab === 'abschluss' ? '#abBack' : '#setBack').click());
     initMiniBar();
+    initSheetFit();
     $('#quickText').addEventListener('input', () => { showErr('#quickErr', ''); quickPreview(); });
     $('#quickForm').addEventListener('submit', e => { e.preventDefault(); submitQuick(); });
     if (location.hash === '#neu') {
