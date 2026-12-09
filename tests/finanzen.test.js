@@ -250,3 +250,20 @@ test('Größere Schrift bleibt erhalten und passt auf den Bildschirm', async ({ 
   expect((await page.evaluate(() => document.documentElement.getAttribute('data-textsize'))) === 'xl', 'Schriftgröße nicht gespeichert');
   expect(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'Seite wird seitlich zu breit');
 });
+
+test('Sparziel umbenennen, leeres Feld ergibt „Mein Sparziel“', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ plan: H.plan({ goalName: 'Urlaub' }) }));
+  expect((await page.textContent('#goalName')) === 'Urlaub', 'Name aus der Sicherung fehlt');
+  await page.click('#setBtn');
+  await page.click('#planBox > summary');
+  await page.fill('#planName', 'Notgroschen');
+  await page.dispatchEvent('#planName', 'change');
+  await page.waitForTimeout(300);
+  expect((await page.textContent('#goalName')) === 'Notgroschen', 'Umbenennen klappt nicht');
+  await page.fill('#planName', '');
+  await page.dispatchEvent('#planName', 'change');
+  await page.waitForTimeout(300);
+  expect((await page.textContent('#goalName')) === 'Mein Sparziel', 'Leeres Feld holt den alten Namen zurück');
+  expect((await H.stored(page, 'plan')).goalName === 'Mein Sparziel', 'Neuer Name nicht gespeichert');
+});

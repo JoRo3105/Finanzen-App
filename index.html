@@ -1270,7 +1270,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
       <details class="card fold" id="planBox">
         <summary>Dein Plan<span class="fold-sum" id="planSum"></span></summary>
         <div class="data-body">
-        <div class="field"><label for="planName">Wofür sparst du?</label><input id="planName" type="text" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="planName">Wofür sparst du?</label><input id="planName" type="text" maxlength="60" autocomplete="off" placeholder="Mein Sparziel"></div>
         <div class="row">
           <div class="field"><label for="planTarget">Zielbetrag heute</label><div class="money"><input id="planTarget" type="text" inputmode="decimal" autocomplete="off"></div></div>
           <div class="field"><label for="planInfl">Preissteigerung p. a.</label><div class="pct"><input id="planInfl" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div></div>
@@ -1372,7 +1372,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 11 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 12 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -4661,10 +4661,11 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
 
 
   /* ---------- Formulare und Bedienung ---------- */
-  function readPlanForm() {
+  function readPlanForm(now) {
     const p = clone(S.plan);
     const name = $('#planName').value.trim();
     if (name) p.goalName = name.slice(0, 60);
+    else if (now) p.goalName = 'Mein Sparziel';
     const t = parseEuro($('#planTarget').value);
     if (t > 0) p.target = Math.min(t, 1e9);
     const y = Math.round(parseFloat(String($('#planYears').value).replace(',', '.')));
@@ -4683,7 +4684,7 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
   }
   function onPlanInput(now) {
     if (!S.plan) return;
-    const p = readPlanForm();
+    const p = readPlanForm(now);
     if (p.monthly !== S.plan.monthly) noteRate(p);
     if (JSON.stringify(p) !== JSON.stringify(S.plan)) { S.plan = p; render(); }
     if (now) savePlanNow(); else savePlanSoon();
