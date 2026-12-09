@@ -145,6 +145,7 @@ ul.watch li::marker{color:var(--acc)}
 .week b{display:block;font-size:16px}
 .week .a b{color:var(--dA)}.week .b b{color:var(--dB)}
 .week .today{outline:2px solid var(--ink)}
+.week .miss b{opacity:.35}
 .week .did::after{content:"✓";display:block;font-size:12px;font-weight:700;color:var(--ink);line-height:1}
 [hidden]{display:none!important}
 .dayhint{display:flex;align-items:flex-start;gap:10px;background:var(--panel);border-radius:14px;padding:10px 8px 10px 14px;margin-bottom:12px;font-size:15px}
@@ -681,21 +682,31 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
   motion(t,[{opacity:0,transform:'translate(-50%,-10px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:220,easing:'ease-out'});setTimeout(()=>t.remove(),2000)}
 /* Wochenplan: Mo A, Di B, Do A, Fr B. getDay() zählt ab Sonntag */
 const PLAN=new Proxy({},{get:(_,d)=>plan.week[(+d+6)%7]}),WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const flip=d=>d==='A'?'B':'A',hasSets=h=>!!h&&Object.values(h.sets||{}).some(a=>a&&a.length);
+function day0(t){const d=new Date(t);d.setHours(0,0,0,0);return+d}
+function lastBefore(t){let b=null;for(const h of hist)if(h.id<t&&hasSets(h)&&(!b||h.id>b.id))b=h;return b}
+/* Welcher Tag ist als Nächstes dran? Immer abwechselnd zum letzten Training, ohne Verlauf laut Wochenplan */
+function nextDay(fallback){const l=lastBefore(day0(Date.now()));return l?flip(l.day):fallback}
 function renderWeek(){const now=new Date(),di=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-di),days=new Set(hist.map(h=>dKey(h.id)));
-  $('week').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,k)=>[n,plan.week[k]]).map((w,k)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k);
-    return`<div class="${w[1]==='A'?'a':w[1]==='B'?'b':''}${k===di?' today':''}${days.has(d.toDateString())?' did':''}">${w[0]}<b>${w[1]}</b></div>`}).join('');
+  const t0=day0(now);let cur=nextDay(null);
+  $('week').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,k)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k),dk=d.toDateString(),pw=plan.week[k];
+    let L=pw,miss=false;const done=hist.filter(h=>dKey(h.id)===dk&&hasSets(h)).sort((a,b)=>b.id-a.id)[0];
+    if(done){L=done.day;if(+d>=t0)cur=flip(done.day)}
+    else if(+d<t0)miss=pw!=='–';
+    else if(pw!=='–'&&cur){L=cur;cur=flip(cur)}
+    return`<div class="${L==='A'?'a':L==='B'?'b':''}${k===di?' today':''}${days.has(dk)?' did':''}${miss?' miss':''}">${n}<b>${L}</b></div>`}).join('');
   let dn=0;for(let k=0;k<7;k++)if(days.has(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k).toDateString()))dn++;const pn=plan.week.filter(x=>x!=='–').length;
   if($('weekInfo'))$('weekInfo').textContent=`${dn} von ${pn} ${pn===1?'Training':'Trainings'} diese Woche geschafft.`}
 /* Beim ersten Öffnen am Tag springt die App auf den Tag laut Plan, außer der andere Tag läuft heute schon */
 function autoDay(){const today=dKey(Date.now());if(st.autoDate===today)return false;st.autoDate=today;let ch=false;
-  const pl=PLAN[new Date().getDay()],o=pl==='A'?'B':'A';
+  const pp=PLAN[new Date().getDay()],pl=pp==='–'?'–':nextDay(pp),o=pl==='A'?'B':'A';
   if(pl!=='–'&&st.day!==pl){const os=sessOf(o);if(!(os&&dKey(os.last)===today)){st.day=pl;ch=true}}
   save('tp-state',st);return ch}
-function renderDayHint(){const el=$('dayHint');if(!el)return;const now=new Date(),today=dKey(now),pl=PLAN[now.getDay()];
+function renderDayHint(){const el=$('dayHint');if(!el)return;const now=new Date(),today=dKey(now),pp=PLAN[now.getDay()],pl=pp==='–'?'–':nextDay(pp);
   if(st.hintOff===today){el.hidden=true;return}
   if(pl==='–'){let k=1;while(k<8&&PLAN[(now.getDay()+k)%7]==='–')k++;if(k>=8){el.hidden=true;return}const nd=(now.getDay()+k)%7;
-    el.innerHTML=`<p>Heute ist laut Plan Ruhetag. Nächstes Training: ${k===1?'morgen':WD[nd]}, Tag ${PLAN[nd]}.</p><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
-  else if(st.day!==pl){el.innerHTML=`<p>Laut Plan ist heute Tag ${pl} dran.</p><button class="to" data-to="${pl}">Zu Tag ${pl}</button><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
+    el.innerHTML=`<p>Heute ist laut Plan Ruhetag. Nächstes Training: ${k===1?'morgen':WD[nd]}, Tag ${nextDay(PLAN[nd])}.</p><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
+  else if(st.day!==pl){el.innerHTML=`<p>Heute ist Tag ${pl} dran${lastBefore(day0(Date.now()))?', weil du zuletzt Tag '+flip(pl)+' gemacht hast':''}.</p><button class="to" data-to="${pl}">Zu Tag ${pl}</button><button class="x" aria-label="Hinweis ausblenden">✕</button>`;el.hidden=false}
   else el.hidden=true}
 $('dayHint').onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.to){dir=t.dataset.to==='A'?-1:1;st.day=t.dataset.to}else st.hintOff=dKey(Date.now());render()};
 
@@ -810,7 +821,7 @@ function renderEd(){const L=ed[edDay],opts=LIBK.map(k=>`<option value="${k}">${e
       <button class="del" data-act="del" data-i="${i}">Übung aus Tag ${edDay} entfernen</button></div>`:''}</li>`}).join('')}</ul>
   <label class="fl">Übung hinzufügen<select class="tin" data-act="add"><option value="">Auswählen …</option>${opts}${Object.keys(ed.custom).map(k=>`<option value="${k}">${esc(ed.custom[k].name)} (eigene)</option>`).join('')}<option value="__new">Eigene Übung anlegen …</option></select></label>
   ${edCustom?`<div class="edf edc"><label class="wide2">Name<input class="tin" id="cName" maxlength="40"></label><label class="wide2">Muskeln<input class="tin" id="cMus" maxlength="40"></label><label class="wide2">Animation wie<select class="tin" id="cPose"><option value="">keine Animation</option>${opts}</select></label><label class="wide2">Worauf achten, eine Zeile pro Punkt<textarea class="tin" id="cWatch" rows="3"></textarea></label><button class="sec" data-act="cadd">Zu Tag ${edDay} hinzufügen</button></div>`:''}
-  <h3>Wochenplan</h3><p class="info small">Antippen wechselt zwischen A, B und Ruhetag.</p>
+  <h3>Wochenplan</h3><p class="info small">Antippen wechselt zwischen A, B und Ruhetag. Welcher Tag an einem Trainingstag dran ist, richtet sich nach deinem letzten Training: A und B wechseln sich immer ab.</p>
   <div class="week edweek">${['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,k)=>`<button data-act="wk" data-k="${k}" class="${ed.week[k]==='A'?'a':ed.week[k]==='B'?'b':''}">${n}<b>${ed.week[k]}</b></button>`).join('')}</div>
   <button class="del" data-act="reset">Auf den ursprünglichen Plan zurücksetzen</button>
   <div class="sh-bot"><button class="go" data-act="save">Speichern</button></div></div>`}

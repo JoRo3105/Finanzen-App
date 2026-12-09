@@ -57,7 +57,7 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 
 - Adresse: dieselbe wie die Finanzen-App, nur mit `training/` am Ende.
 - Installieren wie oben beschrieben. Auf dem Startbildschirm erscheint sie als eigene App „Training“.
-- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v8'`).
+- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v9'`).
   Nach Änderungen dort hochzählen.
 - Die Trainingsdaten liegen getrennt von den Finanzdaten.
 - **Rückgängig:** In der Pausen-Leiste „Rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
@@ -65,8 +65,9 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
   im Reiter „Verlauf“ die komplette Liste. Ein Training vom Vortag wird beim Öffnen automatisch abgeschlossen.
 - **Sicherung:** im Reiter „Mehr“. Die Datei lässt sich auf einem neuen Handy wieder laden. Nach dem Training
   erinnert die App daran, wenn die letzte Sicherung über 25 Tage her ist.
-- **Richtiger Tag:** Beim ersten Öffnen am Tag springt die App auf den Tag laut Wochenplan (Mo/Do A, Di/Fr B).
-  An Ruhetagen zeigt sie, wann das nächste Training ist. In der Woche bekommt jeder Trainingstag einen Haken.
+- **Richtiger Tag:** Der Wochenplan legt fest, an welchen Tagen trainiert wird. Welcher Tag dran ist, richtet sich nach
+  dem letzten Training: A und B wechseln sich immer ab, auch wenn mal ein Tag verrutscht.
+  An Ruhetagen zeigt die App, wann das nächste Training ist. In der Woche bekommt jeder Trainingstag einen Haken.
 - **Kurven:** pro Übung das höchste Gewicht je Training, antippen zeigt Datum und Satz.
 - **Körper:** Gewicht, Armumfang und Schultern eintragen, mit Kurve. Ist in der Sicherung enthalten.
 - **Griff-Ansicht:** bei den Curls und der engen Floor Press zeigt ein kleines Bild oben rechts, wie die Hand dreht.
