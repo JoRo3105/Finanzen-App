@@ -1,0 +1,11 @@
+{
+  "name": "finanzen-app",
+  "private": true,
+  "description": "Automatische Tests für die Finanz-App und die Trainings-App",
+  "scripts": {
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

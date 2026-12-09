@@ -50,6 +50,18 @@ Unter „Ausgaben“ → „Buchungen übernehmen“: Screenshot aus der Banking
 Die Texterkennung ist [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) mit deutschen Sprachdaten.
 Sie liegt im Ordner `vendor/tesseract`, läuft komplett auf dem Gerät und wird beim ersten Screenshot einmal geladen (etwa 9 MB).
 
+## Schrift (ab Version 11)
+
+Inter und Inter Tight liegen im Ordner `fonts/` (SIL Open Font License, siehe die Lizenzdateien dort).
+Die App lädt dadurch nichts mehr von fremden Servern.
+Größere Schrift lässt sich unter Einstellungen → Darstellung einstellen.
+
+## Tests
+
+`npm install`, einmal `npx playwright install chromium`, dann `npm test`.
+Die Tests öffnen beide Apps in einem simulierten iPhone und spielen die wichtigsten Abläufe mit erfundenen Daten durch.
+Auf GitHub laufen sie bei jeder Änderung von selbst (Reiter „Actions“). Neue Tests kommen als `tests/<name>.test.js` dazu.
+
 ## Änderungen veröffentlichen
 
 Nach jeder Änderung in `sw.js` die Zeile `const CACHE = 'finanzen-v…'` hochzählen (`v2`, `v3` …).

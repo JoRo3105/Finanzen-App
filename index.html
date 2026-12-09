@@ -30,11 +30,16 @@
 <link rel="apple-touch-startup-image" href="icons/splash/splash-1206x2622-dark.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
 <link rel="apple-touch-startup-image" href="icons/splash/splash-1320x2868-light.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)">
 <link rel="apple-touch-startup-image" href="icons/splash/splash-1320x2868-dark.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;display=swap">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Schrift liegt im Projekt, die App lädt nichts von fremden Servern */
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations'),url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter Tight';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter Tight';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2-variations'),url(fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
 </head><body>
-<script>try{if(localStorage.getItem("finanzen.lock"))document.documentElement.classList.add("locked");if(localStorage.getItem("finanzen.hide")==="1")document.documentElement.classList.add("hide-amounts");}catch(e){}</script>
+<script>try{if(localStorage.getItem("finanzen.lock"))document.documentElement.classList.add("locked");if(localStorage.getItem("finanzen.hide")==="1")document.documentElement.classList.add("hide-amounts");var ts=localStorage.getItem("finanzen.textsize");if(ts==="l"||ts==="xl")document.documentElement.setAttribute("data-textsize",ts);}catch(e){}</script>
 <style>
 /* Layout: eine schmale Spalte wie ein Armaturenbrett. Instrumente als Karten auf kühlem Asphaltgrund, Tab-Leiste unten am Daumen. */
 :root {
@@ -526,6 +531,13 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 .ab-done .linkbtn { padding: 0; }
 .rv-actions { display: flex; justify-content: center; }
 .src.unsure { color: var(--accent-text); font-weight: 600; }
+/* Größere Schrift: die ganze App wird gleichmäßig vergrößert */
+html[data-textsize="l"] body { zoom: 1.12; }
+html[data-textsize="xl"] body { zoom: 1.25; }
+.gauge-card .stats dd { white-space: nowrap; overflow-wrap: normal; }
+html[data-textsize="l"] .gauge-card .stats dd { font-size: 16px; }
+html[data-textsize="xl"] .gauge-card .stats dd { font-size: 14px; }
+html[data-textsize="xl"] .gauge-card .stats > div { padding: 0 10px; }
 textarea { font: inherit; font-size: 16px; color: var(--ink); background-color: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; resize: vertical; }
 textarea:focus { border-color: var(--accent); outline: none; }
 .intro h2 { font-size: 26px; }
@@ -1360,7 +1372,20 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 10 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 11 vom 9. Dezember 2026</p>
+        </div>
+      </details>
+
+      <details class="card fold" id="viewBox">
+        <summary>Darstellung<span class="fold-sum" id="viewSum">Schrift normal</span></summary>
+        <div class="data-body">
+          <span class="lbl" id="tsLbl">Schriftgröße</span>
+          <div class="seg seg3" role="radiogroup" aria-labelledby="tsLbl">
+            <input type="radio" name="textSize" id="tsN" value="n"><label for="tsN">Normal</label>
+            <input type="radio" name="textSize" id="tsL" value="l"><label for="tsL">Groß</label>
+            <input type="radio" name="textSize" id="tsXL" value="xl"><label for="tsXL">Sehr groß</label>
+          </div>
+          <p class="hint">Vergrößert die ganze App gleichmäßig, auch Knöpfe und Diagramme. Gilt nur auf diesem Gerät.</p>
         </div>
       </details>
 
@@ -6212,7 +6237,22 @@ input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus
       $('#shotBtn').disabled = false;
     }
   }
+  /* ---------- Schriftgröße ---------- */
+  const TS_NAME = { n: 'Schrift normal', l: 'Schrift groß', xl: 'Schrift sehr groß' };
+  function textSize() { const v = lsGet('finanzen.textsize', 'n'); return TS_NAME[v] ? v : 'n'; }
+  function applyTextSize(v) {
+    if (v === 'n') document.documentElement.removeAttribute('data-textsize');
+    else document.documentElement.setAttribute('data-textsize', v);
+    lsSet('finanzen.textsize', v === 'n' ? null : v);
+    $('#viewSum').textContent = TS_NAME[v];
+    document.querySelectorAll('input[name="textSize"]').forEach(r => { r.checked = r.value === v; });
+  }
+  function initTextSize() {
+    applyTextSize(textSize());
+    document.querySelectorAll('input[name="textSize"]').forEach(r => r.addEventListener('change', () => { applyTextSize(r.value); haptic(); render(); }));
+  }
   function initV9() {
+    initTextSize();
     $('#shotBtn').addEventListener('click', () => { const f = $('#shotFile'); f.value = ''; f.click(); });
     $('#shotFile').addEventListener('change', e => readShots(e.target.files));
     $('#pasteBtn').addEventListener('click', () => { const box = $('#pasteBox'); box.hidden = !box.hidden; if (!box.hidden) $('#pasteText').focus(); });

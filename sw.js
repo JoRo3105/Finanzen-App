@@ -1,13 +1,17 @@
 // Offline-Speicher der App. Bei jeder Änderung an den Dateien die Versionsnummer erhöhen,
 // dann holt sich die installierte App beim nächsten Start die neue Fassung.
-const CACHE = 'finanzen-v11';
+const CACHE = 'finanzen-v12';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './fonts/inter-latin-wght-normal.woff2',
+  './fonts/inter-latin-ext-wght-normal.woff2',
+  './fonts/inter-tight-latin-wght-normal.woff2',
+  './fonts/inter-tight-latin-ext-wght-normal.woff2'
 ];
 
 self.addEventListener('install', event => {
@@ -45,8 +49,8 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Eigene Dateien und Schriften: aus dem Speicher, sonst laden und merken
-  if (url.origin === self.location.origin || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  // Eigene Dateien (auch Schrift und Texterkennung): aus dem Speicher, sonst laden und merken
+  if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => cachePut(req, res)))
     );

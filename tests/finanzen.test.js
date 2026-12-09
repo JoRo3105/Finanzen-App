@@ -1,0 +1,252 @@
+// Tests für die Finanz-App. Jeder Test startet mit einem leeren Gerät.
+const H = require('./helpers');
+
+test('Erster Start: Erklärung, Sparziel anlegen, keine fremden Server', async ({ newPage, base }) => {
+  const page = await newPage();
+  const foreign = new Set();
+  page.on('request', r => { const u = new URL(r.url()); if (u.protocol.startsWith('http') && u.hostname !== 'localhost') foreign.add(u.hostname); });
+  await page.goto(base);
+  await page.waitForTimeout(500);
+  expect(await page.isVisible('#introCard'), 'Willkommens-Karte fehlt');
+  expect(await page.inputValue('#setupName') === 'Mein Sparziel', 'Vorschlag ist nicht „Mein Sparziel“');
+  await page.click('#setupForm button[type=submit]');
+  await page.waitForTimeout(300);
+  expect((await page.textContent('#goalName')) === 'Mein Sparziel', 'Sparziel wurde nicht angelegt');
+  expect(!(await page.isVisible('#introCard')), 'Willkommens-Karte bleibt nach dem Anlegen');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Inter' && f.status === 'loaded')), 'Schrift Inter nicht aus dem Projekt geladen');
+  expect(!foreign.size, 'Anfrage an fremde Server: ' + [...foreign].join(', '));
+});
+
+test('Sicherung laden und speichern', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({
+    savings: { items: [{ id: 's1', date: H.monthKey(6) + '-01', amount: 5000, note: 'Startguthaben', kind: 'start' }] },
+    months: H.months(3), cats: { items: [{ id: 'c_tier01', name: 'Haustier' }] }
+  }));
+  expect((await page.textContent('#goalName')) === 'Testziel', 'Sparziel aus der Sicherung fehlt');
+  expect(/5\.000/.test(await page.textContent('#savedNow')), 'Gesparter Betrag falsch');
+  await page.click('#setBtn');
+  await page.click('#dataBox > summary');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#jsonExport')]);
+  const out = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
+  expect(out.app === 'einnahmen-ausgaben' && Object.keys(out.months).length === 3, 'Sicherungsdatei unvollständig');
+  expect(out.cats && out.cats.items.some(c => c.name === 'Haustier'), 'Eigene Kategorie fehlt in der Sicherung');
+});
+
+test('Beträge ausblenden und wieder zeigen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ savings: { items: [{ id: 's1', date: H.monthKey(6) + '-01', amount: 5000, note: 'Startguthaben', kind: 'start' }] } }));
+  await page.click('#hideBtn');
+  await page.waitForTimeout(300);
+  expect((await page.textContent('#savedNow')).indexOf('•••') >= 0, 'Betrag nicht ausgeblendet');
+  const axis = await page.$$eval('#chartSvg text.c-ax[text-anchor="end"]', t => t.map(x => x.textContent).join(''));
+  expect(!/\d/.test(axis), 'Diagramm-Achse zeigt noch Beträge');
+  await page.click('#hideBtn');
+  await page.waitForTimeout(900);
+  expect(/5\.000/.test(await page.textContent('#savedNow')), 'Betrag nicht wieder sichtbar');
+});
+
+test('Schnell-Eintrag über das Plus', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#fab');
+  await page.fill('#quickText', 'Bäcker 3,80');
+  await page.click('#quickForm button[type=submit]');
+  await page.waitForTimeout(300);
+  const m = await H.stored(page, 'ledger/months/' + H.monthKey(0));
+  const it = m && m.items.find(i => i.text === 'Bäcker');
+  expect(it && it.amount === 3.8 && it.cat === 'essen', 'Ausgabe falsch gespeichert: ' + JSON.stringify(it));
+});
+
+test('Kontoauszug als CSV einlesen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [] } } }));
+  const csv = ['Umsätze Girokonto;;;;', '', 'Buchungstag;Valutadatum;Buchungstext;Verwendungszweck;Beguenstigter/Zahlungspflichtiger;Betrag',
+    H.de(H.daysAgo(0)) + ';;Kartenzahlung;REWE SAGT DANKE;REWE MARKT GMBH;-22,40',
+    H.de(H.daysAgo(1)) + ';;Lastschrift;Kartenzahlung;ARAL STATION;-54,20',
+    H.de(H.daysAgo(1)) + ';;Gutschrift;LOHN;ARBEITGEBER GMBH;1.900,00',
+    H.de(H.daysAgo(2)) + ';;Lastschrift;NETFLIX.COM;NETFLIX INTERNATIONAL B.V.;-13,99'].join('\r\n');
+  await page.click('#tb-ausgaben');
+  await page.click('#csvCard > summary');
+  await page.setInputFiles('#csvFile', { name: 'umsaetze.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'latin1') });
+  await page.waitForTimeout(500);
+  const rows = await page.$$eval('#csvNew .scan-row', r => r.length);
+  expect(rows === 3, 'Erwartet 3 neue Buchungen, gefunden ' + rows);
+  expect(/1 ist schon drin/.test(await page.textContent('#csvSummary')), 'Gehalt nicht als bekannt erkannt');
+  await page.click('#csvApply');
+  await page.waitForTimeout(300);
+  const m = await H.stored(page, 'ledger/months/' + H.daysAgo(1).slice(0, 7));
+  expect(m && m.items.some(i => i.text.indexOf('Aral') === 0 && i.cat === 'mobil'), 'Tankstelle nicht als Mobilität übernommen');
+});
+
+test('Eintrag nach links wischen löscht ihn, Rückgängig holt ihn zurück', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(1) }));
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  const count = () => page.$$eval('#expList li.item', l => l.length);
+  const before = await count();
+  const li = await page.$('#expList li.item');
+  await li.scrollIntoViewIfNeeded();
+  const box = await li.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const y = box.y + 14, x0 = box.x + box.width * 0.55;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+  for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 - i * 25, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(600);
+  expect((await count()) === before - 1, 'Wischen hat nicht gelöscht');
+  await page.click('#toast button');
+  await page.waitForTimeout(300);
+  expect((await count()) === before, 'Rückgängig hat den Eintrag nicht zurückgeholt');
+});
+
+test('App-Sperre mit Code', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#setBtn');
+  await page.click('#dataBox > summary');
+  await page.click('#lockOn');
+  const press = async code => { for (const d of code) await page.click('#keypad button[aria-label="' + d + '"]'); await page.waitForTimeout(400); };
+  await press('1234');
+  await press('1234');
+  expect(await page.evaluate(() => !!localStorage.getItem('finanzen.lock')), 'Code nicht gespeichert');
+  await page.reload();
+  await page.waitForTimeout(700);
+  expect(await page.isVisible('#lockScreen'), 'Nach dem Neuladen nicht gesperrt');
+  expect((await page.evaluate(() => getComputedStyle(document.querySelector('.app')).visibility)) === 'hidden', 'Inhalt hinter der Sperre sichtbar');
+  await press('0000');
+  expect(await page.isVisible('#lockScreen'), 'Falscher Code öffnet die App');
+  await press('1234');
+  expect(!(await page.isVisible('#lockScreen')), 'Richtiger Code öffnet die App nicht');
+});
+
+test('Sparrate unterwegs zählt nicht als Verlust', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [
+    { id: 's1', date: H.monthKey(2) + '-02', amount: 5000, note: 'Startguthaben Depot', kind: 'start' },
+    { id: 's2', date: H.monthKey(2) + '-02', amount: 800, note: 'Startguthaben Tagesgeld', kind: 'start' },
+    { id: 'a1', date: H.monthKey(1) + '-05', amount: 560, note: 'Dauerauftrag', kind: 'auto' },
+    { id: 'v1', date: H.monthKey(1) + '-20', amount: 230, note: 'Wertentwicklung', kind: 'value' },
+    { id: 'a2', date: H.daysAgo(0), amount: 560, note: 'Dauerauftrag', kind: 'auto' }
+  ];
+  await H.loadBackup(page, base, H.backup({ plan: H.plan({ balances: { depot: 5790, cash: 800, shares: null, date: H.monthKey(1) + '-27' } }), savings: { items } }));
+  expect((await H.gains(page)) === 230, 'Ausgangsgewinn stimmt nicht');
+  await page.click('label[for="kDepot"]');
+  await page.fill('#fixDepot', '5.946');
+  await page.fill('#fixCash', '800');
+  await page.waitForTimeout(200);
+  expect(await page.isVisible('#fixTransitBox'), 'Frage nach der Sparrate fehlt');
+  await page.click('#fixSubmit');
+  await page.waitForTimeout(300);
+  expect((await H.gains(page)) === 386, 'Gewinn mit Sparrate unterwegs falsch: ' + (await H.gains(page)));
+  await page.fill('#fixDepot', '6.506');
+  await page.fill('#fixCash', '800');
+  await page.click('#fixSubmit');
+  await page.waitForTimeout(300);
+  expect((await H.gains(page)) === 386, 'Nach Ausführung falscher Sprung: ' + (await H.gains(page)));
+});
+
+test('Eigene Kategorie anlegen, umbenennen, löschen und zurückholen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [{ id: 'h1', date: H.monthKey(0) + '-01', text: 'Futterhaus', amount: 22, cat: 'c_tier01', src: 'manual' }] } },
+    cats: { items: [{ id: 'c_tier01', name: 'Haustier' }] } }));
+  await page.click('#setBtn');
+  await page.click('#catBox > summary');
+  await page.fill('#catName', 'Geschenke Familie');
+  await page.click('#catSubmit');
+  await page.click('#catList button[aria-label="Geschenke Familie umbenennen"]');
+  await page.fill('#catName', 'Familie');
+  await page.click('#catSubmit');
+  await page.waitForTimeout(200);
+  expect((await page.$$eval('#catList .t', t => t.map(x => x.textContent))).join() === 'Haustier,Familie', 'Kategorienliste falsch');
+  await page.click('#catList button[aria-label="Haustier löschen"]');
+  await page.waitForTimeout(300);
+  const cat1 = (await H.stored(page, 'ledger/months/' + H.monthKey(0))).items[0].cat;
+  await page.click('#toast button');
+  await page.waitForTimeout(300);
+  const cat2 = (await H.stored(page, 'ledger/months/' + H.monthKey(0))).items[0].cat;
+  expect(cat1 === 'sonstiges' && cat2 === 'c_tier01', 'Löschen/Rückgängig falsch: ' + cat1 + ' → ' + cat2);
+});
+
+test('Abo-Radar findet wiederkehrende Ausgaben', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(4) }));
+  await page.click('#tb-tipps');
+  await page.waitForTimeout(300);
+  const names = await page.$$eval('#aboList .t', t => t.map(x => x.textContent));
+  expect(names.indexOf('Netflix') >= 0, 'Netflix nicht erkannt');
+  expect(names.indexOf('Rewe') < 0, 'Supermarkt fälschlich als Abo erkannt');
+  await page.click('#aboList li:has-text("Netflix") button:has-text("Als feste Ausgabe")');
+  await page.waitForTimeout(300);
+  expect(((await H.stored(page, 'fixed')) || { items: [] }).items.some(f => f.text === 'Netflix'), 'Nicht als feste Ausgabe übernommen');
+});
+
+test('Monatsabschluss in drei Schritten', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({
+    plan: H.plan({ lastExport: null, balances: { depot: 4000, cash: 2500, shares: null, date: H.daysAgo(40) } }),
+    savings: { items: [{ id: 's1', date: H.daysAgo(60), amount: 6500, note: 'Startguthaben', kind: 'start' }] }
+  }));
+  await page.click('#tb-rueckblick');
+  await page.click('#abOpenRv');
+  await page.fill('#abDepot', '4.050');
+  await page.fill('#abCash', '2.500');
+  await page.click('#abSave1');
+  await page.waitForTimeout(300);
+  if (await page.isVisible('#abErr1')) { await page.click('#abSave1'); await page.waitForTimeout(300); }
+  expect(await page.isVisible('#abDone1'), 'Schritt 1 nicht erledigt');
+  await page.fill('#abBal', '900');
+  await page.click('#abSave2');
+  await page.waitForTimeout(300);
+  expect(await page.isVisible('#abDone2'), 'Schritt 2 nicht erledigt');
+  await Promise.all([page.waitForEvent('download'), page.click('#abSave3')]);
+  await page.waitForTimeout(400);
+  expect(await page.isVisible('#abDone3') && await page.isVisible('#abFinish'), 'Schritt 3 oder Fertig-Knopf fehlt');
+});
+
+test('Suche findet Einträge über alle Monate', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(3) }));
+  await page.click('#tb-ausgaben');
+  await page.fill('#expSearch', 'rewe');
+  await page.waitForTimeout(300);
+  expect(/9 Einträge/.test(await page.textContent('#spendMeta')), 'Suche nach Rewe: ' + (await page.textContent('#spendMeta')));
+  await page.fill('#expSearch', '13,99');
+  await page.waitForTimeout(200);
+  expect(/3 Einträge/.test(await page.textContent('#spendMeta')), 'Suche nach Betrag falsch');
+});
+
+test('Screenshot aus der Banking-App auslesen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  // Erfundener Screenshot, gezeichnet im Browser
+  const shotPage = await newPage({ viewport: { width: 393, height: 600 }, deviceScaleFactor: 3, isMobile: false, hasTouch: false });
+  const rows = [['Heute', [['REWE Markt GmbH', '-23,40 €'], ['Netflix.com', '-13,99 €']]], ['Gestern', [['Aral Tankstelle', '-54,20 €'], ['Max Mustermann', '+50,00 €']]],
+    [H.de(H.daysAgo(4)), [['dm-drogerie markt', '-8,95 €']]]];
+  await shotPage.setContent('<body style="margin:0;font-family:Helvetica,Arial;background:#fff;color:#111">' + rows.map(([d, r]) =>
+    '<div style="background:#f2f2f2;padding:8px 16px;font-size:14px;color:#666">' + d + '</div>' + r.map(x =>
+      '<div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #eee;font-size:17px"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('')).join('') + '</body>');
+  const png = await shotPage.screenshot();
+  await page.click('#tb-ausgaben');
+  await page.click('#csvCard > summary');
+  await page.setInputFiles('#shotFile', { name: 'screenshot.png', mimeType: 'image/png', buffer: png });
+  await page.waitForSelector('#csvOut:not([hidden])', { timeout: 120000 });
+  const got = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.querySelector('.t').textContent + '|' + x.querySelector('.amt').textContent.replace(/\s/g, '')));
+  for (const exp of ['REWE Markt GmbH|−23,40€', 'Aral Tankstelle|−54,20€', 'Max Mustermann|+50,00€', 'dm-drogerie markt|−8,95€']) {
+    expect(got.indexOf(exp) >= 0, 'Nicht erkannt: ' + exp + ' (erkannt: ' + got.join(', ') + ')');
+  }
+});
+
+test('Größere Schrift bleibt erhalten und passt auf den Bildschirm', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#setBtn');
+  await page.click('#viewBox > summary');
+  await page.click('label[for="tsXL"]');
+  await page.reload();
+  await page.waitForTimeout(600);
+  expect((await page.evaluate(() => document.documentElement.getAttribute('data-textsize'))) === 'xl', 'Schriftgröße nicht gespeichert');
+  expect(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'Seite wird seitlich zu breit');
+});
