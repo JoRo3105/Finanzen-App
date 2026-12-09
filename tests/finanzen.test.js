@@ -368,3 +368,94 @@ test('Fenster rutscht über die Tastatur', async ({ newPage, base }) => {
     await page.click('#sheetBg', { position: { x: 20, y: 20 } });
   }
 });
+
+test('Buchung antippen und bearbeiten', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [{ id: 'e1', date: H.daysAgo(0), text: 'Bäcker', amount: 3.8, cat: 'essen', src: 'auto' }] } } }));
+  await page.click('#tb-ausgaben');
+  await page.click('#expList li.item[data-id="e1"] .t');
+  expect(await page.isVisible('#editSheet'), 'Bearbeiten-Fenster geht nicht auf');
+  expect((await page.inputValue('#edAmount')) === '3,80', 'Betrag nicht vorausgefüllt');
+  await page.fill('#edText', 'Bäckerei Müller');
+  await page.fill('#edAmount', '4,20');
+  await page.selectOption('#edCat', 'lebensmittel');
+  await page.click('#editForm button[type=submit]');
+  await page.waitForTimeout(300);
+  const it = (await H.stored(page, 'ledger/months/' + H.monthKey(0))).items[0];
+  expect(it.text === 'Bäckerei Müller' && it.amount === 4.2 && it.cat === 'lebensmittel', 'Änderung nicht gespeichert: ' + JSON.stringify(it));
+  expect(!(await page.isVisible('#editSheet')), 'Fenster bleibt offen');
+  // in den Vormonat verschieben
+  await page.click('#expList li.item[data-id="e1"] .t');
+  await page.fill('#edDate', H.monthKey(1) + '-15');
+  await page.click('#editForm button[type=submit]');
+  await page.waitForTimeout(300);
+  const prev = await H.stored(page, 'ledger/months/' + H.monthKey(1));
+  const cur = await H.stored(page, 'ledger/months/' + H.monthKey(0));
+  expect(prev && prev.items.some(i => i.id === 'e1') && !(cur && cur.items.some(i => i.id === 'e1')), 'Buchung nicht in den Vormonat verschoben');
+});
+
+test('Rückblick: Monatsbalken und Erklärung hinter dem i', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(4) }));
+  await page.click('#tb-rueckblick');
+  const n = await page.$$eval('#mBars .mb', b => b.length);
+  expect(n >= 4, 'Zu wenige Monatsbalken: ' + n);
+  expect(!(await page.isVisible('#rvSummary')), 'Langer Text ist nicht versteckt');
+  await page.click('#tab-rueckblick .info-btn');
+  expect(await page.isVisible('#rvSummary'), 'Erklärung geht nicht auf');
+  await page.click('#mBars .mb >> nth=0');
+  await page.waitForTimeout(200);
+  expect((await page.textContent('#rvTitle')) !== (await page.evaluate(() => document.querySelector('#mBars .mb:last-child').title.split(':')[0])), 'Tipp auf Balken wechselt den Monat nicht');
+});
+
+test('Startseite: Etappe und Serie als Kacheln', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ savings: { items: [{ id: 's1', date: H.monthKey(3) + '-01', amount: 3000, note: 'Startguthaben', kind: 'start' }] } }));
+  expect(await page.isVisible('#msTile') && !(await page.isVisible('#msCard')), 'Kachel fehlt oder Karte schon offen');
+  expect(/5\.000/.test(await page.textContent('#msTileV')), 'Nächste Etappe falsch: ' + (await page.textContent('#msTileV')));
+  await page.click('#msTile');
+  expect(await page.isVisible('#msCard'), 'Karte klappt nicht auf');
+  await page.click('#msTile');
+  expect(!(await page.isVisible('#msCard')), 'Karte klappt nicht zu');
+});
+
+test('Hell oder dunkel selbst wählen', async ({ newPage, base }) => {
+  const page = await newPage({ colorScheme: 'light' });
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#setBtn');
+  await page.click('#viewBox > summary');
+  await page.click('label[for="thDark"]');
+  await page.reload();
+  await page.waitForTimeout(500);
+  expect((await page.evaluate(() => document.documentElement.getAttribute('data-theme'))) === 'dark', 'Dunkel wird nicht gemerkt');
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg === 'rgb(11, 18, 32)', 'Hintergrund nicht dunkel: ' + bg);
+});
+
+test('Mit Face ID entsperren', async ({ newPage, base }) => {
+  const page = await newPage();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#setBtn');
+  await page.click('#dataBox > summary');
+  await page.click('#lockOn');
+  const press = async code => { for (const d of code) await page.click('#keypad button[aria-label="' + d + '"]'); await page.waitForTimeout(400); };
+  await press('1234'); await press('1234');
+  await page.waitForTimeout(300);
+  expect(await page.isVisible('#bioRow'), 'Schalter für Face ID fehlt');
+  await page.click('#bioOn');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => !!localStorage.getItem('finanzen.bio')), 'Face ID nicht eingerichtet');
+  await page.reload();
+  await page.waitForTimeout(1500);
+  expect(!(await page.isVisible('#lockScreen')), 'Face ID entsperrt nicht von selbst');
+  // Gesicht passt nicht: Sperre bleibt, Code geht weiter
+  await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+  await page.reload();
+  await page.waitForTimeout(1500);
+  expect(await page.isVisible('#lockScreen') && await page.isVisible('#lockBio'), 'Ohne Face ID muss die Sperre bleiben');
+  await press('1234');
+  expect(!(await page.isVisible('#lockScreen')), 'Code funktioniert nicht mehr');
+});

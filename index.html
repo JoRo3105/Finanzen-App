@@ -39,7 +39,7 @@
 @font-face{font-family:'Inter Tight';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2-variations'),url(fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 </style>
 </head><body>
-<script>try{if(localStorage.getItem("finanzen.lock"))document.documentElement.classList.add("locked");if(localStorage.getItem("finanzen.hide")==="1")document.documentElement.classList.add("hide-amounts");var ts=localStorage.getItem("finanzen.textsize");if(ts==="l"||ts==="xl")document.documentElement.setAttribute("data-textsize",ts);}catch(e){}</script>
+<script>try{if(localStorage.getItem("finanzen.lock"))document.documentElement.classList.add("locked");if(localStorage.getItem("finanzen.hide")==="1")document.documentElement.classList.add("hide-amounts");var ts=localStorage.getItem("finanzen.textsize");if(ts==="l"||ts==="xl")document.documentElement.setAttribute("data-textsize",ts);var th=localStorage.getItem("finanzen.theme");if(th==="light"||th==="dark")document.documentElement.setAttribute("data-theme",th);}catch(e){}</script>
 <style>
 /* Layout: eine schmale Spalte wie ein Armaturenbrett. Instrumente als Karten auf kühlem Asphaltgrund, Tab-Leiste unten am Daumen. */
 :root {
@@ -865,6 +865,72 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 .h-paid { fill: none; stroke: var(--slate); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linejoin: round; }
 .h-mark { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
 .h-dot2 { fill: var(--slate); stroke: var(--surface); stroke-width: 2; }
+
+/* ===== Version 16 ===== */
+/* Karten: Inhalt nie breiter als die Karte (Depot-Kacheln ragten raus) */
+.card:not(.gauge-card) { grid-template-columns: minmax(0, 1fr); }
+/* Tab-Leiste durchscheinend wie beim iPhone, sanfter Wechsel zwischen den Reitern */
+.tabbar { background: color-mix(in srgb, var(--surface) 76%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.tab.tab-in { animation: tabIn .2s ease; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tab.tab-in { animation: none; } }
+/* Cent kleiner */
+.ct { font-size: .72em; font-weight: 600; opacity: .62; letter-spacing: 0; }
+.item .amt .ct { font-size: .8em; }
+/* Etappe und Serie als Kacheln */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.duo-t { font: inherit; text-align: left; color: var(--ink); background: var(--surface); border: 0; border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 14px 12px; display: grid; gap: 4px; align-content: start; cursor: pointer; position: relative; min-width: 0; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.duo-t:active { transform: scale(.97); }
+.duo-t::after { content: ""; position: absolute; top: 18px; right: 14px; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s ease; }
+.duo-t[aria-expanded="true"]::after { transform: rotate(-135deg); top: 21px; }
+.duo-t[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.duo-l { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.duo-v { font-family: var(--font-num); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.duo-bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 4px 0 2px; }
+.duo-bar i { display: block; height: 100%; background: var(--mint, #4CC2A5); border-radius: 3px; }
+.duo-dots { display: flex; gap: 5px; margin: 4px 0 2px; }
+.duo-dots i { width: 14px; height: 6px; border-radius: 3px; background: var(--surface-2); }
+.duo-dots i.done { background: var(--mint, #4CC2A5); }
+.duo-dots i.cur { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.duo-s { font-size: 13px; color: var(--ink-2); }
+.duo-s2 { font-size: 12.5px; color: var(--muted); min-height: 1.3em; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .duo-t { border: 1px solid var(--line); } }
+:root[data-theme="dark"] .duo-t { border: 1px solid var(--line); }
+
+/* Erklärungen hinter einem kleinen i */
+.info-btn { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-2); background: none; color: var(--muted); font: 700 13px/1 Georgia, 'Times New Roman', serif; font-style: italic; display: inline-grid; place-items: center; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+.info-btn[aria-expanded="true"] { background: var(--accent-wash); border-color: transparent; color: var(--accent-text); }
+.card-head { align-items: center; }
+.ch-right { display: inline-flex; align-items: center; gap: 8px; }
+.info-text { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--ink-2); }
+.rv-summary.info-text { font-size: 14px; line-height: 1.5; }
+.status-pill { justify-self: start; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.status-pill.good { background: var(--good-wash); color: var(--good); }
+.status-pill.bad { background: var(--bad-wash); color: var(--bad); }
+/* Monatsbalken */
+.mb-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.sw.out { background: var(--accent); }
+.sw.sav { background: var(--mint, #4CC2A5); }
+.k.inc { border-top: 2px solid var(--ink-2); width: 12px; }
+.mbars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 170px; }
+.mb { font: inherit; background: none; border: 0; padding: 0; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px; cursor: pointer; border-radius: 6px; -webkit-tap-highlight-color: transparent; }
+.mb-col { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; }
+.mb-col > i { width: 40%; max-width: 14px; border-radius: 3px 3px 1px 1px; min-height: 1px; }
+.mb-out { background: var(--accent); opacity: .85; }
+.mb-sav { background: var(--mint, #4CC2A5); }
+.mb-inc { position: absolute; left: 6%; right: 6%; height: 0; border-top: 2px solid var(--ink-2); border-radius: 1px; }
+.mb-l { font-size: 10.5px; color: var(--muted); text-align: center; white-space: nowrap; }
+.mb.sel { background: var(--accent-wash); }
+.mb.sel .mb-l { color: var(--accent-text); font-weight: 700; }
+.mb.cur .mb-col > i { opacity: .55; }
+
+/* Buchung antippen */
+.item.tap { cursor: pointer; }
+.item.tap:active { background: var(--surface-2); }
+.btn.danger-soft { background: var(--bad-wash); color: var(--bad); border-color: transparent; }
+
+/* Face ID auf dem Sperrbildschirm */
+.bio-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 </style>
 
 <div class="minibar" id="miniBar" aria-hidden="true"><span id="miniTitle"></span></div>
@@ -967,6 +1033,22 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
           <button class="btn ghost" type="button" id="startZero">Ich fange bei 0 an</button>
         </article>
 
+        <div class="duo" id="duo" hidden>
+          <button type="button" class="duo-t" id="msTile" aria-expanded="false" aria-controls="msCard">
+            <span class="duo-l">Nächste Etappe</span>
+            <b class="duo-v" id="msTileV">–</b>
+            <span class="duo-bar" aria-hidden="true"><i id="msTileFill"></i></span>
+            <span class="duo-s" id="msTileS"></span>
+            <span class="duo-s2" id="msTileS2"></span>
+          </button>
+          <button type="button" class="duo-t" id="stTile" aria-expanded="false" aria-controls="streakCard">
+            <span class="duo-l">Spar-Serie</span>
+            <b class="duo-v" id="stTileV">–</b>
+            <span class="duo-dots" id="stTileDots" aria-hidden="true"></span>
+            <span class="duo-s" id="stTileS"></span>
+            <span class="duo-s2" id="stTileS2"></span>
+          </button>
+        </div>
         <article class="card" id="msCard" hidden>
           <div class="card-head"><h2>Nächste Etappe</h2><span class="hint" id="msCount"></span></div>
           <div class="ms-track" aria-hidden="true"><div class="ms-fill" id="msFill"></div></div>
@@ -1158,18 +1240,23 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       <p class="hint center" id="rvNote" hidden></p>
       <div class="rv-actions"><button class="btn secondary" type="button" id="abOpenRv">Monat abschließen</button></div>
       <article class="card">
-        <p class="rv-summary" id="rvSummary"></p>
+        <div class="card-head"><h2>Überblick</h2><button class="info-btn" type="button" aria-expanded="false" aria-controls="rvSummary" aria-label="Erklärung zeigen">i</button></div>
+        <p class="status-pill" id="rvStatus" hidden></p>
+        <p class="rv-summary info-text" id="rvSummary" hidden></p>
         <dl class="tiles">
           <div class="tile"><dt>Reingekommen</dt><dd id="rvIn">–</dd></div>
           <div class="tile"><dt>Ausgegeben</dt><dd id="rvOut">–</dd></div>
           <div class="tile"><dt>Gespart</dt><dd id="rvSaved">–</dd></div>
           <div class="tile"><dt>Übrig</dt><dd id="rvLeft">–</dd></div>
         </dl>
-        <div class="field">
-          <label for="rvIncome">Netto in diesem Monat</label>
-          <div class="money"><input id="rvIncome" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1.200"></div>
-          <p class="hint" id="rvIncomeHint"></p>
-        </div>
+        <details class="more" id="rvIncBox">
+          <summary>Netto für diesen Monat ändern</summary>
+          <div class="field more-body">
+            <label for="rvIncome">Netto in diesem Monat</label>
+            <div class="money"><input id="rvIncome" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1.200"></div>
+            <p class="hint" id="rvIncomeHint"></p>
+          </div>
+        </details>
       </article>
       <article class="card">
         <h2>Dein Stand</h2>
@@ -1185,8 +1272,10 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         <div class="tbl-wrap"><table class="cmp" id="cmpTable"></table></div>
       </article>
       <article class="card">
-        <h2>Die letzten Monate</h2>
-        <div class="tbl-wrap"><table id="rvTable"></table></div>
+        <h2>Die letzten 12 Monate</h2>
+        <div class="legend mb-legend" aria-hidden="true"><span><i class="sw out"></i>Ausgaben</span><span><i class="sw sav"></i>Gespart</span><span><i class="k inc"></i>Reingekommen</span></div>
+        <div class="mbars" id="mBars"></div>
+        <details class="tbl"><summary>Als Tabelle</summary><div class="tbl-wrap"><table id="rvTable"></table></div></details>
         <div class="export-row" id="exportRow2" hidden>
           <button class="btn ghost" type="button" id="exportBtn2">Alles als Excel-Datei sichern</button>
           <p class="hint" id="exportHint2"></p>
@@ -1230,14 +1319,15 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         <div class="dp-tips" id="dpTips"></div>
       </article>
       <article class="card">
-        <h2>Wertentwicklung pro Monat</h2>
-        <p class="hint">Gewinne und Verluste aus deinen Depotwert-Einträgen. Einzahlungen zählen hier nicht mit.</p>
+        <div class="card-head"><h2>Wertentwicklung pro Monat</h2><button class="info-btn" type="button" aria-expanded="false" aria-controls="dgInfo" aria-label="Erklärung zeigen">i</button></div>
+        <p class="hint info-text" id="dgInfo" hidden>Gewinne und Verluste aus deinen Depotwert-Einträgen. Einzahlungen zählen hier nicht mit.</p>
         <div class="chart" id="dpChart"><div id="dpChartSvg"></div><div class="tt" id="dpTt" hidden></div></div>
         <details class="tbl"><summary>Als Tabelle</summary><div class="tbl-wrap"><table id="dpTable"></table></div></details>
       </article>
       <article class="card">
-        <div class="card-head"><h2>Positionen</h2><span class="hint" id="posUpd"></span></div>
-        <p class="hint" id="posIntro">Trag die Aktien und ETFs aus deinem Depot ein. Dann siehst du, wie viel jede Position gebracht hat und wie stark dein Geld verteilt ist. Den Kurs änderst du direkt in der Liste, zum Beispiel einmal im Monat aus deiner Depot-App.</p>
+        <div class="card-head"><h2>Positionen</h2><span class="ch-right"><span class="hint" id="posUpd"></span><button class="info-btn" type="button" aria-expanded="false" aria-controls="posInfo" aria-label="Erklärung zeigen">i</button></span></div>
+        <p class="hint info-text" id="posInfo" hidden>Live-Kurse holt die App nicht, dafür gibt es keine Kursquelle. Den Kurs änderst du direkt in der Liste, zum Beispiel einmal im Monat aus deiner Depot-App. Die Positionen sind getrennt von deinem Depotwert unter „Ziel“.</p>
+        <p class="hint" id="posIntro">Trag deine Aktien und ETFs ein. Dann siehst du, was jede Position gebracht hat.</p>
         <ul class="list" id="posList"></ul>
         <p class="hint" id="posSum" hidden></p>
         <div class="bars" id="posWeights"></div>
@@ -1258,7 +1348,6 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
             <button class="btn" type="submit">Hinzufügen</button>
           </form>
         </details>
-        <p class="hint">Live-Kurse holt die App nicht, dafür gibt es hier keine Kursquelle. Die Positionen sind getrennt von deinem Depotwert unter „Ziel“, beides trägst du selbst ein.</p>
       </article>
     </section>
 
@@ -1455,13 +1544,15 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
           <div class="switch"><label for="lockOn">Mit Code sperren</label><input id="lockOn" type="checkbox" role="switch"></div>
           <p class="hint" id="lockInfo"></p>
           <button class="btn secondary small" type="button" id="lockChange" hidden>Code ändern</button>
+          <div class="switch" id="bioRow" hidden><label for="bioOn">Mit Face ID entsperren</label><input id="bioOn" type="checkbox" role="switch"></div>
+          <p class="hint" id="bioInfo" hidden>Das iPhone prüft dein Gesicht selbst, die App bekommt nur „passt“ oder „passt nicht“ zurück. Der Code funktioniert weiter. Das iPhone legt dafür einen Eintrag „Finanzen-App Sperre“ unter Passwörter an.</p>
           <h3 class="data-h">Löschen</h3>
           <button class="btn secondary danger-text" id="resetBtn" type="button">Alles löschen</button>
           <div class="confirm" id="resetConfirm" hidden>
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 15 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 16 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -1475,6 +1566,12 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
             <input type="radio" name="textSize" id="tsXL" value="xl"><label for="tsXL">Sehr groß</label>
           </div>
           <p class="hint">Vergrößert die ganze App gleichmäßig, auch Knöpfe und Diagramme. Gilt nur auf diesem Gerät.</p>
+          <span class="lbl" id="thLbl">Aussehen</span>
+          <div class="seg seg3" role="radiogroup" aria-labelledby="thLbl">
+            <input type="radio" name="theme" id="thAuto" value="auto"><label for="thAuto">Wie iPhone</label>
+            <input type="radio" name="theme" id="thLight" value="light"><label for="thLight">Hell</label>
+            <input type="radio" name="theme" id="thDark" value="dark"><label for="thDark">Dunkel</label>
+          </div>
         </div>
       </details>
 
@@ -1590,6 +1687,21 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
             <p class="hint" id="valueInfo"></p>
           </form>
         </div>
+<div class="sheet sheet-tall" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle" hidden>
+  <div class="sheet-head"><h2 id="editTitle">Buchung bearbeiten</h2><button class="iconbtn" type="button" id="editClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+  <form id="editForm" class="form" novalidate>
+    <div class="field"><label for="edText">Wofür</label><input id="edText" type="text" maxlength="120" autocomplete="off"></div>
+    <div class="row">
+      <div class="field"><label for="edAmount">Betrag</label><div class="money"><input id="edAmount" type="text" inputmode="decimal" autocomplete="off"></div></div>
+      <div class="field"><label for="edDate">Datum</label><input id="edDate" type="date"></div>
+    </div>
+    <div class="field"><label for="edCat">Kategorie</label><select id="edCat"></select></div>
+    <p class="hint" id="edHint" hidden></p>
+    <p class="err" id="edErr" hidden></p>
+    <button class="btn" type="submit">Speichern</button>
+    <button class="btn danger-soft" type="button" id="edDelete">Buchung löschen</button>
+  </form>
+</div>
 <div class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
   <div class="lock-in">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
@@ -1597,6 +1709,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     <p class="hint" id="lockHint" aria-live="polite"></p>
     <div class="pin-dots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="keypad" id="keypad"></div>
+    <button class="btn secondary bio-btn" type="button" id="lockBio" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"></path></svg>Mit Face ID entsperren</button>
     <button class="linkbtn" type="button" id="lockForgot">Code vergessen?</button>
     <button class="linkbtn" type="button" id="lockCancel" hidden>Abbrechen</button>
     <div class="confirm" id="forgotBox" hidden>
@@ -2387,6 +2500,17 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     renderQueued = true;
     Promise.resolve().then(() => { renderQueued = false; renderNow(); });
   }
+  // Cent-Teil kleiner und grau, wie in Banking-Apps
+  function smallCents() {
+    document.querySelectorAll('#dayFree, #spendTotal, .item .amt, .tile dd').forEach(el => {
+      const n = el.firstChild;
+      if (!n || n.nodeType !== 3) return;
+      const m = /^(.*?)(,\d{2})(\s?€)$/.exec(n.nodeValue);
+      if (!m) return;
+      n.nodeValue = m[1];
+      n.after(h('span', { class: 'ct', text: m[2] + m[3] }));
+    });
+  }
   function renderNow() {
     const c = calc();
     renderHeader(c);
@@ -2399,6 +2523,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     renderHome();
     renderFeatures(c);
     renderV5(c);
+    smallCents();
   }
   const TAB_TITLE = { ausgaben: 'Ausgaben', rueckblick: 'Rückblick', depot: 'Depot', tipps: 'Tipps', einst: 'Einstellungen', abschluss: 'Monatsabschluss' };
   function renderHeader(c) {
@@ -2500,6 +2625,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     }
     renderMilestones(c);
     renderStreak(c);
+    renderDuo(c);
 
     $('#startCard').hidden = !(S.savings.items.length === 0 && !c.p.startConfirmed);
     $('#planSum').textContent = (c.p.monthly ? eur0(c.p.monthly) + ' im Monat · ' : '') + 'bis ' + dateMonthName(c.target, true);
@@ -3006,6 +3132,33 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     q.hidden = !q.textContent;
   }
 
+  // Etappe und Serie als zwei kleine Kacheln nebeneinander. Ein Tipp klappt die ausführliche Karte auf.
+  function renderDuo(c) {
+    const ms = milestoneList(c.Gend), done = ms.filter(m => c.B >= m).length, all = done >= ms.length;
+    const to = all ? ms[ms.length - 1] : ms[done], from = all || !done ? 0 : ms[done - 1];
+    $('#duo').hidden = false;
+    $('#msTileV').textContent = eur0(to);
+    $('#msTileFill').style.width = (all ? 100 : Math.max(0, Math.min(1, (c.B - from) / (to - from))) * 100).toFixed(1) + '%';
+    $('#msTileS').textContent = all ? 'alle geschafft' : 'noch ' + eur0(to - c.B);
+    let when = '';
+    if (!all && c.baseRate) { const n = monthsToGoal(c.B, to, c.baseRate, c.r); if (isFinite(n)) when = 'ca. ' + dateMonthName(addMonthsDate(c.today, n), true); }
+    $('#msTileS2').textContent = when;
+    const d = S.plan ? streakData() : null;
+    $('#stTile').hidden = !d || !d.now;
+    if (d && d.now) {
+      const now = d.now, mName = MONTHS[Number(now.k.slice(5)) - 1];
+      $('#stTileV').textContent = d.streak + (d.streak === 1 ? ' Monat' : ' Monate');
+      $('#stTileDots').replaceChildren(...d.months.slice(-6).map(m => h('i', { class: m.done ? 'done' : m.cur ? 'cur' : 'miss' })));
+      $('#stTileS').textContent = now.done ? mName + ' geschafft' : now.rate > 0 ? 'noch ' + eur0(now.rate - Math.max(0, now.dep)) : mName + ' läuft';
+      const inc = incomeFor(now.k), rateNow = S.plan.monthly > 0 ? S.plan.monthly : 0;
+      $('#stTileS2').textContent = inc && rateNow ? 'Sparquote ' + PCT0.format(rateNow / inc * 100) + ' %' : d.best > d.streak ? 'Rekord ' + d.best : '';
+    }
+    const open = S.ui.duo || null;
+    $('#msCard').hidden = open !== 'ms';
+    if (!d || !d.now || open !== 'st') $('#streakCard').hidden = true;
+    $('#msTile').setAttribute('aria-expanded', String(open === 'ms'));
+    $('#stTile').setAttribute('aria-expanded', String(open === 'st'));
+  }
   function renderMilestones(c) {
     const ms = milestoneList(c.Gend);
     const done = ms.filter(m => c.B >= m).length;
@@ -3915,7 +4068,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     sel.addEventListener('change', () => setItemCat(it.id, sel.value));
     const title = h('span', { class: 't', text: it.text });
     if (it.ex) title.append(h('span', { class: 'tag', text: 'Beispiel' }));
-    return h('li', { class: 'item has-ic' },
+    return h('li', { class: 'item has-ic tap', 'data-id': it.id },
       catIcon(it.cat),
       title,
       h('span', { class: 'meta' }, sel, it.src === 'claude' ? h('span', { class: 'src', text: 'von Claude' }) : it.src === 'fixed' ? h('span', { class: 'src', text: 'fest' }) : null),
@@ -4123,6 +4276,44 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     r.left = r.income != null ? round2(r.income + extra - total - depGiro) : null;
     return r;
   }
+  // Ein Satz statt eines Absatzes: wie lief der Monat?
+  function renderRvStatus(r) {
+    const el = $('#rvStatus');
+    const rate = S.plan && S.plan.monthly && r.k >= S.plan.startDate.slice(0, 7) ? S.plan.monthly : null;
+    let t = '', cls = '';
+    if (r.left != null && r.left < -0.5) { t = eur0(-r.left) + ' mehr raus als rein'; cls = 'bad'; }
+    else if (rate && r.saved > 0) {
+      const d = r.saved - rate;
+      if (Math.abs(d) < 1) { t = 'Sparrate geschafft'; cls = 'good'; }
+      else if (d > 0) { t = eur0(d) + ' mehr gespart als geplant'; cls = 'good'; }
+      else { t = (r.cur ? 'Noch ' + eur0(-d) + ' bis zur Sparrate' : eur0(-d) + ' weniger gespart als geplant'); cls = r.cur ? '' : 'bad'; }
+    } else if (rate) { t = r.cur ? 'Sparrate noch offen' : 'Nichts gespart'; cls = r.cur ? '' : 'bad'; }
+    else if (r.saved > 0) { t = eur0(r.saved) + ' gespart'; cls = 'good'; }
+    if (t && r.left != null && r.left >= 0 && cls !== 'bad') t += ' · ' + eur0(r.left) + ' übrig';
+    el.textContent = t;
+    el.className = 'status-pill ' + cls;
+    el.hidden = !t;
+  }
+  // Balken für die letzten 12 Monate: Ausgaben und Gespartes nebeneinander, Strich für das, was reinkam
+  function renderMonthBars(c, sel, b) {
+    const box = $('#mBars');
+    const ks = [];
+    for (let mk = b.last, i = 0; i < 12 && mk >= b.first; i++, mk = prevKey(mk)) ks.unshift(mk);
+    const data = ks.map(mk => { const r = monthReview(mk, c); return { k: mk, out: r.total, sav: r.saved, inc: r.income != null ? r.income + r.extra : null, cur: r.cur }; });
+    const max = Math.max(1, ...data.map(d => Math.max(d.out, d.sav, d.inc || 0)));
+    box.style.gridTemplateColumns = 'repeat(' + Math.max(6, data.length) + ', minmax(0, 1fr))';
+    box.replaceChildren(...data.map(d => {
+      const pct = v => (Math.max(0, v) / max * 100).toFixed(1) + '%';
+      const o = h('i', { class: 'mb-out' }); o.style.height = pct(d.out);
+      const sv = h('i', { class: 'mb-sav' }); sv.style.height = pct(d.sav);
+      const col = h('span', { class: 'mb-col' }, o, sv);
+      if (d.inc) { const ln = h('i', { class: 'mb-inc' }); ln.style.bottom = pct(d.inc); col.append(ln); }
+      const name = MONTHS[Number(d.k.slice(5)) - 1] + ' ' + d.k.slice(0, 4) + ': ' + eur0(d.out) + ' ausgegeben, ' + eur0(d.sav) + ' gespart' + (d.inc ? ', ' + eur0(d.inc) + ' reingekommen' : '');
+      return h('button', { type: 'button', class: 'mb' + (d.k === sel ? ' sel' : '') + (d.cur ? ' cur' : ''), 'aria-label': name, title: name,
+        onclick: () => { haptic(); S.ui.rvMonth = d.k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+        col, h('span', { class: 'mb-l', text: MON_SHORT[Number(d.k.slice(5)) - 1].replace('.', '') }));
+    }));
+  }
   function rvSummaryText(r) {
     const mName = MONTHS[Number(r.k.slice(5)) - 1];
     const prevName = MONTHS[Number(prevKey(r.k).slice(5)) - 1];
@@ -4157,6 +4348,8 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     if (!isReady() || !S.plan) {
       $('#rvTitle').textContent = 'Rückblick';
       $('#rvSummary').textContent = isReady() ? 'Leg zuerst dein Sparziel an, dann gibt es hier jeden Monat einen Rückblick.' : 'Wird geladen …';
+      $('#rvStatus').textContent = $('#rvSummary').textContent;
+      $('#rvStatus').hidden = false;
       return;
     }
     const b = rvBounds();
@@ -4177,6 +4370,8 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#rvNote').textContent = notes.join(' ');
     $('#rvNote').hidden = !notes.length;
     $('#rvSummary').textContent = rvSummaryText(r);
+    renderRvStatus(r);
+    renderMonthBars(c, k, b);
 
     const rate = S.plan && S.plan.monthly && k >= S.plan.startDate.slice(0, 7) ? S.plan.monthly : null;
     setStat('#rvIn', r.income != null ? eur0(r.income + r.extra) : '–', r.income != null ? (r.extra > 0 ? 'Netto ' + eur0(r.income) + ' + ' + eur0(r.extra) + ' weitere' : S.plan && S.plan.incomes[k] ? 'für diesen Monat' : 'laut Plan') : 'Netto fehlt');
@@ -4240,7 +4435,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     tb.replaceChildren(h('thead', null, h('tr', null, h('th', { text: 'Monat' }), h('th', { text: 'Ausgaben' }), h('th', { text: 'Gespart' }), h('th', { text: 'Depot' }))));
     const body = h('tbody');
     let mk = b.last;
-    for (let i = 0; i < 6 && mk >= b.first; i++) {
+    for (let i = 0; i < 12 && mk >= b.first; i++) {
       const rr = monthReview(mk, c);
       const tr = h('tr', { class: mk === k ? 'sel' : null },
         h('td', { text: monthName(mk, true) }),
@@ -4301,8 +4496,8 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       ['#dpTotal', '#dpContrib', '#dpGain', '#dpGain12'].forEach(s => { $(s).textContent = '–'; });
       $('#dpPots').replaceChildren(h('p', { class: 'hint', text: ready ? 'Leg zuerst unter „Ziel“ dein Sparziel an.' : 'Wird geladen …' }));
     } else {
-      setStat('#dpTotal', eur0(c.B), 'alles, was du gespart hast');
-      setStat('#dpContrib', eur0(c.contrib), 'ohne Gewinne und Verluste');
+      setStat('#dpTotal', eur0(c.B));
+      setStat('#dpContrib', eur0(c.contrib));
       const g = $('#dpGain');
       if (c.hasValue) setStat('#dpGain', signed0(c.gains), c.contrib > 0 ? (c.gains < 0 ? '−' : '+') + PCT1.format(Math.abs(c.gains) / c.contrib * 100) + ' % auf das Eingezahlte' : '');
       else setStat('#dpGain', '–', 'noch kein Depotwert eingetragen');
@@ -4310,7 +4505,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       g.classList.toggle('neg', c.hasValue && c.gains < 0);
       const yAgo = isoOf(addMonthsDate(c.today, -12));
       const g12 = round2(sum(S.savings.items.filter(i => i.kind === 'value' && i.date > yAgo && i.date <= todayISO())));
-      setStat('#dpGain12', c.hasValue ? signed0(g12) : '–', 'Wertentwicklung');
+      setStat('#dpGain12', c.hasValue ? signed0(g12) : '–');
       $('#dpGain12').classList.toggle('pos', c.hasValue && g12 > 0);
       $('#dpGain12').classList.toggle('neg', c.hasValue && g12 < 0);
 
@@ -4322,12 +4517,12 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         if (pots.shares != null) parts.push(['Mitarbeiteraktien', pots.shares]);
         const tot = parts.reduce((t, p) => t + Math.max(0, p[1]), 0) || 1;
         parts.sort((a, b) => b[1] - a[1]).forEach((p, i) => box.append(bar(p[0], p[1], Math.max(0, p[1]) / tot, i === 0)));
-        box.append(h('p', { class: 'hint', text: 'Stand vom ' + DF_DATE.format(parseISO(pots.date)) + ' plus alles, was du seitdem eingetragen hast.' }));
+        box.append(h('p', { class: 'hint', text: 'Stand vom ' + DF_DATE.format(parseISO(pots.date)) + ' plus spätere Einträge' }));
         const sh = pots.shares != null ? Math.max(0, pots.shares) / tot : 0;
-        if (sh >= 0.2) tips.push(tip('Mitarbeiteraktien: ' + PCT0.format(sh * 100) + ' % deines Vermögens.', 'Damit hängen dein Job und ein großer Teil deines Ersparten am selben Unternehmen. Läuft es dort schlecht, trifft dich das doppelt. Behalt den Anteil im Blick.'));
+        if (sh >= 0.2) tips.push(tip('Mitarbeiteraktien: ' + PCT0.format(sh * 100) + ' % deines Vermögens.', 'Job und Erspartes hängen am selben Unternehmen.'));
         const cash = Math.max(0, pots.cash || 0), exp3 = [0, 1, 2].map(i => sum(((S.months[prevKey(shiftMonth(-i))] || {}).items || []).filter(x => !x.ex)));
         const avgExp = exp3.reduce((t, v) => t + v, 0) / 3;
-        if (avgExp > 0 && cash < avgExp * 3) tips.push(tip('Notgroschen dünn.', 'Auf dem Tagesgeld liegen ' + eur0(cash) + '. Drei Monate deiner Ausgaben wären etwa ' + eur0(avgExp * 3) + '. Ein Polster auf dem Tagesgeld schützt davor, im falschen Moment Aktien verkaufen zu müssen.'));
+        if (avgExp > 0 && cash < avgExp * 3) tips.push(tip('Notgroschen dünn.', eur0(cash) + ' auf dem Tagesgeld, drei Monate Ausgaben wären etwa ' + eur0(avgExp * 3) + '.'));
       } else {
         box.append(h('p', { class: 'hint', text: 'Tipp unter „Ziel“ auf „Depotwert“ und trag ihn einmal ein. Dann siehst du hier, wie sich dein Geld auf Depot, Tagesgeld und Mitarbeiteraktien verteilt.' }));
       }
@@ -5066,6 +5261,10 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     if (focus && $('#tb-' + t)) $('#tb-' + t).focus();
     if (NAV_TABS.indexOf(t) >= 0) { try { localStorage.setItem('sparplan.tab', t); } catch (e) { /* egal */ } }
     window.scrollTo(0, 0);
+    const sec = $('#tab-' + t);
+    sec.classList.remove('tab-in');
+    void sec.offsetWidth;
+    sec.classList.add('tab-in');
     render();
   }
 
@@ -5483,6 +5682,40 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     off: ['Aktuellen Code eingeben', 'Damit schaltest du die Sperre aus.'],
     change: ['Aktuellen Code eingeben', 'Danach wählst du einen neuen Code.']
   };
+  /* Face ID / Touch ID über WebAuthn: das iPhone prüft, die App merkt sich nur die Kennung des Schlüssels */
+  const BIO_KEY = 'finanzen.bio';
+  let bioAvail = null, bioBusy = false;
+  async function bioAvailable() {
+    if (bioAvail != null) return bioAvail;
+    try { bioAvail = !!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+    catch (e) { bioAvail = false; }
+    return bioAvail;
+  }
+  const b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+  const unb64 = str => Uint8Array.from(atob(str), ch => ch.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  async function bioEnable() {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: rnd(32), rp: { name: 'Finanzen-App' },
+      user: { id: rnd(16), name: 'Finanzen-App Sperre', displayName: 'Finanzen-App Sperre' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none'
+    } });
+    if (!cred) throw new Error('abgebrochen');
+    lsSet(BIO_KEY, b64(cred.rawId));
+  }
+  async function bioUnlock() {
+    const id = lsGet(BIO_KEY, null);
+    if (!id || lockMode !== 'unlock' || bioBusy || document.visibilityState !== 'visible') return false;
+    bioBusy = true;
+    try {
+      const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(id) }], userVerification: 'required', timeout: 60000 } });
+      if (a && lockMode === 'unlock') { hideLock(); render(); return true; }
+    } catch (e) { /* abgebrochen: dann eben mit Code */ }
+    finally { bioBusy = false; }
+    return false;
+  }
   function showLock(mode, hint) {
     lockMode = mode;
     pinEntry = '';
@@ -5493,7 +5726,9 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#lockCancel').hidden = mode === 'unlock';
     $('#lockTitle').textContent = LOCK_TEXT[mode][0];
     $('#lockHint').textContent = hint || LOCK_TEXT[mode][1];
+    $('#lockBio').hidden = !(mode === 'unlock' && lsGet(BIO_KEY, null));
     renderDots();
+    if (mode === 'unlock' && lsGet(BIO_KEY, null)) setTimeout(bioUnlock, 300);
   }
   function hideLock() {
     $('#lockScreen').hidden = true;
@@ -5523,7 +5758,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         const ok = !!lk && (await pinHash(pin, lk.salt)) === lk.hash;
         if (!ok) { pinEntry = ''; renderDots(true); $('#lockHint').textContent = 'Falscher Code. Versuch es nochmal.'; return; }
         if (lockMode === 'unlock') { hideLock(); render(); return; }
-        if (lockMode === 'off') { lsSet(LOCK_KEY, null); hideLock(); toast('App-Sperre ist aus'); render(); return; }
+        if (lockMode === 'off') { lsSet(LOCK_KEY, null); lsSet(BIO_KEY, null); hideLock(); toast('App-Sperre ist aus'); render(); return; }
         showLock('set1');
         return;
       }
@@ -5543,6 +5778,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
   }
   function forgetAll() {
     lsSet(LOCK_KEY, null);
+    lsSet(BIO_KEY, null);
     try { LocalDB.replaceAll({}); } catch (e) { /* egal */ }
     hideLock();
     setTab('einst');
@@ -5554,6 +5790,10 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     const sw = $('#lockOn');
     if (sw.checked !== on) sw.checked = on;
     $('#lockChange').hidden = !on;
+    const bio = $('#bioOn');
+    if (bio.checked !== !!lsGet(BIO_KEY, null)) bio.checked = !!lsGet(BIO_KEY, null);
+    if (!on) { $('#bioRow').hidden = true; $('#bioInfo').hidden = true; }
+    else bioAvailable().then(ok => { $('#bioRow').hidden = !ok; $('#bioInfo').hidden = !ok; });
     $('#lockInfo').textContent = on
       ? 'Beim Öffnen und wenn die App länger als eine Minute im Hintergrund war, fragt sie nach dem Code. Der Code schützt vor fremden Blicken, verschlüsselt die Daten aber nicht.'
       : 'Schützt deine Zahlen, wenn jemand dein entsperrtes Handy in der Hand hat. Der Code schützt vor fremden Blicken, verschlüsselt die Daten aber nicht.';
@@ -5628,9 +5868,9 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
   // Deshalb rechnet die App selbst aus, wie hoch die Tastatur ist, und hebt das offene Fenster an.
   function fitSheets() {
     const vv = window.visualViewport;
-    const open = ['#quickSheet', '#saveSheet'].map(sel => $(sel)).filter(e => !e.hidden);
+    const open = SHEETS.map(sel => $(sel)).filter(e => !e.hidden);
     const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
-    ['#quickSheet', '#saveSheet'].forEach(sel => {
+    SHEETS.forEach(sel => {
       const sh = $(sel), on = kb > 40 && !sh.hidden;
       sh.classList.toggle('kb', on);
       sh.style.bottom = on ? kb + 'px' : '';
@@ -5656,10 +5896,90 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     vv.addEventListener('scroll', go);
     document.addEventListener('focusin', () => setTimeout(fitSheets, 60));
   }
-  function anySheet() { return !$('#quickSheet').hidden || !$('#saveSheet').hidden; }
+  const SHEETS = ['#quickSheet', '#saveSheet', '#editSheet'];
+  function anySheet() { return SHEETS.some(sel => !$(sel).hidden); }
+  function sheetBgSync() {
+    if (anySheet()) return;
+    $('#sheetBg').hidden = true;
+    document.documentElement.classList.remove('sheet-open');
+  }
+  /* ---------- Buchung bearbeiten ---------- */
+  let editId = null;
+  function openEdit(id) {
+    const f = findExpense(id);
+    if (!f) return;
+    closeSheets();
+    editId = id;
+    const it = f.item;
+    $('#edText').value = it.text;
+    $('#edAmount').value = it.amount.toFixed(2).replace('.', ',');
+    $('#edDate').value = it.date;
+    const sel = $('#edCat');
+    sel.replaceChildren(...CATS.map(c => h('option', { value: c.id, text: c.name })));
+    sel.value = it.cat;
+    // Feste Ausgaben bleiben in ihrem Monat, sonst bucht die App sie dort noch einmal
+    const fixed = it.src === 'fixed';
+    const k = it.date.slice(0, 7);
+    $('#edDate').min = fixed ? k + '-01' : '';
+    $('#edDate').max = fixed ? monthEndISO(k) : '';
+    $('#edHint').hidden = !fixed;
+    $('#edHint').textContent = fixed ? 'Feste Ausgabe: Das Datum bleibt im ' + monthName(k) + '. Betrag und Name ändern nur diese Buchung, nicht die feste Ausgabe selbst.' : '';
+    showErr('#edErr', '');
+    $('#sheetBg').hidden = false;
+    $('#editSheet').hidden = false;
+    $('#editSheet').scrollTop = 0;
+    $('#fab').hidden = true;
+    document.documentElement.classList.add('sheet-open');
+    fitSheets();
+  }
+  function closeEdit() {
+    if ($('#editSheet').hidden) return;
+    const a = document.activeElement;
+    if (a && $('#editSheet').contains(a)) a.blur();
+    $('#editSheet').hidden = true;
+    editId = null;
+    sheetBgSync();
+    fitSheets();
+    renderFab();
+  }
+  function submitEdit() {
+    const f = findExpense(editId);
+    if (!f) { closeEdit(); return; }
+    const text = $('#edText').value.replace(/\s+/g, ' ').trim();
+    const amount = parseEuro($('#edAmount').value);
+    let date = $('#edDate').value;
+    if (!text) { showErr('#edErr', 'Schreib dazu, wofür das Geld war.'); $('#edText').focus(); return; }
+    if (!(amount > 0)) { showErr('#edErr', 'Trag einen Betrag ein, zum Beispiel 12,50.'); $('#edAmount').focus(); return; }
+    if (!ISO_RE.test(date)) date = f.item.date;
+    if (f.item.src === 'fixed' && date.slice(0, 7) !== f.key) { showErr('#edErr', 'Feste Ausgaben bleiben in ihrem Monat.'); return; }
+    const it = f.item, cat = $('#edCat').value;
+    const before = JSON.stringify(it);
+    const catChanged = CAT[cat] && cat !== it.cat;
+    it.text = text.slice(0, 120);
+    it.amount = round2(amount);
+    if (CAT[cat]) it.cat = cat;
+    if (catChanged && it.src !== 'fixed') it.src = 'manual';
+    if (date !== it.date) {
+      it.date = date;
+      const nk = date.slice(0, 7);
+      if (nk !== f.key) {
+        const arr = S.months[f.key].items;
+        arr.splice(arr.indexOf(it), 1);
+        if (!S.months[nk]) S.months[nk] = { items: [] };
+        S.months[nk].items.push(it);
+        saveMonth(nk);
+      }
+    }
+    saveMonth(f.key);
+    if (catChanged) learn(it.text, it.cat);
+    closeEdit();
+    render();
+    if (JSON.stringify(it) !== before) toast('Gespeichert: ' + it.text + ' · ' + eur(it.amount));
+  }
   function openSave(kind) {
     if (!S.plan) return;
     if (!$('#quickSheet').hidden) closeQuick();
+    closeEdit();
     $(kind === 'depot' ? '#kDepot' : kind === 'out' ? '#kOut' : '#kIn').checked = true;
     syncEntryMode();
     $('#savDate').value = todayISO();
@@ -5676,14 +5996,15 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     const a = document.activeElement;
     if (a && $('#saveSheet').contains(a)) a.blur();
     $('#saveSheet').hidden = true;
-    if ($('#quickSheet').hidden) { $('#sheetBg').hidden = true; document.documentElement.classList.remove('sheet-open'); }
+    sheetBgSync();
     fitSheets();
     renderFab();
   }
-  function closeSheets() { closeQuick(); closeSave(); }
+  function closeSheets() { closeQuick(); closeSave(); closeEdit(); }
   function openQuick() {
     if (!S.plan) return;
     if (!$('#saveSheet').hidden) closeSave();
+    closeEdit();
     document.documentElement.classList.add('sheet-open');
     $('#sheetBg').hidden = false;
     $('#quickSheet').hidden = false;
@@ -5698,7 +6019,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     if ($('#quickSheet').hidden) return;
     $('#quickText').blur();
     $('#quickSheet').hidden = true;
-    if ($('#saveSheet').hidden) { $('#sheetBg').hidden = true; document.documentElement.classList.remove('sheet-open'); }
+    sheetBgSync();
     fitSheets();
     renderFab();
   }
@@ -6104,6 +6425,12 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       if (want) showLock('set1'); else showLock('off');
     });
     $('#lockChange').addEventListener('click', () => showLock('change'));
+    $('#bioOn').addEventListener('change', async e => {
+      if (!e.target.checked) { lsSet(BIO_KEY, null); toast('Face ID ist aus. Der Code gilt weiter.'); return; }
+      try { await bioEnable(); toast('Face ID ist an'); }
+      catch (err) { e.target.checked = false; toast('Face ID ließ sich nicht einschalten.'); }
+    });
+    $('#lockBio').addEventListener('click', bioUnlock);
     $('#lockCancel').addEventListener('click', () => { pinFirst = ''; hideLock(); render(); });
     $('#lockForgot').addEventListener('click', () => { $('#forgotBox').hidden = false; });
     $('#forgotNo').addEventListener('click', () => { $('#forgotBox').hidden = true; });
@@ -6118,6 +6445,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         delete $('#lockScreen').dataset.auto;
         if (Date.now() - hiddenAt < 60000 && lockMode === 'unlock' && !pinEntry) hideLock();
       }
+      if (document.visibilityState === 'visible' && lockMode === 'unlock') setTimeout(bioUnlock, 350);
     });
     if (getLock()) showLock('unlock');
     else document.documentElement.classList.remove('locked');
@@ -6128,12 +6456,33 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#quickClose').addEventListener('click', closeQuick);
     $('#quickX').addEventListener('click', closeQuick);
     $('#saveClose').addEventListener('click', closeSave);
+    $('#editClose').addEventListener('click', closeEdit);
+    $('#editForm').addEventListener('submit', e => { e.preventDefault(); submitEdit(); });
+    $('#edDelete').addEventListener('click', () => { const id = editId; closeEdit(); if (id) deleteExpense(id); });
+    $('#expList').addEventListener('click', e => {
+      if (e.target.closest('select, button, a, input')) return;
+      const li = e.target.closest('li.item[data-id]');
+      if (!li || li.classList.contains('swiping') || li.style.transform) return;
+      haptic();
+      openEdit(li.dataset.id);
+    });
     document.querySelectorAll('#chRange button').forEach(b => b.addEventListener('click', () => {
       try { localStorage.setItem('finanzen.chartRange', b.dataset.r); } catch (e) { /* egal */ }
       haptic();
       const c = calc();
       if (c) drawChart(c);
     }));
+    document.addEventListener('click', e => {
+      const b = e.target.closest('.info-btn');
+      if (!b) return;
+      const t = document.getElementById(b.getAttribute('aria-controls'));
+      if (!t) return;
+      t.hidden = !t.hidden;
+      b.setAttribute('aria-expanded', String(!t.hidden));
+      haptic();
+    });
+    $('#msTile').addEventListener('click', () => { haptic(); S.ui.duo = S.ui.duo === 'ms' ? null : 'ms'; render(); });
+    $('#stTile').addEventListener('click', () => { haptic(); S.ui.duo = S.ui.duo === 'st' ? null : 'st'; render(); });
     $('#actIn').addEventListener('click', () => { haptic(); openSave('in'); });
     $('#actOut').addEventListener('click', () => { haptic(); openSave('out'); });
     $('#actDepot').addEventListener('click', () => { haptic(); openSave('depot'); });
@@ -6457,7 +6806,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     const monthly = round2([...open, ...fixed].reduce((t, a) => t + a.amount, 0));
     $('#aboSum').textContent = monthly ? 'Wiederkehrend insgesamt ' + eur0(monthly) + ' im Monat' : '';
     $('#aboIntro').textContent = open.length
-      ? 'Diese Ausgaben kommen jeden Monat wieder, sind aber noch keine festen Ausgaben. Brauchst du alles davon noch?'
+      ? 'Kommt jeden Monat wieder. Brauchst du das alles noch?'
       : fixed.length ? 'Keine neuen wiederkehrenden Ausgaben gefunden.' : 'Noch nichts gefunden. Das Radar braucht Einträge aus mindestens zwei Monaten.';
     $('#aboList').replaceChildren(...open.map(a => h('li', { class: 'item abo-item has-ic' },
       catIcon(a.cat),
@@ -6747,11 +7096,22 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     if (v === 'n') document.documentElement.removeAttribute('data-textsize');
     else document.documentElement.setAttribute('data-textsize', v);
     lsSet('finanzen.textsize', v === 'n' ? null : v);
-    $('#viewSum').textContent = TS_NAME[v];
+    $('#viewSum').textContent = TS_NAME[v] + (typeof themeVal === 'function' && TH_NAME[themeVal()] ? ', ' + TH_NAME[themeVal()] : '');
     document.querySelectorAll('input[name="textSize"]').forEach(r => { r.checked = r.value === v; });
+  }
+  const TH_NAME = { auto: '', light: 'hell', dark: 'dunkel' };
+  function themeVal() { const v = lsGet('finanzen.theme', 'auto'); return TH_NAME[v] != null ? v : 'auto'; }
+  function applyTheme(v) {
+    if (v === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', v);
+    lsSet('finanzen.theme', v === 'auto' ? null : v);
+    document.querySelectorAll('input[name="theme"]').forEach(r => { r.checked = r.value === v; });
+    $('#viewSum').textContent = TS_NAME[textSize()] + (TH_NAME[v] ? ', ' + TH_NAME[v] : '');
   }
   function initTextSize() {
     applyTextSize(textSize());
+    applyTheme(themeVal());
+    document.querySelectorAll('input[name="theme"]').forEach(r => r.addEventListener('change', () => { applyTheme(r.value); haptic(); render(); }));
     document.querySelectorAll('input[name="textSize"]').forEach(r => r.addEventListener('change', () => { applyTextSize(r.value); haptic(); render(); }));
   }
   function initV9() {
