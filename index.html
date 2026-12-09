@@ -877,6 +877,80 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 @keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tab.tab-in { animation: none; } }
 /* Cent kleiner */
+.num { white-space: nowrap; }
+/* Tipps zum Aufklappen */
+details.tip > summary { list-style: none; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+details.tip > summary::-webkit-details-marker { display: none; }
+details.tip > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; margin-right: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s ease; }
+details.tip[open] > summary::after { transform: rotate(-135deg); }
+details.tip .tip-h { display: grid; gap: 3px; min-width: 0; }
+details.tip[open] > p { margin-top: 8px; }
+/* Jahr: kurze Fakten statt Absatz */
+.yr-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.yr-fact { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 12.5px; color: var(--muted); }
+.yr-fact b { font-size: 14.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.yr-fact.good b { color: var(--good); }
+.yr-fact.bad b { color: var(--bad); }
+/* Kategorien mit Vormonat */
+.cat-cmp .item.has-ic { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.cat-cmp .amt { display: grid; justify-items: end; gap: 3px; }
+.chg { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+.chg.up { color: var(--bad); background: var(--bad-wash); }
+.chg.down { color: var(--good); background: color-mix(in srgb, var(--good) 13%, transparent); }
+.chg.same { color: var(--muted); background: var(--surface-2); }
+[data-cat].tap, .bar.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bar.tap:active, .sr-legend li.tap:active, .cat-cmp .item:active { opacity: .6; }
+/* Kategorie-Fenster */
+.cat-title { display: flex; align-items: center; gap: 10px; }
+.cat-title .ic { flex: none; }
+.cat-head .ch-val b { font-family: var(--font-num); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.cat-head .ch-sub { font-size: 13.5px; color: var(--muted); }
+.cbars { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 150px; }
+.cb { font: inherit; background: none; border: 0; padding: 0; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cb-col { display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+.cb-col > i { width: 62%; max-width: 18px; min-height: 2px; border-radius: 4px 4px 1px 1px; background: var(--c); opacity: .45; }
+.cb.sel .cb-col > i { opacity: 1; }
+.cb.cur .cb-col > i { background: repeating-linear-gradient(135deg, var(--c) 0 4px, color-mix(in srgb, var(--c) 55%, transparent) 4px 7px); }
+.cb-l { font-size: 10.5px; color: var(--muted); text-align: center; white-space: nowrap; height: 18px; }
+.cb.sel .cb-l { color: var(--ink); font-weight: 700; }
+.cb-avg { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--muted); pointer-events: none; }
+.cat-tiles { margin-top: 4px; }
+#catItems .item { grid-template-columns: minmax(0, 1fr) auto; }
+/* Kalender */
+.cal-nav h2 { font-size: 19px; }
+.cal-wd, .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-wd span { font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: center; }
+.cd { font: inherit; aspect-ratio: 1 / 1.05; border: 0; border-radius: 10px; padding: 3px 0 0; display: grid; grid-template-rows: auto 1fr; justify-items: center; align-content: start; gap: 0; background: var(--surface-2); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cd.pad { background: none; }
+.cd-n { font-size: 12.5px; font-weight: 600; }
+.cd-v { font-size: 10px; font-weight: 600; opacity: .85; font-variant-numeric: tabular-nums; align-self: center; }
+.cd.l1 { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.cd.l2 { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); }
+.cd.l3 { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); color: #fff; }
+.cd.l4 { background: var(--accent); color: #fff; }
+.cd.today { box-shadow: inset 0 0 0 2px var(--ink); }
+.cd.sel { box-shadow: inset 0 0 0 2px var(--accent-text), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.cd.fut { opacity: .4; cursor: default; }
+.cal-key { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.cal-key i { width: 14px; height: 14px; border-radius: 4px; }
+.cal-key .l1 { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.cal-key .l2 { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); }
+.cal-key .l3 { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.cal-key .l4 { background: var(--accent); }
+.cal-day { border-top: 1px solid var(--line); padding-top: 10px; }
+.cal-day-h { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; }
+.cal-day-h span { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Kreuze in den Buchungslisten nur noch für Wischen und Vorlesen, sichtbar bleibt die Zeile */
+#expList .item, #savList .item { position: relative; }
+#expList .item.has-ic, #savList .item.has-ic { grid-template-columns: 40px minmax(0, 1fr) auto; }
+#expList .item > .iconbtn, #savList .item > .iconbtn { position: absolute; right: 0; top: 0; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+.gauge-card .stats dd small { white-space: normal; overflow-wrap: break-word; }
+th:first-child, td:first-child { white-space: normal; min-width: 84px; }
+#dpGainTbl, #cmpTable { font-size: 13px; }
+#dpGainTbl th, #dpGainTbl td, #cmpTable th, #cmpTable td { padding: 6px 4px; }
+#dpGainTbl th:first-child, #dpGainTbl td:first-child, #cmpTable th:first-child, #cmpTable td:first-child { padding-left: 0; }
+#cmpTable th:first-child, #cmpTable td:first-child { min-width: 72px; }
+.sr-legend .n { white-space: normal; overflow: visible; line-height: 1.25; }
 .ct { font-size: .72em; font-weight: 600; opacity: .62; letter-spacing: 0; }
 .item .amt .ct { font-size: .8em; }
 /* Etappe und Serie als Kacheln */
@@ -1219,6 +1293,21 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         <div class="bars" id="catBars"></div>
       </article>
 
+      <article class="card" id="calCard" hidden>
+        <div class="monthnav cal-nav">
+          <button class="iconbtn" type="button" id="calPrev" aria-label="Monat davor"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <h2 id="calTitle" aria-live="polite">Kalender</h2>
+          <button class="iconbtn" type="button" id="calNext" aria-label="Monat danach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+        <div class="cal-wd" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+        <div class="cal" id="calGrid" role="grid"></div>
+        <div class="cal-key" aria-hidden="true"><span>wenig</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>viel</span></div>
+        <div class="cal-day" id="calDay" hidden>
+          <div class="cal-day-h"><b id="calDayTitle"></b><span id="calDaySum"></span></div>
+          <ul class="list" id="calDayList"></ul>
+        </div>
+      </article>
+
       <article class="card" id="incCard" hidden>
         <h2>Weitere Einnahmen</h2>
         <p class="hint" id="incSum"></p>
@@ -1265,8 +1354,9 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         <ul class="list rv-list" id="rvStand"></ul>
       </article>
       <article class="card">
-        <h2>Wohin das Geld ging</h2>
-        <ul class="list rv-list" id="rvCats"></ul>
+        <h2>Kategorien</h2>
+        <p class="hint" id="rvCatsSub"></p>
+        <ul class="list cat-cmp" id="rvCats"></ul>
       </article>
       <article class="card" id="cmpCard">
         <h2>Monate im Vergleich</h2>
@@ -1289,7 +1379,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
           <h2 id="yrTitle" aria-live="polite">Jahr</h2>
           <button class="iconbtn" type="button" id="yrNext" aria-label="Jahr danach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
         </div>
-        <p class="rv-summary" id="yrSummary"></p>
+        <div class="yr-facts" id="yrSummary"></div>
         <dl class="tiles">
           <div class="tile"><dt>Reingekommen</dt><dd id="yrIn">–</dd></div>
           <div class="tile"><dt>Ausgegeben</dt><dd id="yrOut">–</dd></div>
@@ -1554,7 +1644,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 17 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 18 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -1697,12 +1787,26 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       <div class="field"><label for="edAmount">Betrag</label><div class="money"><input id="edAmount" type="text" inputmode="decimal" autocomplete="off"></div></div>
       <div class="field"><label for="edDate">Datum</label><input id="edDate" type="date"></div>
     </div>
-    <div class="field"><label for="edCat">Kategorie</label><select id="edCat"></select></div>
+    <div class="field" id="edCatField"><label for="edCat">Kategorie</label><select id="edCat"></select></div>
     <p class="hint" id="edHint" hidden></p>
     <p class="err" id="edErr" hidden></p>
     <button class="btn" type="submit">Speichern</button>
     <button class="btn danger-soft" type="button" id="edDelete">Buchung löschen</button>
   </form>
+</div>
+<div class="sheet sheet-tall" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catTitle" hidden>
+  <div class="sheet-head"><h2 id="catTitle" class="cat-title">Kategorie</h2><button class="iconbtn" type="button" id="catClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+  <div class="ch-head cat-head">
+    <div class="ch-val"><b id="catVal">–</b></div>
+    <div class="ch-sub" id="catSub"></div>
+  </div>
+  <div class="cbars" id="catBarsHist"></div>
+  <dl class="tiles cat-tiles">
+    <div class="tile"><dt>Im Schnitt</dt><dd id="catHAvg">–</dd></div>
+    <div class="tile"><dt>12 Monate zusammen</dt><dd id="catHSum">–</dd></div>
+  </dl>
+  <h3>Letzte Buchungen</h3>
+  <ul class="list" id="catItems"></ul>
 </div>
 <div class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" hidden>
   <div class="lock-in">
@@ -2509,8 +2613,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       if (!n || n.nodeType !== 3) return;
       const m = /^(.*?)(,\d{2})(\s?€)$/.exec(n.nodeValue);
       if (!m) return;
-      n.nodeValue = m[1];
-      n.after(h('span', { class: 'ct', text: m[2] + m[3] }));
+      n.replaceWith(h('span', { class: 'num' }, m[1], h('span', { class: 'ct', text: m[2] + m[3] })));
     });
   }
   function renderNow() {
@@ -2711,7 +2814,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     (S.ui.savAll ? sorted : sorted.slice(0, SHOW)).forEach(it => {
       const title = it.note || KIND[it.kind];
       const meta = DF_DATE.format(parseISO(it.date)) + (it.note && it.note !== KIND[it.kind] ? ' · ' + KIND[it.kind] : '');
-      list.append(h('li', { class: 'item has-ic' },
+      list.append(h('li', { class: 'item has-ic tap', 'data-id': it.id },
         kindIcon(it),
         h('span', { class: 't', text: title }),
         h('span', { class: 'meta', text: meta }),
@@ -3764,7 +3867,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     const total = sum(items);
     const sums = groupSum(items);
     const keys = Object.keys(sums).filter(k => sums[k] > 0).sort((a, b) => sums[b] - sums[a]);
-    const segs = keys.slice(0, 5).map(k => ({ name: CAT[k] ? CAT[k].name : 'Sonstiges', v: sums[k], color: catColor(k) }));
+    const segs = keys.slice(0, 5).map(k => ({ k, name: CAT[k] ? CAT[k].name : 'Sonstiges', v: sums[k], color: catColor(k) }));
     const rest = keys.slice(5).reduce((t, k) => t + sums[k], 0);
     if (rest > 0) segs.push({ name: 'Weitere', v: rest, color: '#A5B0BF' });
     $('#srTitle').textContent = MONTHS[now.getMonth()] + ' bisher';
@@ -3787,7 +3890,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     segs.forEach(sg => {
       const dot = h('i');
       dot.style.background = sg.color;
-      leg.append(h('li', null, dot, h('span', { class: 'n', text: sg.name }), h('b', { text: eur0(sg.v) })));
+      leg.append(h('li', sg.k ? { class: 'tap', 'data-cat': sg.k } : null, dot, h('span', { class: 'n', text: sg.name }), h('b', { text: eur0(sg.v) })));
     });
     const pk = prevKey(cur);
     const prevSum = sum(((S.months[pk] && S.months[pk].items) || []).filter(i => !i.ex && Number(i.date.slice(8)) <= day));
@@ -3873,6 +3976,8 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#exBanner').hidden = !hasExamples();
     renderDayBudget();
     renderLimits();
+    renderCal();
+    if (catOpen && !$('#catSheet').hidden) renderCatHist();
     const cur = monthKeyOf(new Date());
     const keys = Object.keys(S.months).filter(k => S.months[k].items.length);
     if (keys.indexOf(cur) < 0) keys.push(cur);
@@ -3925,7 +4030,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       if (!over) fill.style.background = catColor(k);
       const track = h('div', { class: 'track' }, fill);
       if (b) { const lim = h('div', { class: 'limit', title: 'Limit ' + eur0(b) }); lim.style.left = 'calc(' + (b / maxV * 100).toFixed(2) + '% - 1px)'; track.append(lim); }
-      const row = h('div', { class: 'bar' },
+      const row = h('div', { class: 'bar tap', 'data-cat': k, role: 'button', tabindex: '0' },
         h('div', { class: 'lab' }, h('span', { text: CAT[k].name }), h('b', null, eur(v), h('small', { text: PCT0.format(total ? v / total * 100 : 0) + ' %' }))),
         track);
       if (b) row.append(h('div', { class: 'blim' + (over ? ' over' : ''), text: over ? eur0(v - b) + ' über deinem Limit von ' + eur0(b) : 'Limit ' + eur0(b) + ', noch ' + eur0(b - v) + ' frei' }));
@@ -4110,7 +4215,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     bars.hidden = S.ui.limEdit;
     bars.replaceChildren();
     if (!keys.length) {
-      bars.append(h('p', { class: 'hint', text: 'Leg fest, wie viel du im Monat höchstens für einzelne Kategorien ausgeben willst, zum Beispiel für Essen unterwegs oder Shopping. Die App zeigt dir dann, wie viel noch geht, und warnt dich, bevor du drüber bist.' }));
+      bars.append(h('p', { class: 'hint', text: 'Noch keine Limits. Leg fest, wie viel du pro Kategorie im Monat höchstens ausgeben willst.' }));
       return;
     }
     const sts = keys.map(id => Object.assign({ id }, limitState(id, k))).sort((a, b) => b.r - a.r);
@@ -4423,14 +4528,26 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     cats.replaceChildren();
     const keys = Object.keys(r.byCat).filter(x => r.byCat[x] > 0).sort((a, b2) => r.byCat[b2] - r.byCat[a]);
     if (!keys.length) cats.append(h('li', { class: 'empty', text: 'In diesem Monat sind keine Ausgaben eingetragen.' }));
-    const prevShort = MON_SHORT[Number(prevKey(k).slice(5)) - 1];
-    keys.slice(0, 6).forEach(x => {
-      const pv = r.prevByCat[x] || 0, d = round2(r.byCat[x] - pv);
-      let meta = PCT0.format(r.total ? r.byCat[x] / r.total * 100 : 0) + ' %';
-      if (!r.cur && r.prevTotal > 0) meta += Math.abs(d) < 1 ? ' · wie im ' + prevShort : ' · ' + (d > 0 ? '+' : '−') + eur0(Math.abs(d)) + ' ggü. ' + prevShort;
-      cats.append(row(CAT[x].name, eur(r.byCat[x]), { meta }));
+    // Vergleich: abgeschlossene Monate mit dem ganzen Vormonat, der laufende Monat mit dem Vormonat bis zum selben Tag
+    const pk = prevKey(k), dayNow = todayDate().getDate();
+    const prevItemsK = ((S.months[pk] && S.months[pk].items) || []).filter(i => !i.ex && (!r.cur || Number(i.date.slice(8)) <= dayNow));
+    const prevBy = groupSum(prevItemsK), hasPrev = prevItemsK.length > 0;
+    $('#rvCatsSub').textContent = !keys.length ? '' : hasPrev
+      ? 'Pfeil: Vergleich mit dem ' + MONTHS[Number(pk.slice(5)) - 1] + (r.cur ? ' bis zum ' + dayNow + '.' : '') + ' Tipp auf eine Kategorie zeigt ihren Verlauf.'
+      : 'Tipp auf eine Kategorie zeigt ihren Verlauf.';
+    keys.forEach(x => {
+      const pv = prevBy[x] || 0, d = round2(r.byCat[x] - pv);
+      let chip = null;
+      if (hasPrev) {
+        if (Math.abs(d) < 1) chip = h('span', { class: 'chg same', text: '±0 €' });
+        else chip = h('span', { class: 'chg ' + (d > 0 ? 'up' : 'down'), 'aria-label': (d > 0 ? 'mehr als im Vormonat: ' : 'weniger als im Vormonat: ') + eur0(Math.abs(d)) }, (d > 0 ? '▲ ' : '▼ ') + eur0(Math.abs(d)));
+      }
+      cats.append(h('li', { class: 'item has-ic tap', 'data-cat': x },
+        catIcon(x),
+        h('span', { class: 't', text: CAT[x].name }),
+        h('span', { class: 'meta', text: PCT0.format(r.total ? r.byCat[x] / r.total * 100 : 0) + ' % der Ausgaben' }),
+        h('span', { class: 'amt' }, eur(r.byCat[x]), chip)));
     });
-    if (keys.length > 6) cats.append(row('Rest', eur(keys.slice(6).reduce((t, x) => t + r.byCat[x], 0)), { meta: (keys.length - 6) + ' weitere Kategorien' }));
 
     // Letzte Monate
     const tb = $('#rvTable');
@@ -4897,10 +5014,9 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     const list = $('#tipList');
     list.replaceChildren();
     buildTips(c).forEach(t => {
-      const card = h('article', { class: 'card tip' }, h('h3', { text: t.title }), h('p', { text: t.text }));
       const g = gainText(t.perMonth, c);
-      if (g) card.append(h('p', { class: 'gain', text: g }));
-      list.append(card);
+      const head = h('summary', null, h('span', { class: 'tip-h' }, h('h3', { text: t.title }), g ? h('span', { class: 'gain', text: g }) : null));
+      list.append(h('details', { class: 'card tip' }, head, h('p', { text: t.text })));
     });
   }
 
@@ -5911,20 +6027,190 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     vv.addEventListener('scroll', go);
     document.addEventListener('focusin', () => setTimeout(fitSheets, 60));
   }
-  const SHEETS = ['#quickSheet', '#saveSheet', '#editSheet'];
+  const SHEETS = ['#quickSheet', '#saveSheet', '#editSheet', '#catSheet'];
   function anySheet() { return SHEETS.some(sel => !$(sel).hidden); }
   function sheetBgSync() {
     if (anySheet()) return;
     $('#sheetBg').hidden = true;
     document.documentElement.classList.remove('sheet-open');
   }
+  /* ---------- Kategorie-Verlauf ---------- */
+  let catOpen = null, catSel = null;
+  function catMonths(cat) {
+    const cur = monthKeyOf(new Date()), out = [];
+    let k = cur;
+    for (let i = 0; i < 12; i++) { out.unshift(k); k = prevKey(k); }
+    return out.map(mk => ({ k: mk, v: round2(sum(((S.months[mk] && S.months[mk].items) || []).filter(i => !i.ex && i.cat === cat))) }));
+  }
+  function openCatHist(cat) {
+    if (!CAT[cat]) return;
+    closeSheets();
+    catOpen = cat;
+    catSel = null;
+    renderCatHist();
+    $('#sheetBg').hidden = false;
+    $('#catSheet').hidden = false;
+    $('#catSheet').scrollTop = 0;
+    $('#fab').hidden = true;
+    document.documentElement.classList.add('sheet-open');
+    fitSheets();
+  }
+  function closeCat() {
+    if ($('#catSheet').hidden) return;
+    $('#catSheet').hidden = true;
+    catOpen = null;
+    sheetBgSync();
+    renderFab();
+  }
+  function renderCatHist() {
+    const cat = catOpen;
+    if (!cat || !CAT[cat]) return;
+    const ms = catMonths(cat), cur = ms[ms.length - 1].k;
+    // Erst ab dem ersten Monat mit Daten zählen, sonst drücken leere Monate den Schnitt
+    const first = ms.findIndex(m => m.v > 0);
+    const used = first < 0 ? [] : ms.slice(first).filter(m => m.k !== cur);
+    const avg = used.length ? round2(used.reduce((t, m) => t + m.v, 0) / used.length) : 0;
+    const total = round2(ms.reduce((t, m) => t + m.v, 0));
+    const t = $('#catTitle');
+    t.replaceChildren(catIcon(cat), h('span', { text: CAT[cat].name }));
+    const sel = ms.find(m => m.k === catSel) || ms[ms.length - 1];
+    $('#catVal').textContent = eur(sel.v);
+    const diff = avg ? sel.v - avg : 0;
+    $('#catSub').textContent = monthName(sel.k) + (sel.k === cur ? ' bisher' : '') + (avg && sel.k !== cur && Math.abs(diff) >= 1 ? ' · ' + eur0(Math.abs(diff)) + (diff > 0 ? ' über' : ' unter') + ' dem Schnitt' : '');
+    setStat('#catHAvg', avg ? eur0(avg) : '–', used.length ? 'pro Monat, ' + used.length + (used.length === 1 ? ' Monat' : ' Monate') : 'noch kein ganzer Monat');
+    setStat('#catHSum', eur0(total), '');
+    const max = Math.max(1, ...ms.map(m => m.v), avg);
+    const wrap = $('#catBarsHist');
+    wrap.replaceChildren();
+    wrap.style.setProperty('--c', catColor(cat));
+    if (avg) { const ln = h('div', { class: 'cb-avg', title: 'Schnitt ' + eur0(avg) }); ln.style.bottom = 'calc(22px + (100% - 22px) * ' + (avg / max).toFixed(4) + ')'; wrap.append(ln); }
+    ms.forEach(m => {
+      const bar = h('i');
+      bar.style.height = (m.v / max * 100).toFixed(2) + '%';
+      const b = h('button', { type: 'button', class: 'cb' + (m.k === sel.k ? ' sel' : '') + (m.k === cur ? ' cur' : ''), 'aria-label': monthName(m.k) + ': ' + eur(m.v), 'aria-pressed': String(m.k === sel.k) },
+        h('span', { class: 'cb-col' }, bar), h('span', { class: 'cb-l', text: MON_SHORT[Number(m.k.slice(5)) - 1].replace('.', '') }));
+      b.addEventListener('click', () => { haptic(); catSel = m.k; renderCatHist(); });
+      wrap.append(b);
+    });
+    const items = allExpenses().filter(i => !i.ex && i.cat === cat).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 8);
+    $('#catItems').replaceChildren(...(items.length ? items.map(i => h('li', { class: 'item tap', 'data-id': i.id },
+      h('span', { class: 't', text: i.text }),
+      h('span', { class: 'meta', text: DF_DATE.format(parseISO(i.date)) }),
+      h('span', { class: 'amt', text: eur(i.amount) })))
+      : [h('li', { class: 'empty', text: 'Keine Buchungen in dieser Kategorie.' })]));
+  }
+
+  /* ---------- Ausgaben-Kalender ---------- */
+  let calMonth = null, calDaySel = null;
+  function renderCal() {
+    const card = $('#calCard');
+    card.hidden = !(isReady() && S.plan);
+    if (card.hidden) return;
+    const cur = monthKeyOf(new Date());
+    const keys = Object.keys(S.months).filter(k => S.months[k].items.some(i => !i.ex)).sort();
+    const first = keys.length && keys[0] < cur ? keys[0] : cur;
+    if (!calMonth) calMonth = S.ui.period && S.ui.period !== 'last30' ? S.ui.period : cur;
+    if (calMonth > cur) calMonth = cur;
+    if (calMonth < first) calMonth = first;
+    $('#calPrev').disabled = calMonth <= first;
+    $('#calNext').disabled = calMonth >= cur;
+    $('#calTitle').textContent = monthName(calMonth);
+    const items = ((S.months[calMonth] && S.months[calMonth].items) || []).filter(i => !i.ex);
+    const byDay = {};
+    items.forEach(i => { const d = Number(i.date.slice(8)); byDay[d] = round2((byDay[d] || 0) + i.amount); });
+    // Stufen nach dem Tag mit den meisten Ausgaben, große Einzelbeträge wie die Miete deckeln
+    const vals = Object.values(byDay).filter(v => v > 0).sort((a, b) => a - b);
+    const ref = vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.85))] : 1;
+    const lvl = v => !v ? 0 : v >= ref ? 4 : v >= ref * 0.6 ? 3 : v >= ref * 0.3 ? 2 : 1;
+    const p = calMonth.split('-').map(Number);
+    const days = new Date(p[0], p[1], 0).getDate();
+    const lead = (new Date(p[0], p[1] - 1, 1).getDay() + 6) % 7;
+    const todayK = todayISO();
+    const grid = $('#calGrid');
+    grid.replaceChildren();
+    for (let i = 0; i < lead; i++) grid.append(h('span', { class: 'cd pad', 'aria-hidden': 'true' }));
+    for (let d = 1; d <= days; d++) {
+      const iso = calMonth + '-' + pad(d), v = byDay[d] || 0;
+      const fut = iso > todayK;
+      const b = h('button', { type: 'button', class: 'cd l' + lvl(v) + (iso === todayK ? ' today' : '') + (d === calDaySel ? ' sel' : '') + (fut ? ' fut' : ''),
+        'aria-label': d + '. ' + MONTHS[p[1] - 1] + (v ? ': ' + eur(v) : ': keine Ausgaben'), 'aria-pressed': String(d === calDaySel) },
+        h('span', { class: 'cd-n', text: String(d) }), v ? h('span', { class: 'cd-v', text: v >= 1000 ? NF0.format(Math.round(v / 100) / 10) + 'k' : NF0.format(Math.round(v)) }) : null);
+      if (fut) b.disabled = true;
+      b.addEventListener('click', () => { haptic(); calDaySel = calDaySel === d ? null : d; renderCal(); });
+      grid.append(b);
+    }
+    const box = $('#calDay');
+    box.hidden = !calDaySel;
+    if (calDaySel) {
+      const iso = calMonth + '-' + pad(calDaySel);
+      const list = items.filter(i => i.date === iso);
+      $('#calDayTitle').textContent = DF_DATE.format(parseISO(iso));
+      $('#calDaySum').textContent = list.length ? eur(sum(list)) : '';
+      $('#calDayList').replaceChildren(...(list.length ? list.map(i => h('li', { class: 'item has-ic tap', 'data-id': i.id },
+        catIcon(i.cat),
+        h('span', { class: 't', text: i.text }),
+        h('span', { class: 'meta', text: (CAT[i.cat] && CAT[i.cat].name) || '' }),
+        h('span', { class: 'amt', text: eur(i.amount) })))
+        : [h('li', { class: 'empty', text: 'An diesem Tag nichts ausgegeben.' })]));
+    }
+  }
+
   /* ---------- Buchung bearbeiten ---------- */
-  let editId = null;
+  let editId = null, editKind = 'exp';
+  function editLabels(title, what, del) {
+    $('#editTitle').textContent = title;
+    $('label[for="edText"]').textContent = what;
+    $('#edDelete').textContent = del;
+  }
+  function openEditSav(id) {
+    const it = S.savings.items.find(i => i.id === id);
+    if (!it) return;
+    closeSheets();
+    editId = id;
+    editKind = 'sav';
+    editLabels('Eintrag bearbeiten', 'Notiz', 'Eintrag löschen');
+    $('#edCatField').hidden = true;
+    $('#edText').value = it.note || KIND_NAME[it.kind] || '';
+    $('#edAmount').value = Math.abs(it.amount).toFixed(2).replace('.', ',');
+    $('#edDate').value = it.date;
+    $('#edDate').min = ''; $('#edDate').max = '';
+    const neg = it.amount < 0;
+    $('#edHint').hidden = false;
+    $('#edHint').textContent = KIND_NAME[it.kind] + (it.kind === 'value' ? (neg ? ', Verlust' : ', Gewinn') : '') + '. Soll es etwas anderes sein, lösch den Eintrag und trag ihn neu ein.';
+    showErr('#edErr', '');
+    $('#sheetBg').hidden = false;
+    $('#editSheet').hidden = false;
+    $('#editSheet').scrollTop = 0;
+    $('#fab').hidden = true;
+    document.documentElement.classList.add('sheet-open');
+    fitSheets();
+  }
+  function submitEditSav() {
+    const it = S.savings.items.find(i => i.id === editId);
+    if (!it) { closeEdit(); return; }
+    const note = $('#edText').value.replace(/\s+/g, ' ').trim();
+    const amount = parseEuro($('#edAmount').value);
+    const date = $('#edDate').value;
+    if (!(amount > 0)) { showErr('#edErr', 'Trag einen Betrag ein, zum Beispiel 250.'); $('#edAmount').focus(); return; }
+    if (!ISO_RE.test(date)) { showErr('#edErr', 'Wähl ein Datum.'); return; }
+    if (date > todayISO()) { showErr('#edErr', 'Das Datum liegt in der Zukunft.'); return; }
+    const before = JSON.stringify(it);
+    it.amount = round2(it.amount < 0 ? -amount : amount);
+    it.date = date;
+    if (note && note !== KIND_NAME[it.kind]) it.note = note.slice(0, 120); else delete it.note;
+    saveSavings();
+    closeEdit();
+    render();
+    if (JSON.stringify(it) !== before) toast('Gespeichert: ' + (it.note || KIND_NAME[it.kind]) + ' · ' + eur(Math.abs(it.amount)));
+  }
   function openEdit(id) {
     const f = findExpense(id);
     if (!f) return;
     closeSheets();
     editId = id;
+    editKind = 'exp';
+    editLabels('Buchung bearbeiten', 'Wofür', 'Buchung löschen');
+    $('#edCatField').hidden = false;
     const it = f.item;
     $('#edText').value = it.text;
     $('#edAmount').value = it.amount.toFixed(2).replace('.', ',');
@@ -5958,6 +6244,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     renderFab();
   }
   function submitEdit() {
+    if (editKind === 'sav') return submitEditSav();
     const f = findExpense(editId);
     if (!f) { closeEdit(); return; }
     const text = $('#edText').value.replace(/\s+/g, ' ').trim();
@@ -6015,7 +6302,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     fitSheets();
     renderFab();
   }
-  function closeSheets() { closeQuick(); closeSave(); closeEdit(); }
+  function closeSheets() { closeQuick(); closeSave(); closeEdit(); closeCat(); }
   function openQuick() {
     if (!S.plan) return;
     if (!$('#saveSheet').hidden) closeSave();
@@ -6075,7 +6362,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     upd();
   }
   function renderFab() {
-    $('#fab').hidden = !(isReady() && S.plan) || anySheet();
+    $('#fab').hidden = !(isReady() && S.plan) || anySheet() || S.ui.tab === 'ziel';
   }
 
   /* ---------- Kontoauszug als CSV ---------- */
@@ -6365,31 +6652,30 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#yrGains').classList.toggle('pos', gains > 0);
     $('#yrGains').classList.toggle('neg', gains < 0);
 
-    const sent = [];
-    sent.push((cur ? 'Bisher hast du im Jahr ' : 'Im Jahr ') + yrSel + ' ' + eur0(saved) + ' gespart und ' + eur0(spent) + ' ausgegeben.');
+    const facts = [];
+    const fact = (label, value, cls) => facts.push(h('div', { class: 'yr-fact' + (cls ? ' ' + cls : '') }, h('span', { text: label }), h('b', { text: value })));
     const done = rs.filter(r => !r.cur);
     if (done.length >= 2) {
       const best = done.reduce((m, r) => (r.saved > m.saved ? r : m), done[0]);
       const dear = done.reduce((m, r) => (r.total > m.total ? r : m), done[0]);
-      if (best.saved > 0) sent.push('Am meisten gespart hast du im ' + MONTHS[Number(best.k.slice(5)) - 1] + ' mit ' + eur0(best.saved) + '.');
-      if (dear.total > 0) sent.push('Der teuerste Monat war der ' + MONTHS[Number(dear.k.slice(5)) - 1] + ' mit ' + eur0(dear.total) + '.');
+      if (best.saved > 0) fact('Meist gespart', MONTHS[Number(best.k.slice(5)) - 1] + ' · ' + eur0(best.saved), 'good');
+      if (dear.total > 0) fact('Teuerster Monat', MONTHS[Number(dear.k.slice(5)) - 1] + ' · ' + eur0(dear.total));
     }
     // Vergleich mit denselben Monaten im Vorjahr
     const prevKeys = keys.map(k => (Number(k.slice(0, 4)) - 1) + k.slice(4)).filter(k => k >= b.first);
     const prevSpent = prevKeys.length === keys.length && keys.length ? round2(prevKeys.reduce((t, k) => t + monthReview(k, c).total, 0)) : null;
     if (prevSpent && spent) {
       const d = (spent - prevSpent) / prevSpent * 100;
-      if (Math.abs(d) >= 1) sent.push('Das sind ' + PCT0.format(Math.abs(d)) + ' % ' + (d > 0 ? 'mehr' : 'weniger') + ' Ausgaben als im gleichen Zeitraum ' + (yrSel - 1) + '.');
+      if (Math.abs(d) >= 1) fact('Ausgaben ggü. ' + (yrSel - 1), (d > 0 ? '+' : '−') + PCT0.format(Math.abs(d)) + ' %', d > 0 ? 'bad' : 'good');
     }
-    if (gains > 0) sent.push('Dein Depot hat ' + eur0(gains) + ' zugelegt.');
-    else if (gains < 0) sent.push('Dein Depot hat ' + eur0(-gains) + ' verloren.');
-    $('#yrSummary').textContent = sent.join(' ');
+    $('#yrSummary').replaceChildren(...facts);
+    $('#yrSummary').hidden = !facts.length;
 
     const byCat = {};
     rs.forEach(r => { for (const k in r.byCat) byCat[k] = round2((byCat[k] || 0) + r.byCat[k]); });
     const cats = Object.keys(byCat).filter(k => byCat[k] > 0).sort((x, y) => byCat[y] - byCat[x]).slice(0, 5);
     const ul = $('#yrCats');
-    ul.replaceChildren(...(cats.length ? cats.map(k => h('li', { class: 'item' },
+    ul.replaceChildren(...(cats.length ? cats.map(k => h('li', { class: 'item tap', 'data-cat': k },
       h('span', { class: 't', text: CAT[k].name }),
       h('span', { class: 'meta', text: PCT0.format(spent ? byCat[k] / spent * 100 : 0) + ' % · im Monat etwa ' + eur0(byCat[k] / Math.max(1, keys.length)) }),
       h('span', { class: 'amt', text: eur0(byCat[k]) })))
@@ -6474,7 +6760,34 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#saveClose').addEventListener('click', closeSave);
     $('#editClose').addEventListener('click', closeEdit);
     $('#editForm').addEventListener('submit', e => { e.preventDefault(); submitEdit(); });
-    $('#edDelete').addEventListener('click', () => { const id = editId; closeEdit(); if (id) deleteExpense(id); });
+    $('#edDelete').addEventListener('click', () => { const id = editId, k = editKind; closeEdit(); if (id) (k === 'sav' ? deleteSaving : deleteExpense)(id); });
+    $('#catClose').addEventListener('click', closeCat);
+    $('#calPrev').addEventListener('click', () => { calMonth = prevKey(calMonth); calDaySel = null; renderCal(); });
+    $('#calNext').addEventListener('click', () => { const p = calMonth.split('-').map(Number); calMonth = p[1] === 12 ? (p[0] + 1) + '-01' : p[0] + '-' + pad(p[1] + 1); calDaySel = null; renderCal(); });
+    // Kategorie antippen: Verlauf der letzten 12 Monate
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-cat]');
+      if (!el || e.target.closest('select, input, a') || el.closest('.sheet')) return;
+      haptic();
+      openCatHist(el.dataset.cat);
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bar[data-cat]')) { e.preventDefault(); openCatHist(e.target.dataset.cat); }
+    });
+    // Buchungen im Kalender und im Kategorie-Fenster öffnen das Bearbeiten
+    ['#calDayList', '#catItems'].forEach(sel => $(sel).addEventListener('click', e => {
+      const li = e.target.closest('li.item[data-id]');
+      if (!li) return;
+      haptic();
+      openEdit(li.dataset.id);
+    }));
+    $('#savList').addEventListener('click', e => {
+      if (e.target.closest('select, button, a, input')) return;
+      const li = e.target.closest('li.item[data-id]');
+      if (!li || li.classList.contains('swiping') || li.style.transform) return;
+      haptic();
+      openEditSav(li.dataset.id);
+    });
     $('#expList').addEventListener('click', e => {
       if (e.target.closest('select, button, a, input')) return;
       const li = e.target.closest('li.item[data-id]');

@@ -50,6 +50,8 @@ test('Beträge ausblenden und wieder zeigen', async ({ newPage, base }) => {
 test('Schnell-Eintrag über das Plus', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({}));
+  expect(!(await page.isVisible('#fab')), 'Auf der Startseite soll kein Plus-Knopf sein');
+  await page.click('#tb-ausgaben');
   await page.click('#fab');
   await page.fill('#quickText', 'Bäcker 3,80');
   await page.click('#quickForm button[type=submit]');
@@ -284,7 +286,7 @@ test('Einzahlen über die Schnellaktion', async ({ newPage, base }) => {
   expect(sav.items.some(i => i.kind === 'in' && i.amount === 250), 'Einzahlung nicht gespeichert');
   await page.waitForTimeout(1200);
   expect(/1\.250/.test(await page.textContent('#savedNow')), 'Einzahlung nicht im Stand: ' + (await page.textContent('#savedNow')));
-  expect(await page.isVisible('#fab'), 'Plus-Knopf fehlt nach dem Schließen');
+  expect(!(await page.isVisible('#fab')), 'Plus-Knopf gehört nicht auf die Startseite');
   await page.click('#actOut');
   expect(await page.isChecked('#kOut'), 'Abheben öffnet nicht die Abhebung');
   await page.click('#sheetBg', { position: { x: 20, y: 20 } });
@@ -489,4 +491,87 @@ test('Tab-Leiste schwebt durchscheinend', async ({ newPage, base }) => {
   expect(st.bottom < st.h - 4, 'Leiste klebt am Rand');
   await page.click('#tb-depot');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('#tb-depot')).backgroundColor !== 'rgba(0, 0, 0, 0)'), 'Aktiver Reiter ohne Markierung');
+});
+
+test('Ausgaben-Kalender zeigt Tage und Buchungen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(3) }));
+  await page.click('#tb-ausgaben');
+  expect(await page.isVisible('#calCard'), 'Kalender fehlt');
+  const months = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const now = H.today();
+  expect((await page.textContent('#calTitle')).includes(months[now.getMonth()]), 'Falscher Monat im Kalender');
+  const day1 = page.locator('#calGrid .cd:not(.pad)').first();
+  expect(/\bl4\b/.test(await day1.getAttribute('class')), 'Tag mit den meisten Ausgaben nicht kräftig gefärbt');
+  await day1.click();
+  expect(await page.isVisible('#calDay'), 'Tagesliste fehlt');
+  expect((await page.locator('#calDayList li.item').count()) === 3, 'Am 1. müssen drei Buchungen stehen');
+  await page.locator('#calDayList li.item').first().click();
+  expect(await page.isVisible('#editSheet'), 'Buchung aus dem Kalender lässt sich nicht öffnen');
+  await page.click('#editClose');
+  await page.click('#calPrev');
+  expect((await page.textContent('#calTitle')).includes(months[(now.getMonth() + 11) % 12]), 'Monat davor klappt nicht');
+});
+
+test('Kategorie antippen zeigt den Verlauf', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(4) }));
+  await page.click('#tb-ausgaben');
+  await page.click('#catBars .bar[data-cat="lebensmittel"]');
+  expect(await page.isVisible('#catSheet'), 'Kategorie-Fenster geht nicht auf');
+  expect((await page.locator('#catBarsHist .cb').count()) === 12, 'Es müssen 12 Monate sein');
+  // Schnitt aus den drei abgeschlossenen Monaten: 127, 130 und 133 €
+  expect(/130/.test(await page.textContent('#catHAvg')), 'Schnitt falsch: ' + (await page.textContent('#catHAvg')));
+  expect((await page.locator('#catItems li.item').count()) > 0, 'Letzte Buchungen fehlen');
+  await page.click('#catClose');
+  expect(!(await page.isVisible('#catSheet')), 'Fenster schließt nicht');
+  // Rückblick: Pfeil gegenüber dem Vormonat, Tipp öffnet ebenfalls den Verlauf
+  await page.click('#tb-rueckblick');
+  expect((await page.locator('#rvCats .chg').count()) > 0, 'Vergleich mit dem Vormonat fehlt');
+  await page.click('#rvCats li[data-cat="lebensmittel"]');
+  expect(await page.isVisible('#catSheet'), 'Rückblick-Kategorie öffnet keinen Verlauf');
+});
+
+test('Spar-Eintrag antippen und ändern, keine Kreuze in den Listen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2), savings: { items: [{ id: 's1', date: H.monthKey(2) + '-01', amount: 1000, note: 'Startguthaben', kind: 'start' }, { id: 'v1', date: H.monthKey(1) + '-20', amount: -40, kind: 'value' }] } }));
+  const xs = await page.evaluate(() => [...document.querySelectorAll('#savList .iconbtn, #expList .iconbtn')].map(b => b.getBoundingClientRect().width));
+  expect(xs.length > 0 && xs.every(w => w <= 1), 'Kreuze sind noch sichtbar');
+  await page.click('#savList li[data-id="v1"]');
+  expect(await page.isVisible('#editSheet') && !(await page.isVisible('#edCat')), 'Bearbeiten-Fenster für Spar-Einträge fehlt');
+  await page.fill('#edAmount', '55');
+  await page.click('#editForm button[type=submit]');
+  await page.waitForTimeout(300);
+  const sav = await H.stored(page, 'savings');
+  expect(sav.items.find(i => i.id === 'v1').amount === -55, 'Verlust muss negativ bleiben');
+  await page.click('#savList li[data-id="s1"]');
+  await page.click('#edDelete');
+  await page.waitForTimeout(300);
+  expect(!(await H.stored(page, 'savings')).items.some(i => i.id === 's1'), 'Löschen aus dem Fenster klappt nicht');
+});
+
+test('Nichts ragt über den Rand, Beträge brechen nicht um', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(4), plan: H.plan({ balances: { depot: 6900, cash: 1500, shares: null, date: H.monthKey(1) + '-27' } }) }));
+  for (const tab of ['ziel', 'ausgaben', 'rueckblick', 'depot', 'tipps']) {
+    await page.click('#tb-' + tab);
+    await page.waitForTimeout(200);
+    const bad = await page.evaluate(() => [...document.querySelectorAll('.tab:not([hidden]) .card, .tab:not([hidden]) .tbl-wrap, .tab:not([hidden]) .stats > div')]
+      .filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.id || e.className));
+    expect(!bad.length, tab + ': zu breit: ' + bad.join(', '));
+  }
+  await page.click('#tb-tipps');
+  const wrapped = await page.evaluate(() => [...document.querySelectorAll('.abo-item .amt .num')].filter(e => e.getClientRects().length > 1).length);
+  expect(!wrapped, 'Abo-Beträge brechen um');
+  expect((await page.locator('#tipList details.tip').count()) > 0, 'Tipps nicht zum Aufklappen');
+});
+
+test('Vergleichstabelle passt auch mit langen Kategorienamen', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(4, (k, i) => [{ id: 'm' + i, date: k + '-03', text: 'Miete', amount: 650, cat: 'wohnen', src: 'auto' }, { id: 't' + i, date: k + '-06', text: 'Aral', amount: 48, cat: 'mobil', src: 'auto' }]) }));
+  await page.click('#tb-rueckblick');
+  const w = await page.evaluate(() => { const e = document.querySelector('#cmpTable').parentElement; return [e.scrollWidth, e.clientWidth]; });
+  expect(w[0] <= w[1] + 1, 'Tabelle zu breit: ' + w.join(' > '));
+  await page.click('#setBtn');
+  expect(/eigene/.test(await page.textContent('#catSum')), 'Zusammenfassung der Kategorien in den Einstellungen überschrieben');
 });
