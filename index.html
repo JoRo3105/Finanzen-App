@@ -870,9 +870,11 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 /* Karten: Inhalt nie breiter als die Karte (Depot-Kacheln ragten raus) */
 .card:not(.gauge-card) { grid-template-columns: minmax(0, 1fr); }
 /* Tab-Leiste durchscheinend wie beim iPhone, sanfter Wechsel zwischen den Reitern */
-.tabbar { background: color-mix(in srgb, var(--surface) 76%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top-color: color-mix(in srgb, var(--line) 70%, transparent); }
-.tab.tab-in { animation: tabIn .2s ease; }
-@keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tabbar { left: 12px; right: 12px; bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); max-width: 520px; margin: 0 auto; padding: 4px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 32px; background: color-mix(in srgb, var(--surface) 58%, transparent); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 10px 30px rgba(15, 30, 55, .16), 0 1px 3px rgba(15, 30, 55, .08); }
+.tabbar button { border-radius: 26px; padding: 6px 2px 7px; transition: background-color .2s ease, color .2s ease, transform .12s ease; }
+.tabbar button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tab.tab-in { animation: tabIn .28s ease; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tab.tab-in { animation: none; } }
 /* Cent kleiner */
 .ct { font-size: .72em; font-weight: 600; opacity: .62; letter-spacing: 0; }
@@ -1540,19 +1542,19 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
           <p class="hint" id="exportHint"></p>
           <h3 class="data-h">Erinnerung</h3>
           <div class="auto-day"><label for="backupEvery">An die Sicherung erinnern alle</label><select id="backupEvery"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30">30 Tage</option><option value="0">nie</option></select></div>
-          <h3 class="data-h">App-Sperre</h3>
+          <h3 class="data-h">App-Sperre und Face ID</h3>
           <div class="switch"><label for="lockOn">Mit Code sperren</label><input id="lockOn" type="checkbox" role="switch"></div>
           <p class="hint" id="lockInfo"></p>
-          <button class="btn secondary small" type="button" id="lockChange" hidden>Code ändern</button>
           <div class="switch" id="bioRow" hidden><label for="bioOn">Mit Face ID entsperren</label><input id="bioOn" type="checkbox" role="switch"></div>
-          <p class="hint" id="bioInfo" hidden>Das iPhone prüft dein Gesicht selbst, die App bekommt nur „passt“ oder „passt nicht“ zurück. Der Code funktioniert weiter. Das iPhone legt dafür einen Eintrag „Finanzen-App Sperre“ unter Passwörter an.</p>
+          <p class="hint" id="bioInfo" hidden></p>
+          <button class="btn secondary small" type="button" id="lockChange" hidden>Code ändern</button>
           <h3 class="data-h">Löschen</h3>
           <button class="btn secondary danger-text" id="resetBtn" type="button">Alles löschen</button>
           <div class="confirm" id="resetConfirm" hidden>
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 16 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 17 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -5684,7 +5686,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
   };
   /* Face ID / Touch ID über WebAuthn: das iPhone prüft, die App merkt sich nur die Kennung des Schlüssels */
   const BIO_KEY = 'finanzen.bio';
-  let bioAvail = null, bioBusy = false;
+  let bioAvail = null, bioBusy = false, bioPending = false;
   async function bioAvailable() {
     if (bioAvail != null) return bioAvail;
     try { bioAvail = !!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
@@ -5704,6 +5706,11 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     } });
     if (!cred) throw new Error('abgebrochen');
     lsSet(BIO_KEY, b64(cred.rawId));
+  }
+  async function bioTurnOn() {
+    try { await bioEnable(); toast('Face ID ist an'); }
+    catch (err) { toast('Face ID ließ sich nicht einschalten.'); }
+    renderLockSettings();
   }
   async function bioUnlock() {
     const id = lsGet(BIO_KEY, null);
@@ -5771,7 +5778,8 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
         try { localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash })); }
         catch (e) { hideLock(); toast('Der Code ließ sich nicht speichern.'); render(); return; }
         hideLock();
-        toast('App-Sperre ist an. Merk dir den Code gut.');
+        if (bioPending) { bioPending = false; toast('Code gespeichert. Jetzt noch Face ID?', 'Einschalten', bioTurnOn); }
+        else toast('App-Sperre ist an. Merk dir den Code gut.');
         render();
       }
     } finally { pinBusy = false; }
@@ -5792,8 +5800,15 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
     $('#lockChange').hidden = !on;
     const bio = $('#bioOn');
     if (bio.checked !== !!lsGet(BIO_KEY, null)) bio.checked = !!lsGet(BIO_KEY, null);
-    if (!on) { $('#bioRow').hidden = true; $('#bioInfo').hidden = true; }
-    else bioAvailable().then(ok => { $('#bioRow').hidden = !ok; $('#bioInfo').hidden = !ok; });
+    bioAvailable().then(ok => {
+      $('#bioRow').hidden = !ok;
+      $('#bioInfo').hidden = false;
+      $('#bioInfo').textContent = !ok
+        ? 'Face ID kann die App auf diesem Gerät nicht nutzen. Das geht nur, wenn die App über „Zum Home-Bildschirm“ auf einem iPhone mit Face ID liegt.'
+        : on
+          ? 'Das iPhone prüft dein Gesicht selbst, die App bekommt nur „passt“ oder „passt nicht“ zurück. Der Code funktioniert weiter. Das iPhone legt dafür einen Eintrag „Finanzen-App Sperre“ unter Passwörter an.'
+          : 'Wenn du Face ID einschaltest, legst du zuerst einen Code fest. Den brauchst du, falls Face ID mal nicht klappt.';
+    });
     $('#lockInfo').textContent = on
       ? 'Beim Öffnen und wenn die App länger als eine Minute im Hintergrund war, fragt sie nach dem Code. Der Code schützt vor fremden Blicken, verschlüsselt die Daten aber nicht.'
       : 'Schützt deine Zahlen, wenn jemand dein entsperrtes Handy in der Hand hat. Der Code schützt vor fremden Blicken, verschlüsselt die Daten aber nicht.';
@@ -6425,13 +6440,14 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
       if (want) showLock('set1'); else showLock('off');
     });
     $('#lockChange').addEventListener('click', () => showLock('change'));
-    $('#bioOn').addEventListener('change', async e => {
+    $('#bioOn').addEventListener('change', e => {
       if (!e.target.checked) { lsSet(BIO_KEY, null); toast('Face ID ist aus. Der Code gilt weiter.'); return; }
-      try { await bioEnable(); toast('Face ID ist an'); }
-      catch (err) { e.target.checked = false; toast('Face ID ließ sich nicht einschalten.'); }
+      e.target.checked = false;
+      if (!getLock()) { bioPending = true; showLock('set1', 'Leg zuerst einen Code fest. Er bleibt als Ersatz für Face ID.'); return; }
+      bioTurnOn();
     });
     $('#lockBio').addEventListener('click', bioUnlock);
-    $('#lockCancel').addEventListener('click', () => { pinFirst = ''; hideLock(); render(); });
+    $('#lockCancel').addEventListener('click', () => { pinFirst = ''; bioPending = false; hideLock(); render(); });
     $('#lockForgot').addEventListener('click', () => { $('#forgotBox').hidden = false; });
     $('#forgotNo').addEventListener('click', () => { $('#forgotBox').hidden = true; });
     $('#forgotYes').addEventListener('click', forgetAll);

@@ -459,3 +459,34 @@ test('Mit Face ID entsperren', async ({ newPage, base }) => {
   await press('1234');
   expect(!(await page.isVisible('#lockScreen')), 'Code funktioniert nicht mehr');
 });
+
+test('Face ID direkt einschalten, Code kommt zuerst', async ({ newPage, base }) => {
+  const page = await newPage();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#setBtn');
+  await page.click('#dataBox > summary');
+  await page.waitForTimeout(300);
+  expect(await page.isVisible('#bioRow'), 'Face-ID-Schalter muss auch ohne Sperre zu sehen sein');
+  await page.click('#bioOn');
+  expect(await page.isVisible('#lockScreen'), 'Erst muss ein Code festgelegt werden');
+  const press = async code => { for (const d of code) await page.click('#keypad button[aria-label="' + d + '"]'); await page.waitForTimeout(400); };
+  await press('2580'); await press('2580');
+  await page.click('#toast button');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => !!localStorage.getItem('finanzen.lock') && !!localStorage.getItem('finanzen.bio')), 'Code und Face ID nicht beide an');
+  expect(await page.isChecked('#bioOn'), 'Schalter steht nicht auf an');
+});
+
+test('Tab-Leiste schwebt durchscheinend', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  const st = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.tabbar')); return { r: parseFloat(c.borderTopLeftRadius), bg: c.backgroundColor, bottom: document.querySelector('.tabbar').getBoundingClientRect().bottom, h: innerHeight }; });
+  expect(st.r >= 20, 'Leiste nicht abgerundet');
+  expect(/rgba?\(.*,\s*0\.\d+\)|color\(.*\/\s*0\.\d+\)/.test(st.bg), 'Leiste nicht durchscheinend: ' + st.bg);
+  expect(st.bottom < st.h - 4, 'Leiste klebt am Rand');
+  await page.click('#tb-depot');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#tb-depot')).backgroundColor !== 'rgba(0, 0, 0, 0)'), 'Aktiver Reiter ohne Markierung');
+});
