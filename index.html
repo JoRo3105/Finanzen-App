@@ -878,6 +878,27 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 @media (prefers-reduced-motion: reduce) { .tab.tab-in { animation: none; } }
 /* Cent kleiner */
 .num { white-space: nowrap; }
+/* Vier Reiter, Plus in der Mitte */
+.tb-in { grid-template-columns: 1fr 1fr 64px 1fr 1fr; }
+#tb-rueckblick { grid-column: 4; }
+#tb-depot { grid-column: 5; }
+.tabbar { position: fixed; }
+.tabbar .tb-add { padding: 0; font: inherit; position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent); cursor: pointer; transition: transform .12s ease; -webkit-tap-highlight-color: transparent; }
+.tabbar .tb-add svg { width: 24px; height: 24px; }
+.tabbar .tb-add:active { transform: scale(.92); }
+html.locked .tb-add { visibility: hidden; }
+.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.add-opt { font: inherit; text-align: left; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 14px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.add-opt.main { grid-column: 1 / -1; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.add-opt b { display: block; font-size: 15.5px; font-weight: 600; }
+.add-opt small { display: block; font-size: 12.5px; color: var(--muted); }
+.add-opt:active { transform: scale(.98); }
+/* Auswertung: Monat, Jahr, Tipps */
+.ana-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-2); }
+.ana-seg button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 4px; border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer; }
+.ana-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 30, 55, .12); }
+#tab-rueckblick[data-view="jahr"] > #yrCard { order: -1; }
+#tab-rueckblick[data-view="jahr"] > [data-v="monat"], #tab-rueckblick[data-view="monat"] > [data-v="jahr"] { display: none !important; }
 /* Tipps zum Aufklappen */
 details.tip > summary { list-style: none; display: flex; align-items: center; gap: 12px; cursor: pointer; }
 details.tip > summary::-webkit-details-marker { display: none; }
@@ -1322,15 +1343,20 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     </section>
 
     <!-- RÜCKBLICK -->
-    <section class="tab" id="tab-rueckblick" role="tabpanel" aria-labelledby="tb-rueckblick" hidden>
-      <div class="monthnav">
+    <div class="ana-seg" id="anaSeg" role="group" aria-label="Auswertung" hidden>
+      <button type="button" data-v="monat" aria-pressed="true">Monat</button>
+      <button type="button" data-v="jahr" aria-pressed="false">Jahr</button>
+      <button type="button" data-v="tipps" aria-pressed="false">Tipps</button>
+    </div>
+    <section class="tab" id="tab-rueckblick" role="tabpanel" aria-labelledby="tb-rueckblick" data-view="monat" hidden>
+      <div class="monthnav" data-v="monat">
         <button class="iconbtn" type="button" id="rvPrev" aria-label="Monat davor"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
         <h2 id="rvTitle" aria-live="polite">Rückblick</h2>
         <button class="iconbtn" type="button" id="rvNext" aria-label="Monat danach"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
       </div>
-      <p class="hint center" id="rvNote" hidden></p>
-      <div class="rv-actions"><button class="btn secondary" type="button" id="abOpenRv">Monat abschließen</button></div>
-      <article class="card">
+      <p class="hint center" id="rvNote" data-v="monat" hidden></p>
+      <div class="rv-actions" data-v="monat"><button class="btn secondary" type="button" id="abOpenRv">Monat abschließen</button></div>
+      <article class="card" data-v="monat">
         <div class="card-head"><h2>Überblick</h2><button class="info-btn" type="button" aria-expanded="false" aria-controls="rvSummary" aria-label="Erklärung zeigen">i</button></div>
         <p class="status-pill" id="rvStatus" hidden></p>
         <p class="rv-summary info-text" id="rvSummary" hidden></p>
@@ -1349,21 +1375,21 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
           </div>
         </details>
       </article>
-      <article class="card">
+      <article class="card" data-v="monat">
         <h2>Dein Stand</h2>
         <ul class="list rv-list" id="rvStand"></ul>
       </article>
-      <article class="card">
+      <article class="card" data-v="monat">
         <h2>Kategorien</h2>
         <p class="hint" id="rvCatsSub"></p>
         <ul class="list cat-cmp" id="rvCats"></ul>
       </article>
-      <article class="card" id="cmpCard">
+      <article class="card" data-v="jahr" id="cmpCard">
         <h2>Monate im Vergleich</h2>
         <p class="hint" id="cmpHint"></p>
         <div class="tbl-wrap"><table class="cmp" id="cmpTable"></table></div>
       </article>
-      <article class="card">
+      <article class="card" data-v="jahr">
         <h2>Die letzten 12 Monate</h2>
         <div class="legend mb-legend" aria-hidden="true"><span><i class="sw out"></i>Ausgaben</span><span><i class="sw sav"></i>Gespart</span><span><i class="k inc"></i>Reingekommen</span></div>
         <div class="mbars" id="mBars"></div>
@@ -1373,7 +1399,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
           <p class="hint" id="exportHint2"></p>
         </div>
       </article>
-      <article class="card" id="yrCard" hidden>
+      <article class="card" data-v="jahr" id="yrCard" hidden>
         <div class="monthnav">
           <button class="iconbtn" type="button" id="yrPrev" aria-label="Jahr davor"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
           <h2 id="yrTitle" aria-live="polite">Jahr</h2>
@@ -1444,7 +1470,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     </section>
 
     <!-- TIPPS -->
-    <section class="tab" id="tab-tipps" role="tabpanel" aria-labelledby="tb-tipps" hidden>
+    <section class="tab" id="tab-tipps" role="tabpanel" aria-labelledby="tb-rueckblick" hidden>
       <article class="card" id="aboCard" hidden>
         <div class="card-head"><h2>Abo-Radar</h2><span class="hint" id="aboSum"></span></div>
         <p class="hint" id="aboIntro"></p>
@@ -1644,7 +1670,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 18 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 19 vom 9. Dezember 2026</p>
         </div>
       </details>
 
@@ -1695,28 +1721,25 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   <div class="tb-in" role="tablist">
     <button type="button" role="tab" id="tb-ziel" data-tab="ziel" aria-controls="tab-ziel" aria-selected="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" opacity=".35"></circle><path d="M12 4a8 8 0 0 1 7.3 11.3"></path></svg>
-      <span>Ziel</span>
+      <span>Übersicht</span>
     </button>
     <button type="button" role="tab" id="tb-ausgaben" data-tab="ausgaben" aria-controls="tab-ausgaben" aria-selected="false" tabindex="-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"></path><path d="M9 8.5h6M9 12h6M9 15.5h3.5"></path></svg>
       <span>Ausgaben</span>
     </button>
     <button type="button" role="tab" id="tb-rueckblick" data-tab="rueckblick" aria-controls="tab-rueckblick" aria-selected="false" tabindex="-1">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14h3M8 17h6"></path></svg>
-      <span>Rückblick</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5h16"></path><rect x="5.5" y="11" width="3" height="6.5" rx="1"></rect><rect x="10.5" y="5.5" width="3" height="12" rx="1"></rect><rect x="15.5" y="8.5" width="3" height="9" rx="1"></rect></svg>
+      <span>Auswertung</span>
     </button>
     <button type="button" role="tab" id="tb-depot" data-tab="depot" aria-controls="tab-depot" aria-selected="false" tabindex="-1">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"></path><path d="M4.5 16l4.5-5 3.5 3 6.5-7.5"></path><path d="M15 6.5h4v4"></path></svg>
       <span>Depot</span>
     </button>
-    <button type="button" role="tab" id="tb-tipps" data-tab="tipps" aria-controls="tab-tipps" aria-selected="false" tabindex="-1">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"></path></svg>
-      <span>Tipps</span>
-    </button>
   </div>
+  <button type="button" class="tb-add" id="tbAdd" aria-label="Neu eintragen" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 </nav>
 
-<button class="fab" id="fab" type="button" aria-label="Ausgabe schnell eintragen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+
 <div class="sheet-bg" id="sheetBg" hidden></div>
 <div class="sheet" id="quickSheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden>
   <div class="sheet-head"><h2 id="quickTitle">Ausgabe eintragen</h2><button class="iconbtn" type="button" id="quickX" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
@@ -1793,6 +1816,15 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     <button class="btn" type="submit">Speichern</button>
     <button class="btn danger-soft" type="button" id="edDelete">Buchung löschen</button>
   </form>
+</div>
+<div class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addTitle" hidden>
+  <div class="sheet-head"><h2 id="addTitle">Neu eintragen</h2><button class="iconbtn" type="button" id="addClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+  <div class="add-grid">
+    <button type="button" class="add-opt main" id="addExp"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"></path><path d="M9 9h6M9 12.5h6"></path></svg></span><span><b>Ausgabe</b><small>Einkauf, Rechnung, Tanken</small></span></button>
+    <button type="button" class="add-opt" id="addIn"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M5 19.5h14"></path></svg></span><span><b>Einzahlen</b><small>aufs Sparen</small></span></button>
+    <button type="button" class="add-opt" id="addOut"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"></path><path d="M7.5 8.5L12 4l4.5 4.5"></path><path d="M5 19.5h14"></path></svg></span><span><b>Abheben</b><small>vom Sparen genommen</small></span></button>
+    <button type="button" class="add-opt" id="addDepot"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-5.5 4 3.5 7-8"></path><path d="M15.5 8H20v4.5"></path></svg></span><span><b>Depotwert</b><small>aktueller Stand</small></span></button>
+  </div>
 </div>
 <div class="sheet sheet-tall" id="catSheet" role="dialog" aria-modal="true" aria-labelledby="catTitle" hidden>
   <div class="sheet-head"><h2 id="catTitle" class="cat-title">Kategorie</h2><button class="iconbtn" type="button" id="catClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
@@ -2630,7 +2662,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     renderV5(c);
     smallCents();
   }
-  const TAB_TITLE = { ausgaben: 'Ausgaben', rueckblick: 'Rückblick', depot: 'Depot', tipps: 'Tipps', einst: 'Einstellungen', abschluss: 'Monatsabschluss' };
+  const TAB_TITLE = { ausgaben: 'Ausgaben', rueckblick: 'Auswertung', depot: 'Depot', tipps: 'Auswertung', einst: 'Einstellungen', abschluss: 'Monatsabschluss' };
   function renderHeader(c) {
     const tab = S.ui.tab || 'ziel';
     $('#goalName').textContent = c ? c.p.goalName : 'Dein Sparziel';
@@ -4417,7 +4449,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       if (d.inc) { const ln = h('i', { class: 'mb-inc' }); ln.style.bottom = pct(d.inc); col.append(ln); }
       const name = MONTHS[Number(d.k.slice(5)) - 1] + ' ' + d.k.slice(0, 4) + ': ' + eur0(d.out) + ' ausgegeben, ' + eur0(d.sav) + ' gespart' + (d.inc ? ', ' + eur0(d.inc) + ' reingekommen' : '');
       return h('button', { type: 'button', class: 'mb' + (d.k === sel ? ' sel' : '') + (d.cur ? ' cur' : ''), 'aria-label': name, title: name,
-        onclick: () => { haptic(); S.ui.rvMonth = d.k; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+        onclick: () => { haptic(); S.ui.rvMonth = d.k; setAna('monat'); } },
         col, h('span', { class: 'mb-l', text: MON_SHORT[Number(d.k.slice(5)) - 1].replace('.', '') }));
     }));
   }
@@ -5364,6 +5396,22 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
 
   /* ---------- Tabs ---------- */
   const NAV_TABS = ['ziel', 'ausgaben', 'rueckblick', 'depot', 'tipps'];
+  const BAR_TABS = ['ziel', 'ausgaben', 'rueckblick', 'depot'];
+  let anaView = (() => { try { const v = localStorage.getItem('finanzen.anaView'); return ['monat', 'jahr'].indexOf(v) >= 0 ? v : 'monat'; } catch (e) { return 'monat'; } })();
+  function setAna(v) {
+    if (v === 'tipps') { setTab('tipps'); return; }
+    anaView = v === 'jahr' ? 'jahr' : 'monat';
+    try { localStorage.setItem('finanzen.anaView', anaView); } catch (e) { /* egal */ }
+    setTab('rueckblick');
+  }
+  function syncAna(t) {
+    const on = t === 'rueckblick' || t === 'tipps';
+    $('#anaSeg').hidden = !on;
+    const v = t === 'tipps' ? 'tipps' : anaView;
+    $('#tab-rueckblick').dataset.view = anaView;
+    document.querySelectorAll('#anaSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    if (t === 'tipps') { const b = $('#tb-rueckblick'); b.setAttribute('aria-selected', 'true'); b.tabIndex = 0; }
+  }
   const TABS = NAV_TABS.concat(['einst', 'abschluss']);
   function setTab(t, focus) {
     if (TABS.indexOf(t) < 0) t = 'ziel';
@@ -5376,6 +5424,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       b.setAttribute('aria-selected', String(name === t));
       b.tabIndex = name === t ? 0 : -1;
     });
+    syncAna(t);
     if (focus && $('#tb-' + t)) $('#tb-' + t).focus();
     if (NAV_TABS.indexOf(t) >= 0) { try { localStorage.setItem('sparplan.tab', t); } catch (e) { /* egal */ } }
     window.scrollTo(0, 0);
@@ -5428,10 +5477,11 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
 
     // Tabs
     document.querySelectorAll('.tabbar [role="tab"]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    document.querySelectorAll('#anaSeg button').forEach(b => b.addEventListener('click', () => { haptic(); setAna(b.dataset.v); }));
     $('.tb-in').addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const i = Math.max(0, NAV_TABS.indexOf(S.ui.tab));
-      setTab(NAV_TABS[(i + (e.key === 'ArrowRight' ? 1 : NAV_TABS.length - 1)) % NAV_TABS.length], true);
+      const i = Math.max(0, BAR_TABS.indexOf(S.ui.tab === 'tipps' ? 'rueckblick' : S.ui.tab));
+      setTab(BAR_TABS[(i + (e.key === 'ArrowRight' ? 1 : BAR_TABS.length - 1)) % BAR_TABS.length], true);
     });
 
     // Plan anlegen
@@ -6027,7 +6077,21 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     vv.addEventListener('scroll', go);
     document.addEventListener('focusin', () => setTimeout(fitSheets, 60));
   }
-  const SHEETS = ['#quickSheet', '#saveSheet', '#editSheet', '#catSheet'];
+  const SHEETS = ['#quickSheet', '#saveSheet', '#editSheet', '#catSheet', '#addSheet'];
+  function openAdd() {
+    if (!S.plan) return;
+    closeSheets();
+    $('#sheetBg').hidden = false;
+    $('#addSheet').hidden = false;
+    document.documentElement.classList.add('sheet-open');
+    fitSheets();
+    $('#addExp').focus({ preventScroll: true });
+  }
+  function closeAdd() {
+    if ($('#addSheet').hidden) return;
+    $('#addSheet').hidden = true;
+    sheetBgSync();
+  }
   function anySheet() { return SHEETS.some(sel => !$(sel).hidden); }
   function sheetBgSync() {
     if (anySheet()) return;
@@ -6051,7 +6115,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#sheetBg').hidden = false;
     $('#catSheet').hidden = false;
     $('#catSheet').scrollTop = 0;
-    $('#fab').hidden = true;
     document.documentElement.classList.add('sheet-open');
     fitSheets();
   }
@@ -6181,7 +6244,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#sheetBg').hidden = false;
     $('#editSheet').hidden = false;
     $('#editSheet').scrollTop = 0;
-    $('#fab').hidden = true;
     document.documentElement.classList.add('sheet-open');
     fitSheets();
   }
@@ -6229,7 +6291,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#sheetBg').hidden = false;
     $('#editSheet').hidden = false;
     $('#editSheet').scrollTop = 0;
-    $('#fab').hidden = true;
     document.documentElement.classList.add('sheet-open');
     fitSheets();
   }
@@ -6288,7 +6349,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#sheetBg').hidden = false;
     $('#saveSheet').hidden = false;
     $('#saveSheet').scrollTop = 0;
-    $('#fab').hidden = true;
     document.documentElement.classList.add('sheet-open');
     if (kind !== 'depot') $('#savAmount').focus();
     fitSheets();
@@ -6302,7 +6362,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     fitSheets();
     renderFab();
   }
-  function closeSheets() { closeQuick(); closeSave(); closeEdit(); closeCat(); }
+  function closeSheets() { closeQuick(); closeSave(); closeEdit(); closeCat(); closeAdd(); }
   function openQuick() {
     if (!S.plan) return;
     if (!$('#saveSheet').hidden) closeSave();
@@ -6310,7 +6370,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     document.documentElement.classList.add('sheet-open');
     $('#sheetBg').hidden = false;
     $('#quickSheet').hidden = false;
-    $('#fab').hidden = true;
     $('#quickText').value = '';
     showErr('#quickErr', '');
     quickPreview();
@@ -6362,7 +6421,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     upd();
   }
   function renderFab() {
-    $('#fab').hidden = !(isReady() && S.plan) || anySheet() || S.ui.tab === 'ziel';
+    $('#tbAdd').hidden = !(isReady() && S.plan);
   }
 
   /* ---------- Kontoauszug als CSV ---------- */
@@ -6753,7 +6812,12 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     else document.documentElement.classList.remove('locked');
 
     // Schnell-Eintrag
-    $('#fab').addEventListener('click', () => { haptic(); openQuick(); });
+    $('#tbAdd').addEventListener('click', () => { haptic(); openAdd(); });
+    $('#addClose').addEventListener('click', closeAdd);
+    $('#addExp').addEventListener('click', () => { closeAdd(); openQuick(); });
+    $('#addIn').addEventListener('click', () => { closeAdd(); openSave('in'); });
+    $('#addOut').addEventListener('click', () => { closeAdd(); openSave('out'); });
+    $('#addDepot').addEventListener('click', () => { closeAdd(); openSave('depot'); });
     $('#sheetBg').addEventListener('click', closeSheets);
     $('#quickClose').addEventListener('click', closeQuick);
     $('#quickX').addEventListener('click', closeQuick);

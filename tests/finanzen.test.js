@@ -50,9 +50,9 @@ test('Beträge ausblenden und wieder zeigen', async ({ newPage, base }) => {
 test('Schnell-Eintrag über das Plus', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({}));
-  expect(!(await page.isVisible('#fab')), 'Auf der Startseite soll kein Plus-Knopf sein');
-  await page.click('#tb-ausgaben');
-  await page.click('#fab');
+  await page.click('#tbAdd');
+  expect(await page.isVisible('#addSheet'), 'Plus öffnet keine Auswahl');
+  await page.click('#addExp');
   await page.fill('#quickText', 'Bäcker 3,80');
   await page.click('#quickForm button[type=submit]');
   await page.waitForTimeout(300);
@@ -178,7 +178,7 @@ test('Eigene Kategorie anlegen, umbenennen, löschen und zurückholen', async ({
 test('Abo-Radar findet wiederkehrende Ausgaben', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(4) }));
-  await page.click('#tb-tipps');
+  await page.click('#tb-rueckblick'); await page.click('#anaSeg [data-v="tipps"]');
   await page.waitForTimeout(300);
   const names = await page.$$eval('#aboList .t', t => t.map(x => x.textContent));
   expect(names.indexOf('Netflix') >= 0, 'Netflix nicht erkannt');
@@ -286,7 +286,7 @@ test('Einzahlen über die Schnellaktion', async ({ newPage, base }) => {
   expect(sav.items.some(i => i.kind === 'in' && i.amount === 250), 'Einzahlung nicht gespeichert');
   await page.waitForTimeout(1200);
   expect(/1\.250/.test(await page.textContent('#savedNow')), 'Einzahlung nicht im Stand: ' + (await page.textContent('#savedNow')));
-  expect(!(await page.isVisible('#fab')), 'Plus-Knopf gehört nicht auf die Startseite');
+  expect(await page.isVisible('#tbAdd'), 'Plus in der Leiste fehlt');
   await page.click('#actOut');
   expect(await page.isChecked('#kOut'), 'Abheben öffnet nicht die Abhebung');
   await page.click('#sheetBg', { position: { x: 20, y: 20 } });
@@ -400,14 +400,19 @@ test('Rückblick: Monatsbalken und Erklärung hinter dem i', async ({ newPage, b
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(4) }));
   await page.click('#tb-rueckblick');
-  const n = await page.$$eval('#mBars .mb', b => b.length);
-  expect(n >= 4, 'Zu wenige Monatsbalken: ' + n);
+  await page.click('#anaSeg [data-v="monat"]');
   expect(!(await page.isVisible('#rvSummary')), 'Langer Text ist nicht versteckt');
   await page.click('#tab-rueckblick .info-btn');
   expect(await page.isVisible('#rvSummary'), 'Erklärung geht nicht auf');
+  expect(!(await page.isVisible('#mBars')), 'Monatsbalken gehören zur Ansicht Jahr');
+  await page.click('#anaSeg [data-v="jahr"]');
+  const n = await page.$$eval('#mBars .mb', b => b.length);
+  expect(n >= 4, 'Zu wenige Monatsbalken: ' + n);
+  const first = await page.evaluate(() => document.querySelector('#mBars .mb').title.split(':')[0]);
   await page.click('#mBars .mb >> nth=0');
   await page.waitForTimeout(200);
-  expect((await page.textContent('#rvTitle')) !== (await page.evaluate(() => document.querySelector('#mBars .mb:last-child').title.split(':')[0])), 'Tipp auf Balken wechselt den Monat nicht');
+  expect(await page.isVisible('#rvTitle'), 'Tipp auf Balken springt nicht zur Monatsansicht');
+  expect((await page.textContent('#rvTitle')).includes(first.split(' ')[0]), 'Tipp auf Balken wechselt den Monat nicht: ' + first);
 });
 
 test('Startseite: Etappe und Serie als Kacheln', async ({ newPage, base }) => {
@@ -553,14 +558,16 @@ test('Spar-Eintrag antippen und ändern, keine Kreuze in den Listen', async ({ n
 test('Nichts ragt über den Rand, Beträge brechen nicht um', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(4), plan: H.plan({ balances: { depot: 6900, cash: 1500, shares: null, date: H.monthKey(1) + '-27' } }) }));
-  for (const tab of ['ziel', 'ausgaben', 'rueckblick', 'depot', 'tipps']) {
-    await page.click('#tb-' + tab);
+  for (const tab of ['ziel', 'ausgaben', 'rueckblick', 'jahr', 'depot', 'tipps']) {
+    if (tab === 'tipps') await page.click('#tb-rueckblick');
+    if (tab === 'jahr' || tab === 'tipps') await page.click('#anaSeg [data-v="' + tab + '"]');
+    else await page.click('#tb-' + tab);
     await page.waitForTimeout(200);
     const bad = await page.evaluate(() => [...document.querySelectorAll('.tab:not([hidden]) .card, .tab:not([hidden]) .tbl-wrap, .tab:not([hidden]) .stats > div')]
       .filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.id || e.className));
     expect(!bad.length, tab + ': zu breit: ' + bad.join(', '));
   }
-  await page.click('#tb-tipps');
+  await page.click('#tb-rueckblick'); await page.click('#anaSeg [data-v="tipps"]');
   const wrapped = await page.evaluate(() => [...document.querySelectorAll('.abo-item .amt .num')].filter(e => e.getClientRects().length > 1).length);
   expect(!wrapped, 'Abo-Beträge brechen um');
   expect((await page.locator('#tipList details.tip').count()) > 0, 'Tipps nicht zum Aufklappen');
@@ -570,8 +577,38 @@ test('Vergleichstabelle passt auch mit langen Kategorienamen', async ({ newPage,
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(4, (k, i) => [{ id: 'm' + i, date: k + '-03', text: 'Miete', amount: 650, cat: 'wohnen', src: 'auto' }, { id: 't' + i, date: k + '-06', text: 'Aral', amount: 48, cat: 'mobil', src: 'auto' }]) }));
   await page.click('#tb-rueckblick');
+  await page.click('#anaSeg [data-v="jahr"]');
   const w = await page.evaluate(() => { const e = document.querySelector('#cmpTable').parentElement; return [e.scrollWidth, e.clientWidth]; });
   expect(w[0] <= w[1] + 1, 'Tabelle zu breit: ' + w.join(' > '));
   await page.click('#setBtn');
   expect(/eigene/.test(await page.textContent('#catSum')), 'Zusammenfassung der Kategorien in den Einstellungen überschrieben');
+});
+
+test('Vier Reiter, Plus in der Mitte, Auswertung mit Monat, Jahr und Tipps', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(3), savings: { items: [{ id: 's1', date: H.monthKey(2) + '-01', amount: 1000, note: 'Startguthaben', kind: 'start' }] } }));
+  expect((await page.locator('.tabbar [role="tab"]').count()) === 4, 'Es sollen vier Reiter sein');
+  const add = await page.locator('#tbAdd').boundingBox(), bar = await page.locator('.tabbar').boundingBox();
+  expect(Math.abs(add.x + add.width / 2 - (bar.x + bar.width / 2)) < 3, 'Plus sitzt nicht in der Mitte');
+  await page.click('#tbAdd');
+  await page.click('#addIn');
+  expect(await page.isVisible('#saveSheet') && await page.isChecked('#kIn'), 'Einzahlen aus dem Plus klappt nicht');
+  await page.click('#saveClose');
+  await page.click('#tb-rueckblick');
+  expect((await page.textContent('#tabTitle')) === 'Auswertung', 'Titel falsch');
+  await page.click('#anaSeg [data-v="tipps"]');
+  expect(await page.isVisible('#tab-tipps') && (await page.getAttribute('#tb-rueckblick', 'aria-selected')) === 'true', 'Tipps gehören zur Auswertung');
+  await page.click('#anaSeg [data-v="jahr"]');
+  expect(await page.isVisible('#yrCard') && !(await page.isVisible('#rvTitle')), 'Ansicht Jahr zeigt das Falsche');
+  await page.reload();
+  await page.waitForTimeout(500);
+  await page.click('#tb-rueckblick');
+  expect((await page.getAttribute('#anaSeg [data-v="jahr"]', 'aria-pressed')) === 'true', 'Ansicht wird nicht gemerkt');
+});
+
+test('Plus in der Leiste ist farbig und rund', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  const st = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#tbAdd')); return { bg: c.backgroundColor, r: c.borderTopLeftRadius }; });
+  expect(st.bg !== 'rgba(0, 0, 0, 0)' && st.r === '50%', 'Plus sieht nicht wie ein runder Knopf aus: ' + JSON.stringify(st));
 });
