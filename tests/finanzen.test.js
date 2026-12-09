@@ -333,6 +333,10 @@ test('Verlauf: Zeitraum wechseln und mit dem Finger Werte ablesen', async ({ new
   const early = await page.textContent('#chVal');
   await page.mouse.up();
   expect(/3\.[05]00/.test(early), 'Am Anfang sollte der alte Stand stehen, steht: ' + early);
+  expect(/Eingezahlt 7\.000/.test(await page.textContent('#chDet')), 'Eingezahlt fehlt: ' + (await page.textContent('#chDet')));
+  // Auf einen Eintrag zeigen: die Buchung steht hinter dem Datum
+  const xs = await page.$$eval('#chartSvg path.h-line', p => p[0].getAttribute('d'));
+  expect(xs.split('L').length > 10, 'Stufen fehlen im Verlauf');
   await page.click('#chRange button[data-r="goal"]');
   expect(await page.isVisible('#chLegend') && !(await page.isVisible('#chHead')), 'Ansicht bis zum Ziel fehlt');
   await page.reload();
