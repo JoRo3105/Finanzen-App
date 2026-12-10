@@ -671,3 +671,37 @@ test('Apple-Pay-Datei aus dem Kurzbefehl übernehmen', async ({ newPage, base })
   await page.waitForTimeout(500);
   expect((await page.$$eval('#csvNew .scan-row', r => r.length)) === 0, 'Beim zweiten Laden kommen Zahlungen doppelt');
 });
+
+test('Verlauf wie in einer Depot-App', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [{ id: 's1', date: H.monthKey(5) + '-01', amount: 4000, note: 'Startguthaben', kind: 'start' },
+    { id: 'v1', date: H.monthKey(2) + '-15', amount: -300, kind: 'value' },
+    { id: 'v2', date: H.monthKey(4) + '-15', amount: 900, kind: 'value' }];
+  await H.loadBackup(page, base, H.backup({ savings: { items } }));
+  await page.click('#chRange button[data-r="all"]');
+  expect((await page.locator('#chRange button').count()) === 6, 'Es sollen sechs Zeiträume sein');
+  expect(/4\.600/.test(await page.textContent('#chVal')), 'Stand falsch: ' + (await page.textContent('#chVal')));
+  expect(/▲\s\+600\s€\s\(\+15\s%\)/.test(await page.textContent('#chSub')), 'Veränderung falsch: ' + (await page.textContent('#chSub')));
+  expect(await page.$eval('#chartSvg svg', s => s.classList.contains('up')), 'Linie bei Gewinn nicht grün');
+  expect(!(await page.$('#chartSvg .h-grid')), 'Raster soll weg sein');
+  // Zeitraum mit Verlust: rote Linie
+  await page.click('#chRange button[data-r="3"]');
+  await page.waitForTimeout(200);
+  const v3 = await page.textContent('#chSub');
+  expect(/▼\s−300/.test(v3), 'Zeitraum 3 Monate rechnet falsch: ' + v3);
+  expect(await page.$eval('#chartSvg svg', s => s.classList.contains('down')), 'Linie bei Verlust nicht rot');
+  await page.evaluate(() => localStorage.setItem('finanzen.chartRange', '1'));
+  // Finger auf den Anfang: Wert und Datum oben, Linie rechts davon grau
+  await page.click('#chRange button[data-r="all"]');
+  const svg = await page.$('#chartSvg svg');
+  await svg.scrollIntoViewIfNeeded();
+  const r = await svg.boundingBox();
+  await page.mouse.move(r.x + r.width * 0.3, r.y + r.height / 2);
+  await page.mouse.down();
+  expect(/4\.[09]00/.test(await page.textContent('#chVal')), 'Wert beim Ablesen falsch: ' + (await page.textContent('#chVal')));
+  const top2 = (await svg.boundingBox()).y;
+  expect(Math.abs(top2 - r.y) < 1, 'Diagramm springt beim Ablesen');
+  const clip = await page.$eval('#hClipR', e => Number(e.getAttribute('width')));
+  expect(clip < r.width * 0.5, 'Linie rechts vom Finger nicht ausgegraut');
+  await page.mouse.up();
+});
