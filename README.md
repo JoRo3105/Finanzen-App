@@ -75,7 +75,7 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 
 - Adresse: dieselbe wie die Finanzen-App, nur mit `training/` am Ende.
 - Installieren wie oben beschrieben. Auf dem Startbildschirm erscheint sie als eigene App „Training“.
-- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v10'`).
+- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v11'`).
   Nach Änderungen dort hochzählen.
 - Die Trainingsdaten liegen getrennt von den Finanzdaten.
 - **Rückgängig:** In der Pausen-Leiste „Rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
@@ -87,7 +87,9 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
   dem letzten Training: A und B wechseln sich immer ab, auch wenn mal ein Tag verrutscht.
   An Ruhetagen zeigt die App, wann das nächste Training ist. In der Woche bekommt jeder Trainingstag einen Haken.
 - **Kurven:** pro Übung das höchste Gewicht je Training, antippen zeigt Datum und Satz.
-- **Körper:** Gewicht, Armumfang und Schultern eintragen, mit Kurve. Ist in der Sicherung enthalten.
+- **Körper:** Gewicht, Bauchumfang, Armumfang und Schultern eintragen, mit Kurve. Ist in der Sicherung enthalten.
+- **Beine und Bauch:** Tag A endet mit Goblet Squat, Unterarmstütz und Dead Bug, Tag B mit Rumänischem Kreuzheben,
+  Seitstütz und Reverse Crunch. Bei Unterarmstütz und Seitstütz zählt die App die Zeit runter, beim Seitstütz mit Seitenwechsel.
 - **Griff-Ansicht:** bei den Curls und der engen Floor Press zeigt ein kleines Bild oben rechts, wie die Hand dreht.
 - **Vorschlag:** Vor dem ersten Satz trägt die App Gewicht und Wiederholungen aus dem letzten Training ein.
   Regel: Wiederholungen steigern, bis der obere Wert in allen Sätzen geschafft ist, dann mehr Gewicht und unten neu anfangen.
