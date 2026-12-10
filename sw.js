@@ -1,6 +1,6 @@
 // Offline-Speicher der App. Bei jeder Änderung an den Dateien die Versionsnummer erhöhen,
 // dann holt sich die installierte App beim nächsten Start die neue Fassung.
-const CACHE = 'finanzen-v24';
+const CACHE = 'finanzen-v25';
 const SHELL = [
   './',
   './index.html',

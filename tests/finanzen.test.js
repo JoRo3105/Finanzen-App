@@ -698,10 +698,19 @@ test('Verlauf wie in einer Depot-App', async ({ newPage, base }) => {
   const r = await svg.boundingBox();
   await page.mouse.move(r.x + r.width * 0.3, r.y + r.height / 2);
   await page.mouse.down();
-  expect(/4\.[09]00/.test(await page.textContent('#chVal')), 'Wert beim Ablesen falsch: ' + (await page.textContent('#chVal')));
+  expect(/4\.[5-9]\d\d/.test(await page.textContent('#chVal')) && /geschätzt/.test(await page.textContent('#chSub')), 'Wert beim Ablesen falsch: ' + (await page.textContent('#chVal')) + ' / ' + (await page.textContent('#chSub')));
+  // Strich folgt dem Finger stufenlos, auch zwischen zwei Tagen
+  await page.mouse.move(r.x + r.width * 0.3 + 3, r.y + r.height / 2);
+  await page.waitForTimeout(50);
+  const lx = await page.$eval('#hLine', e => Number(e.getAttribute('x1')));
+  expect(Math.abs(lx - (r.width * 0.3 + 3)) < 1.5, 'Strich hängt hinter dem Finger: ' + lx + ' statt ' + (r.width * 0.3 + 3));
+  expect(await page.$eval('#chartSvg .h-mute', e => getComputedStyle(e).visibility === 'visible'), 'Graue Linie fehlt beim Ablesen');
   const top2 = (await svg.boundingBox()).y;
   expect(Math.abs(top2 - r.y) < 1, 'Diagramm springt beim Ablesen');
   const clip = await page.$eval('#hClipR', e => Number(e.getAttribute('width')));
   expect(clip < r.width * 0.5, 'Linie rechts vom Finger nicht ausgegraut');
   await page.mouse.up();
+  await page.mouse.move(r.x + r.width / 2, r.y - 40);
+  await page.waitForTimeout(50);
+  expect(await page.$eval('#chartSvg .h-mute', e => getComputedStyle(e).visibility === 'hidden'), 'Graue Linie liegt ohne Finger unter der farbigen');
 });
