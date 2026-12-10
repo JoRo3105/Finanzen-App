@@ -75,7 +75,7 @@ mit Ton und Vibration und eine Zusammenfassung am Ende.
 
 - Adresse: dieselbe wie die Finanzen-App, nur mit `training/` am Ende.
 - Installieren wie oben beschrieben. Auf dem Startbildschirm erscheint sie als eigene App „Training“.
-- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v11'`).
+- Die Trainings-App hat ihren eigenen Offline-Speicher (`training/sw.js`, Zeile `const CACHE = 'training-v12'`).
   Nach Änderungen dort hochzählen.
 - Die Trainingsdaten liegen getrennt von den Finanzdaten.
 - **Rückgängig:** In der Pausen-Leiste „Rückgängig“ tippen, oder einen abgehakten Satz (orangener Kreis) antippen und löschen.
