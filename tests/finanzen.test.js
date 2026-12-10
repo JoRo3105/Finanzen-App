@@ -714,3 +714,33 @@ test('Verlauf wie in einer Depot-App', async ({ newPage, base }) => {
   await page.waitForTimeout(50);
   expect(await page.$eval('#chartSvg .h-mute', e => getComputedStyle(e).visibility === 'hidden'), 'Graue Linie liegt ohne Finger unter der farbigen');
 });
+
+test('Verlauf: Betrag oben passt immer zum Punkt auf der Linie', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [{ id: 's1', date: H.monthKey(3) + '-01', amount: 2000, note: 'Startguthaben', kind: 'start' },
+    { id: 'a1', date: H.monthKey(2) + '-01', amount: 500, kind: 'auto' },
+    { id: 'v1', date: H.monthKey(2) + '-20', amount: 240, kind: 'value' },
+    { id: 'a2', date: H.monthKey(1) + '-01', amount: 500, kind: 'auto' },
+    { id: 'v2', date: H.monthKey(1) + '-25', amount: -120, kind: 'value' }];
+  await H.loadBackup(page, base, H.backup({ savings: { items } }));
+  await page.click('#chRange button[data-r="all"]');
+  const svg = await page.$('#chartSvg svg');
+  await svg.scrollIntoViewIfNeeded();
+  const r = await svg.boundingBox();
+  const pairs = [];
+  await page.mouse.move(r.x + 3, r.y + r.height / 2);
+  await page.mouse.down();
+  for (let x = 3; x < r.width - 3; x += 2) {
+    await page.mouse.move(r.x + x, r.y + r.height / 2);
+    await page.evaluate(() => new Promise(res => requestAnimationFrame(() => res())));
+    const v = Number((await page.textContent('#chVal')).replace(/[^\d,]/g, '').replace(',', '.'));
+    const cy = await page.$eval('#hDot', e => Number(e.getAttribute('cy')));
+    pairs.push([x, v, cy]);
+  }
+  await page.mouse.up();
+  // Alle Punkte liegen auf einer Geraden v = a + b * cy, sonst passt der Betrag nicht zum Punkt
+  const lo = pairs.reduce((m, p) => (p[1] < m[1] ? p : m)), hi = pairs.reduce((m, p) => (p[1] > m[1] ? p : m));
+  const b = (hi[1] - lo[1]) / (hi[2] - lo[2]);
+  const bad = pairs.filter(p => Math.abs(lo[1] + b * (p[2] - lo[2]) - p[1]) > 2);
+  expect(hi[1] > lo[1] && !bad.length, 'Betrag passt nicht zum Punkt bei x = ' + bad.slice(0, 3).map(p => p[0] + ' (' + p[1] + ')').join(', '));
+});
