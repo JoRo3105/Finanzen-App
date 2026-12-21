@@ -215,31 +215,62 @@ test('Import: feste Ausgabe mit anderem Tag und Betrag mit Abweichung kommen nic
   expect(m.items.filter(i => /rewe/i.test(i.text)).length === 1, 'Rewe doppelt übernommen');
 });
 
-test('Nach dem Abgleich nachgetragene ältere Einträge zählen nicht doppelt', async ({ newPage, base }) => {
-  let page;
+test('Nach dem Abgleich: ältere Einträge nachtragen oder löschen ändert „Noch frei“ nicht', async ({ newPage, base }) => {
+  const k = H.monthKey(0), t = H.iso(H.today());
+  const num = s => Number(String(s).replace(/[^\d,−-]/g, '').replace('−', '-').replace(',', '.'));
+  const page = await newPage();
+  const old1 = k + '-01';
+  await H.loadBackup(page, base, H.backup({ months: { [k]: { items: [
+    { id: 'o1', date: old1, text: 'Rewe', amount: 40, cat: 'essen', src: 'auto' },
+    { id: 'o2', date: old1, text: 'Rewe Markt GmbH', amount: 40, cat: 'essen', src: 'auto' }] } } }));
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  await page.click('#dayCheck > summary');
+  await page.fill('#chkBal', '1000');
+  await page.waitForTimeout(200);
+  await page.click('#chkSave');
+  await page.waitForTimeout(300);
+  const f0 = num(await page.textContent('#dayFree'));
+  // Doppelten vom Monatsanfang löschen: das Geld war schon vor dem Abgleich weg
+  await page.click('#dupList button[aria-label^="Rewe Markt GmbH"]');
+  await page.waitForTimeout(300);
+  expect(num(await page.textContent('#dayFree')) === f0, 'Löschen eines älteren Eintrags verändert „Noch frei“');
+  // Neue Ausgabe heute nach dem Abgleich zählt
+  await page.click('#tbAdd');
+  await page.click('#addExp');
+  await page.fill('#quickText', 'Bäcker 3,80');
+  await page.click('#quickForm button[type=submit]');
+  await page.waitForTimeout(400);
+  expect(Math.abs(num(await page.textContent('#dayFree')) - (f0 - 3.8)) < 0.005, 'Neue Ausgabe nach dem Abgleich zählt nicht: ' + await page.textContent('#dayFree'));
+  // Nach einem Neustart bleibt es so
+  await page.reload();
+  await page.waitForTimeout(700);
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  expect(Math.abs(num(await page.textContent('#dayFree')) - (f0 - 3.8)) < 0.005, 'Nach dem Neustart anders: ' + await page.textContent('#dayFree'));
+  expect(/ändert „Noch frei“ nicht mehr/.test(await page.textContent('#chkLast')), 'Hinweis beim Abgleich fehlt');
+  expect(t >= old1, 'Datum');
+});
+
+test('Nach dem Abgleich: importierte ältere Buchungen zählen nicht doppelt', async ({ newPage, base }) => {
   const lm = H.monthKey(1);
-  const plan = H.plan({ carryFrom: lm, carryStart: 0, carrySet: lm + '-05', carryAt: new Date(lm + '-05T12:00:00').getTime() });
   const now36 = Date.now().toString(36);
-  const base1 = [{ id: 'a1', date: lm + '-02', text: 'Rewe', amount: 40, cat: 'essen', src: 'auto' }];
+  const plan = H.plan({ carryFrom: lm, carryStart: 0, carrySet: lm + '-05', carryAt: new Date(lm + '-05T12:00:00').getTime(),
+    carryFrozen: { spent: 40, fixed: 0, extra: 0, dep: 0, taken: 0 } });
   const free = async items => {
-    page = await newPage();
+    const page = await newPage();
     await H.loadBackup(page, base, H.backup({ plan, months: { [lm]: { items } } }));
     await page.click('#tb-ausgaben');
     await page.waitForTimeout(300);
     return page.textContent('#dayFree');
   };
-  const ohne = await free(base1);
-  const mit = await free(base1.concat([{ id: now36 + 'abcde', date: lm + '-03', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto' }]));
-  expect(ohne === mit, 'Nachgetragener Eintrag vor dem Abgleich verändert das Budget: ' + ohne + ' / ' + mit);
-  await page.click('#dayCheck > summary');
-  await page.fill('#chkBal', '100');
-  await page.waitForTimeout(200);
-  const hint = await page.textContent('#chkLast');
-  expect(/einen älteren Eintrag über −32,95\s€ nachgetragen/.test(hint), 'Hinweis beim Abgleich fehlt: ' + hint);
-  const nach = await free(base1.concat([{ id: now36 + 'abcdf', date: lm + '-20', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto' }]));
-  expect(nach !== ohne, 'Eintrag nach dem Abgleich zählt nicht');
-  const m = await H.stored(page, 'ledger/months/' + lm);
-  expect(m.items.length === 2, 'Eintrag sollte in der Statistik bleiben');
+  const a1 = { id: 'a1', date: lm + '-02', text: 'Rewe', amount: 40, cat: 'essen', src: 'auto' };
+  const f0 = await free([a1]);
+  expect(await free([a1, { id: now36 + 'abcde', date: lm + '-03', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto', imp: 1 }]) === f0, 'Importierte Buchung von vor dem Abgleich zählt doppelt');
+  expect(await free([]) === f0, 'Gelöschte Buchung von vor dem Abgleich verändert das Budget');
+  expect(await free([a1, { id: now36 + 'abcdf', date: lm + '-05', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto', imp: 1 }]) === f0, 'Bankbuchung vom Abgleichtag zählt doppelt');
+  expect(await free([a1, { id: now36 + 'abcdg', date: lm + '-05', text: 'Kiosk', amount: 5, cat: 'essen', src: 'auto' }]) !== f0, 'Von Hand am Abgleichtag danach eingetragen zählt nicht');
+  expect(await free([a1, { id: now36 + 'abcdh', date: lm + '-20', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto', imp: 1 }]) !== f0, 'Buchung nach dem Abgleich zählt nicht');
 });
 
 test('Vorgemerkte Buchungen im CSV werden markiert', async ({ newPage, base }) => {

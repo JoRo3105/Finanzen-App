@@ -1752,7 +1752,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 28 vom 21. Dezember 2026</p>
+          <p class="hint">App-Version 29 vom 21. Dezember 2026</p>
         </div>
       </details>
 
@@ -2224,6 +2224,16 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     if (i.imp) o.imp = 1;
     return o;
   }
+  function cleanFrozen(f) {
+    if (!f || typeof f !== 'object') return null;
+    const o = {};
+    for (const k of ['spent', 'fixed', 'extra', 'dep', 'taken']) {
+      const v = Number(f[k]);
+      if (!isFinite(v)) return null;
+      o[k] = round2(Math.min(1e7, Math.max(-1e7, v)));
+    }
+    return o;
+  }
   function cleanFixed(i) {
     if (!i || typeof i !== 'object') return null;
     const amount = Number(i.amount);
@@ -2286,6 +2296,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       carrySet: ISO_RE.test(String(p.carrySet)) ? p.carrySet : null,
       // Zeitpunkt des Abgleichs, damit später nachgetragene ältere Einträge nicht doppelt zählen
       carryAt: typeof p.carryAt === 'number' && isFinite(p.carryAt) && p.carryAt > 0 ? p.carryAt : null,
+      carryFrozen: cleanFrozen(p.carryFrozen),
       checkedOn: ISO_RE.test(String(p.checkedOn)) ? p.checkedOn : null,
       balances: cleanBalances(p.balances),
       // Vorgemerkte Sparrate ab einem späteren Monat
@@ -3863,43 +3874,44 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     return k < BUDGET_FIRST ? BUDGET_FIRST : k;
   }
   function monthEndISO(k) { const p = k.split('-').map(Number); return isoOf(new Date(p[0], p[1], 0)); }
-  // Einträge, die nach dem letzten Kontoabgleich angelegt wurden, aber ein Datum davor haben, steckten
-  // damals schon im Kontostand. Fürs Budget zählen sie nicht noch einmal, in der Statistik bleiben sie.
-  // Wann ein Eintrag angelegt wurde, steht vorne in seiner Id (siehe newId).
+  // Wann ein Eintrag angelegt wurde, steht vorne in seiner Id (siehe newId). 0, wenn die Id das nicht hergibt.
   function idTime(id) {
     const m = /^([0-9a-z]{8})[0-9a-z]{1,5}$/.exec(String(id || ''));
     if (!m) return 0;
     const t = parseInt(m[1], 36);
     return t > 1.5e12 && t < Date.now() + 864e5 ? t : 0;
   }
-  function checkCut() {
+  // Beim Kontoabgleich merkt sich die App, was in dem Monat bis zum Abgleichtag schon gezählt hat (carryFrozen).
+  // Das steckt im abgeglichenen Kontostand. Was danach für diese Zeit nachgetragen oder gelöscht wird
+  // (etwa durch einen CSV-Import oder beim Aufräumen von Doppelten), ändert das Budget nicht mehr.
+  // Es zählt nur, was nach dem Abgleich passiert: späteres Datum, oder am selben Tag danach von Hand eingetragen.
+  function afterCheck(i) {
     const p = S.plan;
-    if (!p || !p.carrySet) return 0;
-    return p.carryAt || parseISO(p.carrySet).getTime() + 864e5;
+    return i.date > p.carrySet || (i.date === p.carrySet && !i.imp && idTime(i.id) > (p.carryAt || 0));
   }
-  function lateEntry(i, cut) { return cut > 0 && i.date <= S.plan.carrySet && idTime(i.id) > cut; }
-  function lateEntries() {
-    const cut = checkCut();
-    if (!cut) return [];
-    return allExpenses().filter(i => !i.ex && lateEntry(i, cut)).map(i => ({ i, sign: -1 }))
-      .concat(S.extras.items.filter(i => lateEntry(i, cut)).map(i => ({ i, sign: 1 })));
+  function frozenFor(k) {
+    const p = S.plan;
+    return p.carryFrozen && p.carrySet && p.carryFrom === k ? p.carryFrozen : null;
   }
   function monthBudget(k, carry, current) {
-    const p = S.plan, cut = checkCut();
-    const arr = ((S.months[k] && S.months[k].items) || []).filter(i => !i.ex && !lateEntry(i, cut));
-    const fixedBooked = sum(arr.filter(i => i.src === 'fixed'));
+    const p = S.plan, fz = frozenFor(k);
+    const all = ((S.months[k] && S.months[k].items) || []).filter(i => !i.ex);
+    const arr = fz ? all.filter(afterCheck) : all;
+    const fixedBooked = round2((fz ? fz.fixed : 0) + sum(arr.filter(i => i.src === 'fixed')));
     // Nur im laufenden Monat: feste Posten, die erst noch abgebucht werden
-    const fixedOpen = current ? sum(S.fixed.items.filter(f => (!f.last || f.last < k) && !fixedMatches(f, arr, k))) : 0;
-    const spent = sum(arr.filter(i => i.src !== 'fixed'));
+    const fixedOpen = current ? sum(S.fixed.items.filter(f => (!f.last || f.last < k) && !fixedMatches(f, all, k))) : 0;
+    const spent = round2((fz ? fz.spent : 0) + sum(arr.filter(i => i.src !== 'fixed')));
     // Einzahlungen aufs Sparen und Abhebungen davon getrennt: was du vom Sparen nimmst, ist im Monat zusätzlich da
-    const sv = S.savings.items.filter(i => i.date.slice(0, 7) === k && DEPOSIT_KINDS.indexOf(i.kind) >= 0 && !i.lohn && !lateEntry(i, cut));
-    const dep = sum(sv.filter(i => i.kind !== 'out'));
-    const taken = round2(-sum(sv.filter(i => i.kind === 'out')));
+    const svAll = S.savings.items.filter(i => i.date.slice(0, 7) === k && DEPOSIT_KINDS.indexOf(i.kind) >= 0 && !i.lohn);
+    const sv = fz ? svAll.filter(afterCheck) : svAll;
+    const dep = round2((fz ? fz.dep : 0) + sum(sv.filter(i => i.kind !== 'out')));
+    const taken = round2((fz ? fz.taken : 0) - sum(sv.filter(i => i.kind === 'out')));
     // Vergangene Monate rechnen mit der Sparrate, die damals galt
     const rate = current ? (p.monthly > 0 ? p.monthly : 0) : Math.max(0, rateAt(p, monthEndISO(k)) || 0);
     // Kommt der Dauerauftrag in diesem Monat erst noch, geht er zusätzlich zu dem ab, was schon eingezahlt ist
     const autoPending = !!(current && p.auto.on && rate > 0 && (!p.auto.last || p.auto.last < k));
-    const extra = round2(sum(S.extras.items.filter(i => i.date.slice(0, 7) === k && !lateEntry(i, cut))));
+    const exAll = S.extras.items.filter(i => i.date.slice(0, 7) === k);
+    const extra = round2((fz ? fz.extra : 0) + sum(fz ? exAll.filter(afterCheck) : exAll));
     const b = { k, carry, income: incomeFor(k), extra, fixedBooked, fixedOpen, fixed: round2(fixedBooked + fixedOpen), spent, dep, taken, rate, autoPending,
       saving: autoPending ? round2(dep + rate) : Math.max(rate, dep) };
     if (b.income != null) {
@@ -3930,12 +3942,12 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   }
   const minusEur = v => (v < 0 ? '−' : '') + eur(Math.abs(v));
   const signEur = v => (v < 0 ? '−' : '+') + eur(Math.abs(v));
-  const carryState = () => ({ carryFrom: S.plan.carryFrom, carryStart: S.plan.carryStart, carrySet: S.plan.carrySet, carryAt: S.plan.carryAt });
+  const carryState = () => ({ carryFrom: S.plan.carryFrom, carryStart: S.plan.carryStart, carrySet: S.plan.carrySet, carryAt: S.plan.carryAt, carryFrozen: S.plan.carryFrozen });
   function restoreCarry(st) { if (!S.plan) return; Object.assign(S.plan, st); savePlanNow(); render(); }
   function resetCarry() {
     if (!S.plan) return;
     const before = carryState();
-    Object.assign(S.plan, { carryFrom: monthKeyOf(new Date()), carryStart: 0, carrySet: null, carryAt: null });
+    Object.assign(S.plan, { carryFrom: monthKeyOf(new Date()), carryStart: 0, carrySet: null, carryAt: null, carryFrozen: null });
     savePlanNow();
     render();
     toast('Übertrag auf 0 gesetzt', 'Rückgängig', () => restoreCarry(before));
@@ -3974,12 +3986,8 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     const rows = $('#chkRows'), res = $('#chkRes'), btn = $('#chkSave');
     const last = S.plan && S.plan.carrySet;
     $('#chkLast').hidden = !last;
-    const late = last ? lateEntries() : [];
-    const lateSum = round2(late.reduce((t, x) => t + x.sign * x.i.amount, 0));
-    $('#chkLast').textContent = last ? 'Zuletzt abgeglichen am ' + DF_DATE.format(parseISO(last)) + '.' + (late.length
-      ? ' Danach hast du ' + (late.length === 1 ? 'einen älteren Eintrag' : late.length + ' ältere Einträge') + ' über ' + minusEur(lateSum) + ' nachgetragen. ' +
-        (late.length === 1 ? 'Der war' : 'Die waren') + ' damals schon im Kontostand und ' + (late.length === 1 ? 'zählt' : 'zählen') + ' fürs Budget nicht noch einmal.'
-      : '') : '';
+    $('#chkLast').textContent = last ? 'Zuletzt abgeglichen am ' + DF_DATE.format(parseISO(last)) + '.' +
+      (frozenFor(monthKeyOf(new Date())) ? ' Was du danach für die Zeit davor nachträgst oder löschst, ändert „Noch frei“ nicht mehr.' : '') : '';
     rows.replaceChildren();
     rows.hidden = true; res.hidden = true; btn.hidden = true;
     if (!st) return;
@@ -4015,23 +4023,27 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   function saveCheck() {
     const st = checkState();
     if (!st || !st.ok) { renderCheck(); $(st && st.okBal ? '#chkOpen' : '#chkBal').focus(); return; }
-    if (Math.abs(st.diff) < 0.005) {
-      S.plan.checkedOn = todayISO();
-      savePlanNow();
-      $('#chkBal').value = '';
-      $('#chkOpen').value = '';
-      render();
-      toast('Passt genau, es gibt nichts anzupassen.');
-      return;
-    }
+    const exact = Math.abs(st.diff) < 0.005;
     const before = carryState();
-    Object.assign(S.plan, { carryFrom: st.b.k, carryStart: round2(st.b.carry + st.diff), carrySet: todayISO(), carryAt: Date.now(), checkedOn: todayISO() });
+    // Stand des Monats bis heute einfrieren, dann den Übertrag so setzen, dass „Noch frei“ genau passt
+    const k = st.b.k, t = todayISO();
+    const items = ((S.months[k] && S.months[k].items) || []).filter(i => !i.ex && i.date <= t);
+    const sv = S.savings.items.filter(i => i.date.slice(0, 7) === k && i.date <= t && DEPOSIT_KINDS.indexOf(i.kind) >= 0 && !i.lohn);
+    const carryFrozen = {
+      spent: sum(items.filter(i => i.src !== 'fixed')), fixed: sum(items.filter(i => i.src === 'fixed')),
+      extra: sum(S.extras.items.filter(i => i.date.slice(0, 7) === k && i.date <= t)),
+      dep: sum(sv.filter(i => i.kind !== 'out')), taken: round2(-sum(sv.filter(i => i.kind === 'out')))
+    };
+    Object.assign(S.plan, { carryFrom: k, carryStart: 0, carrySet: t, carryAt: Date.now(), carryFrozen, checkedOn: t });
+    const nb = dayBudget();
+    S.plan.carryStart = round2(st.real - nb.free);
     savePlanNow();
     $('#chkBal').value = '';
     $('#chkOpen').value = '';
-    $('#dayCheck').open = false;
+    if (!exact) $('#dayCheck').open = false;
     render();
-    toast('Abgeglichen. Noch frei: ' + (st.real < 0 ? '−' : '') + eur(Math.abs(st.real)) + '.', 'Rückgängig', () => restoreCarry(before));
+    if (exact) toast('Passt genau, es gibt nichts anzupassen.');
+    else toast('Abgeglichen. Noch frei: ' + (st.real < 0 ? '−' : '') + eur(Math.abs(st.real)) + '.', 'Rückgängig', () => restoreCarry(before));
   }
   // Ring mit den Ausgaben dieses Monats nach Kategorien, dazu der Vergleich mit dem Vormonat bis zum selben Tag
   function renderSpendRing() {
