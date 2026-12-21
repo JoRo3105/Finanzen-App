@@ -215,6 +215,48 @@ test('Import: feste Ausgabe mit anderem Tag und Betrag mit Abweichung kommen nic
   expect(m.items.filter(i => /rewe/i.test(i.text)).length === 1, 'Rewe doppelt übernommen');
 });
 
+test('Nach dem Abgleich nachgetragene ältere Einträge zählen nicht doppelt', async ({ newPage, base }) => {
+  let page;
+  const lm = H.monthKey(1);
+  const plan = H.plan({ carryFrom: lm, carryStart: 0, carrySet: lm + '-05', carryAt: new Date(lm + '-05T12:00:00').getTime() });
+  const now36 = Date.now().toString(36);
+  const base1 = [{ id: 'a1', date: lm + '-02', text: 'Rewe', amount: 40, cat: 'essen', src: 'auto' }];
+  const free = async items => {
+    page = await newPage();
+    await H.loadBackup(page, base, H.backup({ plan, months: { [lm]: { items } } }));
+    await page.click('#tb-ausgaben');
+    await page.waitForTimeout(300);
+    return page.textContent('#dayFree');
+  };
+  const ohne = await free(base1);
+  const mit = await free(base1.concat([{ id: now36 + 'abcde', date: lm + '-03', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto' }]));
+  expect(ohne === mit, 'Nachgetragener Eintrag vor dem Abgleich verändert das Budget: ' + ohne + ' / ' + mit);
+  await page.click('#dayCheck > summary');
+  await page.fill('#chkBal', '100');
+  await page.waitForTimeout(200);
+  const hint = await page.textContent('#chkLast');
+  expect(/einen älteren Eintrag über −32,95\s€ nachgetragen/.test(hint), 'Hinweis beim Abgleich fehlt: ' + hint);
+  const nach = await free(base1.concat([{ id: now36 + 'abcdf', date: lm + '-20', text: 'Tankstelle', amount: 32.95, cat: 'mobil', src: 'auto' }]));
+  expect(nach !== ohne, 'Eintrag nach dem Abgleich zählt nicht');
+  const m = await H.stored(page, 'ledger/months/' + lm);
+  expect(m.items.length === 2, 'Eintrag sollte in der Statistik bleiben');
+});
+
+test('Vorgemerkte Buchungen im CSV werden markiert', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [] } } }));
+  const csv = ['Buchungsdatum;Status;Zahlungsempfänger*in;Verwendungszweck;Betrag (€)',
+    H.de(H.daysAgo(0)) + ';Vorgemerkt;Kiosk Eck;Karte;-7,50',
+    H.de(H.daysAgo(1)) + ';Gebucht;Buchladen;Karte;-12,00'].join('\n');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.setInputFiles('#csvFile', { name: 'umsaetze.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
+  await page.waitForTimeout(500);
+  const rows = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.textContent));
+  expect(rows.some(t => /Kiosk/.test(t) && /vorgemerkt/.test(t)) && rows.some(t => /Buchladen/.test(t) && !/vorgemerkt/.test(t)), 'Markierung falsch: ' + rows.join(' | '));
+  expect(/noch nicht abgebucht/.test(await page.textContent('#csvSummary')), 'Hinweis zum Abgleich fehlt');
+});
+
 test('Eintrag nach links wischen löscht ihn, Rückgängig holt ihn zurück', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(1) }));
