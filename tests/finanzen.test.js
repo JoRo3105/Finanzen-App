@@ -25,7 +25,7 @@ test('Sicherung laden und speichern', async ({ newPage, base }) => {
     months: H.months(3), cats: { items: [{ id: 'c_tier01', name: 'Haustier' }] }
   }));
   expect((await page.textContent('#goalName')) === 'Testziel', 'Sparziel aus der Sicherung fehlt');
-  expect(/5\.000/.test(await page.textContent('#savedNow')), 'Gesparter Betrag falsch');
+  expect(/5\.000/.test(await page.textContent('#chVal')), 'Gesparter Betrag falsch');
   await page.click('#setBtn');
   await page.click('#dataBox > summary');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#jsonExport')]);
@@ -39,12 +39,12 @@ test('Beträge ausblenden und wieder zeigen', async ({ newPage, base }) => {
   await H.loadBackup(page, base, H.backup({ savings: { items: [{ id: 's1', date: H.monthKey(6) + '-01', amount: 5000, note: 'Startguthaben', kind: 'start' }] } }));
   await page.click('#hideBtn');
   await page.waitForTimeout(300);
-  expect((await page.textContent('#savedNow')).indexOf('•••') >= 0, 'Betrag nicht ausgeblendet');
+  expect((await page.textContent('#chVal')).indexOf('•••') >= 0, 'Betrag nicht ausgeblendet');
   const axis = await page.$$eval('#chartSvg text.c-ax[text-anchor="end"]', t => t.map(x => x.textContent).join(''));
   expect(!/\d/.test(axis), 'Diagramm-Achse zeigt noch Beträge');
   await page.click('#hideBtn');
   await page.waitForTimeout(900);
-  expect(/5\.000/.test(await page.textContent('#savedNow')), 'Betrag nicht wieder sichtbar');
+  expect(/5\.000/.test(await page.textContent('#chVal')), 'Betrag nicht wieder sichtbar');
 });
 
 test('Schnell-Eintrag über das Plus', async ({ newPage, base }) => {
@@ -225,7 +225,7 @@ test('Nach dem Abgleich: ältere Einträge nachtragen oder löschen ändert „N
     { id: 'o2', date: old1, text: 'Rewe Markt GmbH', amount: 40, cat: 'essen', src: 'auto' }] } } }));
   await page.click('#tb-ausgaben');
   await page.waitForTimeout(300);
-  await page.click('#dayCheck > summary');
+  await page.click('#dayCheckBtn');
   await page.fill('#chkBal', '1000');
   await page.waitForTimeout(200);
   await page.click('#chkSave');
@@ -286,6 +286,39 @@ test('Vorgemerkte Buchungen im CSV werden markiert', async ({ newPage, base }) =
   const rows = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.textContent));
   expect(rows.some(t => /Kiosk/.test(t) && /vorgemerkt/.test(t)) && rows.some(t => /Buchladen/.test(t) && !/vorgemerkt/.test(t)), 'Markierung falsch: ' + rows.join(' | '));
   expect(/noch nicht abgebucht/.test(await page.textContent('#csvSummary')), 'Hinweis zum Abgleich fehlt');
+});
+
+test('Aufgeräumte Oberfläche: Verlauf oben, Ziel-Zeile, Limits, glatte Beträge', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [];
+  for (let i = 5; i >= 0; i--) items.push({ id: 'a' + i, date: H.monthKey(i) + '-01', amount: 500, note: 'Dauerauftrag', kind: 'auto' });
+  await H.loadBackup(page, base, H.backup({ savings: { items }, months: H.months(2) }));
+  const top = sel => page.$eval(sel, e => e.getBoundingClientRect().top);
+  expect((await top('#chartCard')) < (await top('#goalCard')), 'Verlauf steht nicht über dem Ziel');
+  expect(/%/.test(await page.textContent('#gPct')) && /von 150\.000/.test(await page.textContent('#savedOf')), 'Ziel-Zeile unvollständig');
+  expect((await page.$$eval('#savList li.item', l => l.length)) === 3, 'Übersicht zeigt mehr als drei Einträge');
+  expect(/^\+500\s€$/.test((await page.textContent('#savList li.item .amt')).trim()), 'Glatter Betrag mit ,00: ' + await page.textContent('#savList li.item .amt'));
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  expect(!(await page.$('#catBars')), 'Kategorie-Balken unter der Summe sind noch da');
+  expect(!(await page.isVisible('#limCard')), 'Leere Limits-Karte wird angezeigt');
+  await page.click('#dayCalcBtn');
+  expect(await page.isVisible('#dayRows'), 'So wird gerechnet klappt nicht auf');
+  await page.click('#dayCheckBtn');
+  expect(await page.isVisible('#chkBal') && !(await page.isVisible('#dayRows')), 'Abgleich und Rechnung gleichzeitig offen');
+  await page.click('#setBtn');
+  await page.click('#limBox > summary');
+  await page.fill('#bud-lebensmittel', '300');
+  await page.press('#bud-lebensmittel', 'Tab');
+  await page.waitForTimeout(200);
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  expect(await page.isVisible('#limCard'), 'Limits-Karte fehlt, obwohl ein Limit festgelegt ist');
+  await page.click('#limToggle');
+  await page.waitForTimeout(400);
+  expect(await page.isVisible('#bud-lebensmittel'), '„Ändern“ führt nicht zu den Limits in den Einstellungen');
+  await page.click('#tb-rueckblick');
+  expect(!(await page.$('#rvStand')), '„Dein Stand“ steht noch in der Auswertung');
 });
 
 test('Eintrag nach links wischen löscht ihn, Rückgängig holt ihn zurück', async ({ newPage, base }) => {
@@ -445,7 +478,7 @@ test('Screenshot aus der Banking-App auslesen', async ({ newPage, base }) => {
   await page.setInputFiles('#shotFile', { name: 'screenshot.png', mimeType: 'image/png', buffer: png });
   await page.waitForSelector('#csvOut:not([hidden])', { timeout: 120000 });
   const got = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.querySelector('.t').textContent + '|' + x.querySelector('.amt').textContent.replace(/\s/g, '')));
-  for (const exp of ['REWE Markt GmbH|−23,40€', 'Aral Tankstelle|−54,20€', 'Max Mustermann|+50,00€', 'dm-drogerie markt|−8,95€']) {
+  for (const exp of ['REWE Markt GmbH|−23,40€', 'Aral Tankstelle|−54,20€', 'Max Mustermann|+50€', 'dm-drogerie markt|−8,95€']) {
     expect(got.indexOf(exp) >= 0, 'Nicht erkannt: ' + exp + ' (erkannt: ' + got.join(', ') + ')');
   }
 });
@@ -491,7 +524,7 @@ test('Einzahlen über die Schnellaktion', async ({ newPage, base }) => {
   const sav = await H.stored(page, 'savings');
   expect(sav.items.some(i => i.kind === 'in' && i.amount === 250), 'Einzahlung nicht gespeichert');
   await page.waitForTimeout(1200);
-  expect(/1\.250/.test(await page.textContent('#savedNow')), 'Einzahlung nicht im Stand: ' + (await page.textContent('#savedNow')));
+  expect(/1\.250/.test(await page.textContent('#chVal')), 'Einzahlung nicht im Stand: ' + (await page.textContent('#chVal')));
   expect(await page.isVisible('#tbAdd'), 'Plus in der Leiste fehlt');
   await page.click('#tbAdd'); await page.click('#addOut');
   expect(await page.isChecked('#kOut'), 'Abheben öffnet nicht die Abhebung');
@@ -729,7 +762,7 @@ test('Kategorie antippen zeigt den Verlauf', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(4) }));
   await page.click('#tb-ausgaben');
-  await page.click('#catBars .bar[data-cat="lebensmittel"]');
+  await page.click('#srLegend li[data-cat="lebensmittel"]');
   expect(await page.isVisible('#catSheet'), 'Kategorie-Fenster geht nicht auf');
   expect((await page.locator('#catBarsHist .cb').count()) === 12, 'Es müssen 12 Monate sein');
   // Schnitt aus den drei abgeschlossenen Monaten: 127, 130 und 133 €

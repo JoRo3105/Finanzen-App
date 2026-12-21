@@ -145,8 +145,6 @@ header.top .sub { color: var(--ink-2); font-size: 15px; }
 .notice { background: var(--surface-2); border: 1px dashed var(--line-2); border-radius: var(--r); padding: 12px 14px; font-size: 14px; color: var(--ink-2); }
 
 /* Fortschrittsanzeige */
-.gauge-card { padding-block: 14px 16px; gap: 4px; }
-.gauge { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; overflow: visible; }
 .g-track { fill: none; stroke: var(--line); stroke-width: 12; }
 .g-arc { fill: none; stroke: var(--accent); stroke-width: 12; transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .g-tick { stroke: var(--line-2); stroke-width: 1.5; }
@@ -541,10 +539,6 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 /* Größere Schrift: die ganze App wird gleichmäßig vergrößert */
 html[data-textsize="l"] body { zoom: 1.12; }
 html[data-textsize="xl"] body { zoom: 1.25; }
-.gauge-card .stats dd { white-space: nowrap; overflow-wrap: normal; }
-html[data-textsize="l"] .gauge-card .stats dd { font-size: 16px; }
-html[data-textsize="xl"] .gauge-card .stats dd { font-size: 14px; }
-html[data-textsize="xl"] .gauge-card .stats > div { padding: 0 10px; }
 textarea { font: inherit; font-size: 16px; color: var(--ink); background-color: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-width: 0; resize: vertical; }
 textarea:focus { border-color: var(--accent); outline: none; }
 .intro h2 { font-size: 26px; }
@@ -572,7 +566,6 @@ textarea:focus { border-color: var(--accent); outline: none; }
   .stats dd { font-size: 18px; }
   .years { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.gauge.ring { max-width: 220px; margin: 4px auto 6px; }
 .ring .g-track { fill: none; stroke: var(--line); stroke-width: 16; }
 .ring .g-arc { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .ring .g-ms { fill: var(--line-2); }
@@ -662,7 +655,6 @@ body { font-size: 15px; letter-spacing: -0.005em; }
 /* Kopf: dunkelblaue Leiste über die ganze Breite */
 .app { padding-block-start: 0; }
 header.top { background: var(--navy); color: var(--on-navy); margin: 0 -16px; padding: 14px 112px 18px 20px; border-radius: 0 0 22px 22px; min-height: 0; }
-.app:has(#tab-ziel:not([hidden]) #zielMain:not([hidden])) header.top { border-radius: 0; padding-bottom: 6px; }
 header.top h1 { font-family: var(--font-num); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; color: var(--on-navy); }
 header.top .sub { color: var(--on-navy-2); font-size: 14px; }
 .top-actions { top: 8px; right: 8px; }
@@ -670,41 +662,31 @@ header.top .sub { color: var(--on-navy-2); font-size: 14px; }
 .top-actions .iconbtn:hover { background: rgba(255, 255, 255, 0.1); color: var(--on-navy); }
 .top-actions .iconbtn[aria-pressed="true"] { color: var(--on-navy); background: rgba(255, 255, 255, 0.16); }
 
-/* Ziel: Ring und Betrag im Kopf, Kennzahlen auf einer Karte, die in den Kopf ragt */
-#zielMain > .gauge-card { order: -1; }
-.card.gauge-card { background: var(--navy); color: var(--on-navy); margin: -14px -16px 44px; padding: 6px 20px 0; border: 0; border-radius: 0 0 26px 26px; box-shadow: none;
-  display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 18px; row-gap: 0; align-items: center; }
-.gauge.ring { width: 112px; max-width: 112px; margin: 0; }
-.ring .g-track { stroke: rgba(255, 255, 255, 0.14); stroke-width: 15; }
-.ring .g-arc { stroke: var(--mint); stroke-width: 15; }
-.ring .g-pct { fill: var(--on-navy); font-family: var(--font-num); font-size: 46px; font-weight: 700; letter-spacing: -0.02em; }
-.ring .g-cap { fill: var(--on-navy-2); font-size: 22px; }
-.ring .g-ms { fill: rgba(255, 255, 255, 0.35); }
-.ring .g-ms.done { fill: var(--navy); }
-.readout { justify-items: start; text-align: left; margin: 0; min-width: 0; }
-.hero { font-family: var(--font-num); font-weight: 700; font-size: 36px; letter-spacing: -0.025em; color: var(--on-navy); overflow-wrap: anywhere; }
-.of { color: var(--on-navy-2); font-size: 14px; }
-.split { color: var(--on-navy-2); font-size: 13px; }
-.split .up { color: var(--mint); }
-.split .down { color: #FFB4AB; }
-.gauge-card .pill { background: rgba(255, 255, 255, 0.12); color: var(--on-navy); margin-top: 10px; font-size: 12.5px; border-radius: 10px; padding: 4px 10px; }
-#savedPots { display: none !important; }
-.gauge-card .stats dt { font-size: 11.5px; }
-.gauge-card .stats dd small { font-size: 11.5px; }
-.gauge-card .pill.good { background: rgba(76, 194, 165, 0.18); color: #8FE3CB; }
-.gauge-card .pill.bad { background: rgba(240, 122, 110, 0.18); color: #FFB4AB; }
-.gauge-card .stats { grid-column: 1 / -1; background: var(--surface); color: var(--ink); border: 0; border-radius: 16px; box-shadow: 0 6px 20px rgba(14, 42, 71, 0.12);
-  margin: 18px 0 -44px; padding: 14px 0; gap: 0; }
-.gauge-card .stats > div { padding: 0 14px; }
-.gauge-card .stats > div + div { border-left: 1px solid var(--line); }
+/* Übersicht: der Verlauf ist der Hauptteil, darunter das Ziel als schlanke Zeile */
+#zielMain > #chartCard { order: -2; }
+#zielMain > #goalCard { order: -1; }
+.goal-card { gap: 8px; padding-block: 14px 16px; }
+.gl-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.gl-pct { font-family: var(--font-num); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.gl-of { color: var(--muted); font-size: 14px; }
+.gl-done { margin-left: auto; color: var(--muted); font-size: 13.5px; white-space: nowrap; }
+.gl-done b { color: var(--ink); font-weight: 600; }
+.gl-bar { position: relative; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.gl-bar > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; background: var(--mint); transition: width .5s ease; }
+.gl-bar .g-ms { position: absolute; top: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--muted); opacity: .55; }
+.gl-bar .g-ms.done { background: var(--surface); opacity: .9; }
+.gl-sub { color: var(--muted); font-size: 13.5px; margin: 0; }
+.gl-sub b { color: var(--ink); font-weight: 600; }
+.goal-card .pill { justify-self: start; margin: 0; font-size: 12.5px; border-radius: 10px; padding: 3px 10px; }
+.goal-card .pill.good { background: var(--good-wash); color: var(--good); }
+.goal-card .pill.bad { background: var(--bad-wash); color: var(--bad); }
 .stats dt { color: var(--muted); font-size: 12px; }
 .stats dd { font-family: var(--font-num); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
 .stats dd small { font-family: var(--font-ui); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gauge-card .stats { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); border: 1px solid var(--line); } }
 
 /* Karten: keine Rahmen, weiche Schatten, ruhige Überschriften */
 .card { border: 0; border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { border: 1px solid var(--line); } :root:not([data-theme="light"]) .gauge-card { border: 0; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { border: 1px solid var(--line); } }
 .card h2, .sec-head h2, details.fold > summary, details.rec > summary, #tab-einst details.card > summary { font-family: var(--font-num); font-weight: 600; font-size: 18px; letter-spacing: -0.015em; color: var(--ink); }
 .card h3, .data-body h3, .form h3, .daygroup { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 .tip h3, .ctip h3 { font-family: var(--font-num); font-size: 17px; letter-spacing: -0.01em; }
@@ -834,6 +816,22 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 .sr-cmp.up::before, .sr-cmp.down::before { content: ""; width: 20px; height: 20px; flex: none; border-radius: 50%; background-repeat: no-repeat; background-position: center; background-size: 12px; }
 .sr-cmp.down::before { background-color: var(--good-wash); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2v8M2.5 6.5L6 10l3.5-3.5' fill='none' stroke='%231F9D6B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .sr-cmp.up::before { background-color: var(--bad-wash); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 10V2M2.5 5.5L6 2l3.5 3.5' fill='none' stroke='%23D64545' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.sr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sr-head .sr-cmp { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.sr-head .sr-cmp.up::before, .sr-head .sr-cmp.down::before { width: 18px; height: 18px; background-size: 11px; }
+.day-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.day-acts .btn { width: 100%; min-width: 0; padding-inline: 8px; white-space: normal; line-height: 1.2; }
+.day-acts .btn[aria-expanded="true"] { background: var(--accent); color: #fff; border-color: transparent; }
+#dayCalc > summary, #dayCheck > summary { display: none; }
+#dayCalc[open], #dayCheck[open] { margin-top: 10px; }
+/* Einstellungen: eine zusammenhängende Liste wie beim iPhone */
+#tab-einst > details.card { margin: 0; border-radius: 0; box-shadow: none; }
+#tab-einst > details.card + details.card { margin-top: -14px; border-top: 1px solid var(--line); }
+#tab-einst > .settings-head + details.card { border-top-left-radius: var(--r); border-top-right-radius: var(--r); }
+#tab-einst > details.card:last-child { border-bottom-left-radius: var(--r); border-bottom-right-radius: var(--r); }
+#tab-einst > details.card > summary { padding-block: 2px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #tab-einst > details.card + details.card { border-top: 0; } }
+:root[data-theme="dark"] #tab-einst > details.card + details.card { border-top: 0; }
 .free-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .free-row h3, .free-h { font-family: var(--font-ui); font-size: 15px; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; }
 .day-card .day-free { font-size: 22px; margin: 0; }
@@ -872,7 +870,7 @@ select.catsel { min-height: 0; height: auto; padding: 0; border: 0; border-radiu
 
 /* ===== Version 16 ===== */
 /* Karten: Inhalt nie breiter als die Karte (Depot-Kacheln ragten raus) */
-.card:not(.gauge-card) { grid-template-columns: minmax(0, 1fr); }
+.card { grid-template-columns: minmax(0, 1fr); }
 /* Tab-Leiste durchscheinend wie beim iPhone, sanfter Wechsel zwischen den Reitern */
 .tabbar { left: 12px; right: 12px; bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)); max-width: 520px; margin: 0 auto; padding: 4px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 32px; background: color-mix(in srgb, var(--surface) 58%, transparent); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 10px 30px rgba(15, 30, 55, .16), 0 1px 3px rgba(15, 30, 55, .08); }
 .tabbar button { border-radius: 26px; padding: 6px 2px 7px; transition: background-color .2s ease, color .2s ease, transform .12s ease; }
@@ -1025,7 +1023,6 @@ details.tip[open] > p { margin-top: 8px; }
 #expList .item, #savList .item { position: relative; }
 #expList .item.has-ic, #savList .item.has-ic { grid-template-columns: 40px minmax(0, 1fr) auto; }
 #expList .item > .iconbtn, #savList .item > .iconbtn { position: absolute; right: 0; top: 0; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
-.gauge-card .stats dd small { white-space: normal; overflow-wrap: break-word; }
 th:first-child, td:first-child { white-space: normal; min-width: 84px; }
 #dpGainTbl, #cmpTable { font-size: 13px; }
 #dpGainTbl th, #dpGainTbl td, #cmpTable th, #cmpTable td { padding: 6px 4px; }
@@ -1149,27 +1146,15 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
           <span id="monthBannerText"></span>
           <button class="btn small" type="button" id="monthBannerBtn">Jetzt eintragen</button>
         </div>
-        <article class="card gauge-card">
-          <svg class="gauge ring" viewBox="0 0 200 200" role="img" aria-labelledby="gaugeTitle">
-            <title id="gaugeTitle">Fortschritt zum Sparziel</title>
-            <circle class="g-track" cx="100" cy="100" r="82"></circle>
-            <circle class="g-arc" id="gArc" cx="100" cy="100" r="82" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 100 100)"></circle>
-            <g id="gMs"></g>
-            <text class="g-pct" id="gPct" x="100" y="104" text-anchor="middle">0 %</text>
-            <text class="g-cap" x="100" y="128" text-anchor="middle">geschafft</text>
-          </svg>
-          <div class="readout">
-            <div class="hero" id="savedNow">–</div>
-            <div class="of" id="savedOf"></div>
-            <div class="split" id="savedSplit" hidden></div>
-            <div class="split" id="savedPots" hidden></div>
-            <span class="pill" id="planStatus" hidden></span>
+        <article class="card goal-card" id="goalCard">
+          <div class="gl-head">
+            <b class="gl-pct" id="gPct">0 %</b>
+            <span class="gl-of" id="savedOf"></span>
+            <span class="gl-done" id="glDone"></span>
           </div>
-          <dl class="stats">
-            <div><dt>Fehlt noch</dt><dd id="stMissing">–</dd></div>
-            <div><dt>Nötig pro Monat</dt><dd id="stNeeded">–</dd></div>
-            <div><dt>Fertig ca.</dt><dd id="stDone">–</dd></div>
-          </dl>
+          <div class="gl-bar" role="img" id="glBar" aria-label="Fortschritt zum Sparziel"><i id="glFill"></i><span id="gMs"></span></div>
+          <p class="gl-sub" id="glSub"></p>
+          <span class="pill" id="planStatus" hidden></span>
         </article>
 
 
@@ -1217,7 +1202,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         </article>
 
         <article class="card chart-card" id="chartCard">
-          <h2 class="ch-label">Verlauf</h2>
+          <h2 class="ch-label">Dein Stand</h2>
           <div class="ch-val" id="chHead" aria-live="polite"><b id="chVal">–</b><span id="chSub"></span><div class="ch-det" id="chDet"></div></div>
           <div class="legend" id="chLegend" aria-hidden="true" hidden>
             <span><i class="k act"></i>Stand</span>
@@ -1256,7 +1241,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       </article>
       <article class="card day-card" id="dayCard" hidden>
         <div class="spend" id="spendRing">
-          <h3 id="srTitle">Ausgegeben</h3>
+          <div class="sr-head"><h3 id="srTitle">Ausgegeben</h3><span class="sr-cmp" id="srCmp" hidden></span></div>
           <div class="sr-main">
             <div class="donut-wrap">
               <svg class="donut" id="donut" viewBox="0 0 120 120" aria-hidden="true"></svg>
@@ -1264,14 +1249,16 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             </div>
             <ul class="sr-legend" id="srLegend"></ul>
           </div>
-          <p class="sr-cmp" id="srCmp" hidden></p>
         </div>
         <div class="day-body" id="dayMain">
           <div class="free-row"><h3 id="dayLabel">Noch frei diesen Monat</h3><p class="day-free" id="dayFree">–</p></div>
           <p class="day-per" id="dayPer"></p>
-          <p class="day-carry" id="dayCarry" hidden></p>
           <div class="ms-track day-track" aria-hidden="true"><div class="ms-fill" id="dayFill"></div></div>
           <p class="hint" id="dayUsed"></p>
+          <div class="day-acts">
+            <button class="btn secondary small" type="button" id="dayCalcBtn" aria-expanded="false" aria-controls="dayCalc">So wird gerechnet</button>
+            <button class="btn secondary small" type="button" id="dayCheckBtn" aria-expanded="false" aria-controls="dayCheck">Mit Konto abgleichen</button>
+          </div>
           <details class="more" id="dayCalc">
             <summary>So wird gerechnet</summary>
             <dl class="calc" id="dayRows"></dl>
@@ -1373,9 +1360,8 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       </details>
 
       <article class="card" id="limCard" hidden>
-        <div class="card-head"><h2 id="limTitle">Limits</h2><button class="btn ghost" id="limToggle" type="button" aria-expanded="false">Ändern</button></div>
+        <div class="card-head"><h2 id="limTitle">Limits</h2><button class="btn ghost" id="limToggle" type="button">Ändern</button></div>
         <div class="lim-bars" id="limBars"></div>
-        <div class="budgets" id="budgetEditor" hidden></div>
       </article>
 
       <div class="search">
@@ -1392,8 +1378,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
           <p class="sum-cmp" id="spendCmp" hidden></p>
           <p class="sum-inc" id="spendInc" hidden></p>
         </div>
-        <h3>Wohin das Geld geht</h3>
-        <div class="bars" id="catBars"></div>
       </article>
 
       <article class="card" id="calCard" hidden>
@@ -1456,10 +1440,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p class="hint" id="rvIncomeHint"></p>
           </div>
         </details>
-      </article>
-      <article class="card" data-v="monat">
-        <h2>Dein Stand</h2>
-        <ul class="list rv-list" id="rvStand"></ul>
       </article>
       <article class="card" data-v="monat">
         <h2>Kategorien</h2>
@@ -1721,6 +1701,10 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         </div>
       </details>
 
+      <details class="card fold" id="limBox">
+        <summary>Limits pro Monat<span class="fold-sum" id="limSum"></span></summary>
+        <div class="budgets" id="budgetEditor"></div>
+      </details>
       <details class="card" id="dataBox">
         <summary>Daten und Sicherung</summary>
         <div class="data-body">
@@ -1752,7 +1736,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 29 vom 21. Dezember 2026</p>
+          <p class="hint">App-Version 30 vom 21. Dezember 2026</p>
         </div>
       </details>
 
@@ -2057,7 +2041,8 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   let HIDE = false;
   try { HIDE = localStorage.getItem('finanzen.hide') === '1'; } catch (e) { /* egal */ }
   const MASK = '••• €';
-  const eur = n => (HIDE ? MASK : NF2.format(round2(n || 0) || 0));
+  // Glatte Beträge ohne „,00“, alle anderen mit Cent
+  const eur = n => { if (HIDE) return MASK; const v = round2(n || 0) || 0; return Number.isInteger(v) ? NF0.format(v) : NF2.format(v); };
   const eur0 = n => (HIDE ? MASK : NF0.format(Math.round(n || 0) || 0));
 
   const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -2183,7 +2168,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     mode: 'loading', db: null, uid: null, downloads: null, downloadsChecked: false,
     plan: null, savings: { items: [] }, rules: { map: {} }, tips: null, months: {}, fixed: { items: [] }, extras: { items: [] }, depot: { items: [] },
     loaded: { base: false, months: false },
-    ui: { tab: 'ziel', period: 'last30', limEdit: false, recEdit: null, rvMonth: null, savAll: false, msSeen: null },
+    ui: { tab: 'ziel', period: 'last30', recEdit: null, rvMonth: null, savAll: false, msSeen: null },
     planPending: false
   };
   const P = {
@@ -2794,41 +2779,38 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#introInstall').hidden = isStandalone();
     $('#zielMain').hidden = ready && !S.plan;
     if (!c) {
-      $('#savedNow').textContent = '–';
+      $('#gPct').textContent = '';
       $('#savedOf').textContent = ready ? '' : 'Dein Stand wird geladen …';
+      $('#glDone').textContent = '';
+      $('#glSub').textContent = '';
       $('#planStatus').hidden = true;
       return;
     }
     const pct = Math.max(0, Math.min(1, c.B / c.Gend));
-    const arc = $('#gArc');
-    arc.setAttribute('stroke-dasharray', (pct * 100).toFixed(2) + ' 100');
-    arc.style.visibility = pct < 0.004 ? 'hidden' : '';
-    $('#gPct').textContent = (pct >= 0.995 && pct < 1 ? '99' : PCT0.format(Math.floor(pct * 100))) + ' %';
-    // Etappen als Punkte auf dem Ring (das Ziel selbst ist das Ende des Rings)
-    const msPts = milestoneList(c.Gend).filter(m => m < c.Gend);
-    $('#gMs').replaceChildren(...msPts.map(m => {
-      const a = (m / c.Gend) * 2 * Math.PI - Math.PI / 2;
-      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      dot.setAttribute('cx', (100 + 82 * Math.cos(a)).toFixed(2));
-      dot.setAttribute('cy', (100 + 82 * Math.sin(a)).toFixed(2));
-      dot.setAttribute('r', '3.2');
-      dot.setAttribute('class', 'g-ms' + (c.B >= m ? ' done' : ''));
+    const pctTxt = (pct >= 0.995 && pct < 1 ? '99' : PCT0.format(Math.floor(pct * 100))) + ' %';
+    $('#gPct').textContent = pctTxt;
+    $('#glFill').style.width = (pct * 100).toFixed(2) + '%';
+    $('#glBar').setAttribute('aria-label', pctTxt + ' von ' + eur0(c.Gend) + ' geschafft');
+    // Etappen als kleine Punkte auf dem Balken
+    $('#gMs').replaceChildren(...milestoneList(c.Gend).filter(m => m < c.Gend).map(m => {
+      const dot = h('span', { class: 'g-ms' + (c.B >= m ? ' done' : '') });
+      dot.style.left = (m / c.Gend * 100).toFixed(2) + '%';
       return dot;
     }));
-    countTo($('#savedNow'), c.B);
     $('#savedOf').textContent = 'von ' + eur0(c.Gend);
-    const split = $('#savedSplit');
-    split.replaceChildren();
-    split.hidden = !c.hasValue;
-    if (c.hasValue) {
-      const up = c.gains >= 0;
-      const pctG = c.contrib > 0 ? ' (' + (up ? '+' : '−') + PCT1.format(Math.abs(c.gains) / c.contrib * 100) + ' %)' : '';
-      split.append('davon ' + eur0(c.contrib) + ' eingezahlt · ', h('span', { class: up ? 'up' : 'down', text: (up ? '+' : '−') + eur0(Math.abs(c.gains)) + (up ? ' Gewinn' : ' Verlust') + pctG }));
+    const done = $('#glDone');
+    done.replaceChildren();
+    if (c.reached) done.append(h('b', { text: 'Ziel erreicht' }));
+    else if (c.baseRate) done.append('fertig ca. ', h('b', { text: isFinite(c.mGoalBase) ? dateMonthName(addMonthsDate(c.today, c.mGoalBase), true) : 'in über 100 J.' }));
+    else done.append(h('button', { type: 'button', class: 'linkbtn small-link', onclick: () => openPlan('#planMonthly') }, 'Sparrate eintragen'));
+    const sub = $('#glSub');
+    sub.replaceChildren();
+    if (!c.reached) {
+      sub.append('Noch ', h('b', { text: eur0(Math.max(0, c.Gend - c.B)) }));
+      if (c.nLeft >= 1) sub.append(' · nötig ', h('b', { text: eur0(c.Pnow) }), ' im Monat bis ' + dateMonthName(c.target, true));
+      else sub.append(' · Zieldatum ist vorbei');
     }
-    const pots = expectedSplit();
-    const potLine = $('#savedPots');
-    potLine.hidden = !(pots && pots.depot != null);
-    potLine.textContent = pots && pots.depot != null ? 'Depot ' + eur0(pots.depot) + ' · Tagesgeld ' + eur0(pots.cash) + (pots.shares != null ? ' · Mitarbeiteraktien ' + eur0(pots.shares) : '') : '';
+    sub.hidden = !!c.reached;
     const noDeposits = !S.savings.items.some(i => i.kind === 'start' || i.kind === 'value');
     const lastUpd = lastValueDate();
     $('#valueInfo').textContent = noDeposits
@@ -2840,8 +2822,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
 
     const pill = $('#planStatus');
     let cls = '', txt = '';
-    if (c.reached) { cls = 'good'; txt = 'Ziel erreicht'; }
-    else {
+    if (!c.reached) {
       // Vergleich mit der eigenen Sparrate: was bis heute fällig war gegen das, was wirklich eingezahlt wurde
       const own = ownRateCheck(c);
       if (own) {
@@ -2854,14 +2835,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     pill.textContent = txt;
     pill.hidden = !txt;
 
-    setStat('#stMissing', eur0(Math.max(0, c.Gend - c.B)), c.reached ? 'Ziel erreicht' : '');
-    setStat('#stNeeded', eur0(c.reached ? 0 : c.Pnow), c.nLeft >= 1 ? 'bis ' + dateMonthName(c.target, true) : 'Zieldatum ist vorbei');
-    if (c.reached) setStat('#stDone', 'Geschafft', '');
-    else if (c.baseRate) setStat('#stDone', isFinite(c.mGoalBase) ? dateMonthName(addMonthsDate(c.today, c.mGoalBase), true) : 'über 100 J.', 'mit ' + eur0(c.baseRate) + (c.rate ? ' im Monat' : ' (Schnitt)'));
-    else {
-      setStat('#stDone', '–', '');
-      $('#stDone').append(h('button', { type: 'button', class: 'linkbtn small-link', onclick: () => openPlan('#planMonthly') }, 'Sparrate eintragen'));
-    }
     renderMilestones(c);
     renderStreak(c);
     renderDuo(c);
@@ -2944,7 +2917,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     list.replaceChildren();
     const sorted = S.savings.items.slice().reverse().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     const KIND = KIND_NAME;
-    const SHOW = 8;
+    const SHOW = 3;
     (S.ui.savAll ? sorted : sorted.slice(0, SHOW)).forEach(it => {
       const title = it.note || KIND[it.kind];
       const meta = DF_DATE.format(parseISO(it.date)) + (it.note && it.note !== KIND[it.kind] ? ' · ' + KIND[it.kind] : '');
@@ -3273,6 +3246,14 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     if (mode === 'depot') prefillFix();
     showErr('#savErr', '');
     showErr('#fixErr', '');
+  }
+  function openLimits() {
+    if (S.ui.tab !== 'einst') { setTab('einst'); setTimeout(openLimits, 60); return; }
+    const box = $('#limBox');
+    box.open = true;
+    renderBudgetEditor();
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }
   function openPlan(focusSel) {
     if (S.ui.tab !== 'einst') { setTab('einst'); setTimeout(() => openPlan(focusSel), 60); return; }
@@ -4083,9 +4064,10 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     cmp.hidden = !(prevSum > 0 && total > 0);
     if (!cmp.hidden) {
       const dlt = (total - prevSum) / prevSum * 100;
-      const ref = 'im ' + MONTHS[Number(pk.slice(5)) - 1] + ' bis zum ' + day + '.';
+      const ref = 'im ' + MON_SHORT[Number(pk.slice(5)) - 1];
       cmp.className = 'sr-cmp ' + (Math.abs(dlt) < 1 ? '' : dlt > 0 ? 'up' : 'down');
-      cmp.textContent = Math.abs(dlt) < 1 ? 'Etwa so viel wie ' + ref : PCT0.format(Math.abs(dlt)) + ' % ' + (dlt > 0 ? 'mehr' : 'weniger') + ' als ' + ref;
+      cmp.textContent = Math.abs(dlt) < 1 ? 'wie ' + ref : PCT0.format(Math.abs(dlt)) + ' % ' + (dlt > 0 ? 'mehr' : 'weniger') + ' als ' + ref;
+      cmp.title = 'Verglichen mit dem ' + MONTHS[Number(pk.slice(5)) - 1] + ' bis zum ' + day + '.';
     }
   }
   function renderDayBudget() {
@@ -4112,13 +4094,8 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       ? 'Das Minus aus dem ' + prevName + ' ist noch nicht ausgeglichen.'
       : 'Du hast mehr ausgegeben, als nach festen Kosten und Sparrate übrig war.';
     else if (b.daysLeft <= 1) per = 'Heute ist der letzte Tag im ' + mName + '.';
-    else per = 'Das sind etwa ' + (b.perDay >= 10 ? eur0(b.perDay) : eur(b.perDay)) + ' pro Tag für die restlichen ' + b.daysLeft + ' Tage.';
+    else per = 'Etwa ' + (b.perDay >= 10 ? eur0(b.perDay) : eur(b.perDay)) + ' pro Tag, noch ' + b.daysLeft + ' Tage';
     $('#dayPer').textContent = per;
-    const carryLine = $('#dayCarry');
-    carryLine.hidden = !hasCarry;
-    carryLine.textContent = !hasCarry ? '' : b.carry > 0
-      ? 'Davon ' + eur(b.carry) + ' übrig aus dem ' + prevName + '.'
-      : 'Das Minus von ' + eur(-b.carry) + ' aus dem ' + prevName + ' ist schon abgezogen.';
     const fill = $('#dayFill');
     const pct = b.avail > 0 ? Math.min(1, b.spent / b.avail) : 1;
     fill.style.width = (pct * 100).toFixed(1) + '%';
@@ -4154,6 +4131,8 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       ' Was am Monatsende noch frei ist, kommt automatisch in den nächsten Monat. Ein Minus genauso.' +
       ' Deinen Kontostand kennt die App nicht. Wenn die Zahl nicht zu deinem Konto passt, gleich sie unten ab.';
     $('#dayReset').hidden = !hasCarry;
+    $('#dayCalcBtn').setAttribute('aria-expanded', String($('#dayCalc').open));
+    $('#dayCheckBtn').setAttribute('aria-expanded', String($('#dayCheck').open));
     renderCheck();
   }
 
@@ -4200,30 +4179,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       ie.textContent = share > 100 ? 'Das ist mehr als dein Netto von ' + eur0(inc) + '.' : 'Das sind ' + PCT0.format(share) + ' % von deinem Netto.';
       ie.hidden = false;
     } else ie.hidden = true;
-
-    // Balken
-    const bars = $('#catBars');
-    bars.replaceChildren();
-    const sums = groupSum(items);
-    const rows = Object.keys(sums).filter(k => sums[k] > 0).sort((a, b) => sums[b] - sums[a]);
-    // Limits gelten pro Monat, deshalb nur bei einem Monat einzeichnen, nicht bei den letzten 30 Tagen
-    const budgets = !q && per !== 'last30' && S.plan ? S.plan.budgets : {};
-    const maxV = Math.max(1, ...rows.map(k => Math.max(sums[k], budgets[k] || 0)));
-    if (!rows.length) bars.append(h('p', { class: 'empty', text: 'Noch keine Ausgaben in diesem Zeitraum.' }));
-    rows.forEach((k, idx) => {
-      const v = sums[k], b = budgets[k], over = b && v > b;
-      const fill = h('div', { class: 'fill' + (over ? ' over' : idx === 0 ? ' top' : '') });
-      fill.style.width = (v / maxV * 100).toFixed(2) + '%';
-      if (!over) fill.style.background = catColor(k);
-      const track = h('div', { class: 'track' }, fill);
-      if (b) { const lim = h('div', { class: 'limit', title: 'Limit ' + eur0(b) }); lim.style.left = 'calc(' + (b / maxV * 100).toFixed(2) + '% - 1px)'; track.append(lim); }
-      const row = h('div', { class: 'bar tap', 'data-cat': k, role: 'button', tabindex: '0' },
-        h('div', { class: 'lab' }, h('span', { text: CAT[k].name }), h('b', null, eur(v), h('small', { text: PCT0.format(total ? v / total * 100 : 0) + ' %' }))),
-        track);
-      if (b) row.append(h('div', { class: 'blim' + (over ? ' over' : ''), text: over ? eur0(v - b) + ' über deinem Limit von ' + eur0(b) : 'Limit ' + eur0(b) + ', noch ' + eur0(b - v) + ' frei' }));
-      bars.append(row);
-    });
-
 
     // Liste
     const list = $('#expList');
@@ -4389,22 +4344,14 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   function renderLimits() {
     const card = $('#limCard');
     const ok = isReady() && !!S.plan;
-    card.hidden = !ok;
-    if (!ok) return;
+    const keys = ok ? CATS.map(c => c.id).filter(id => S.plan.budgets[id]) : [];
+    $('#limSum').textContent = keys.length ? (keys.length === 1 ? '1 Kategorie' : keys.length + ' Kategorien') : 'noch keine';
+    card.hidden = !keys.length;
+    if (!keys.length) return;
     const k = monthKeyOf(new Date()), mName = MONTHS[Number(k.slice(5)) - 1];
-    const keys = CATS.map(c => c.id).filter(id => S.plan.budgets[id]);
-    $('#limTitle').textContent = keys.length ? 'Limits im ' + mName : 'Limits pro Monat';
-    const tog = $('#limToggle');
-    tog.textContent = S.ui.limEdit ? 'Fertig' : keys.length ? 'Ändern' : 'Festlegen';
-    tog.setAttribute('aria-expanded', String(S.ui.limEdit));
-    $('#budgetEditor').hidden = !S.ui.limEdit;
+    $('#limTitle').textContent = 'Limits im ' + mName;
     const bars = $('#limBars');
-    bars.hidden = S.ui.limEdit;
     bars.replaceChildren();
-    if (!keys.length) {
-      bars.append(h('p', { class: 'hint', text: 'Noch keine Limits. Leg fest, wie viel du pro Kategorie im Monat höchstens ausgeben willst.' }));
-      return;
-    }
     const sts = keys.map(id => Object.assign({ id }, limitState(id, k))).sort((a, b) => b.r - a.r);
     sts.forEach(st => {
       const fill = h('div', { class: 'fill' + (st.state ? ' ' + st.state : '') });
@@ -4687,28 +4634,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       : S.plan.income
         ? 'Kommt aus deinem Plan. Weicht ein Monat ab, etwa durch Urlaubsgeld, trag hier den echten Betrag ein.'
         : 'Trag dein Netto ein, dann siehst du, was übrig bleibt. Für alle Monate geht das unter „Dein Plan“.';
-
-    // Stand
-    const stand = $('#rvStand');
-    stand.replaceChildren();
-    const row = (label, value, opts) => {
-      opts = opts || {};
-      const li = h('li', { class: 'item' + (opts.total ? ' total' : '') }, h('span', { class: 't', text: label }));
-      if (opts.meta) li.append(h('span', { class: 'meta', text: opts.meta }));
-      li.append(h('span', { class: 'amt' + (opts.cls ? ' ' + opts.cls : ''), text: value }));
-      return li;
-    };
-    const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + eur(Math.abs(v));
-    stand.append(row('Stand am Monatsanfang', eur(r.balStart)));
-    if (r.starts) stand.append(row('Startguthaben', signed(r.starts)));
-    stand.append(row('Eingezahlt', signed(r.saved), { meta: rate ? 'geplant ' + eur0(rate) : '' }));
-    if (r.taken > 0) stand.append(row('Abgehoben', signed(-r.taken)));
-    if (r.gains) {
-      const base = r.balStart + r.starts + Math.max(0, r.deposits);
-      stand.append(row('Wertentwicklung', signed(r.gains), { cls: r.gains > 0 ? 'up' : 'down', meta: base > 0 ? (r.gains > 0 ? '+' : '−') + PCT1.format(Math.abs(r.gains) / base * 100) + ' %' : '' }));
-    }
-    stand.append(row(r.cur ? 'Stand heute' : 'Stand am Monatsende', eur(r.balEnd), { total: true }));
-    if (c) stand.append(row('Anteil am Ziel', PCT1.format(Math.min(100, r.balStart / c.Gend * 100)) + ' % → ' + PCT1.format(Math.min(100, r.balEnd / c.Gend * 100)) + ' %'));
 
     // Ausgaben nach Kategorie
     const cats = $('#rvCats');
@@ -5825,10 +5750,18 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       render();
       toast('Beispiele gelöscht');
     });
-    $('#limToggle').addEventListener('click', () => {
-      S.ui.limEdit = !S.ui.limEdit;
-      if (S.ui.limEdit) renderBudgetEditor();
-      render();
+    $('#limToggle').addEventListener('click', openLimits);
+    $('#limBox').addEventListener('toggle', () => { if ($('#limBox').open) renderBudgetEditor(); else render(); });
+    // Die beiden Knöpfe unter „Noch frei“ klappen jeweils ihren Teil auf, der andere geht zu
+    [['#dayCalcBtn', '#dayCalc', '#dayCheck'], ['#dayCheckBtn', '#dayCheck', '#dayCalc']].forEach(([btn, box, other]) => {
+      $(btn).addEventListener('click', () => {
+        const open = !$(box).open;
+        $(other).open = false;
+        $(box).open = open;
+        $('#dayCalcBtn').setAttribute('aria-expanded', String($('#dayCalc').open));
+        $('#dayCheckBtn').setAttribute('aria-expanded', String($('#dayCheck').open));
+        if (open && box === '#dayCheck') setTimeout(() => $('#chkBal').focus(), 50);
+      });
     });
 
     // Feste Ausgaben
