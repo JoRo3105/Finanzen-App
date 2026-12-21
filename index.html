@@ -1321,7 +1321,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         <div class="data-body">
           <p class="hint" id="csvHint">Übernimm Buchungen aus deiner Banking-App. Die App zeigt dir danach, was noch fehlt, und du übernimmst es mit einem Tipp. Alles wird auf deinem Handy ausgelesen, nichts geht ins Internet.</p>
           <input type="file" id="shotFile" accept="image/*" multiple hidden>
-          <input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden>
+          <input type="file" id="csvFile" hidden>
           <div class="btnrow"><button class="btn" type="button" id="shotBtn">Screenshot</button><button class="btn secondary" type="button" id="pasteBtn">Text einfügen</button><button class="btn secondary" type="button" id="csvBtn">Datei</button></div>
           <details class="more" id="walletHelp">
             <summary>Apple-Pay-Zahlungen automatisch sammeln</summary>
@@ -1740,7 +1740,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 25 vom 9. Dezember 2026</p>
+          <p class="hint">App-Version 26 vom 21. Dezember 2026</p>
         </div>
       </details>
 
@@ -6534,6 +6534,14 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   const CSV_TYPES = { ausgabe: 'Ausgabe', spar: 'Aufs Sparen', einnahme: 'Einnahme', raus: 'Vom Sparen genommen', skip: 'Nicht übernehmen' };
   function setCsvStatus(t) { const e = $('#csvStatus'); e.textContent = t || ''; e.hidden = !t; }
   function decodeBytes(buf) {
+    const b = new Uint8Array(buf), n = Math.min(b.length, 400);
+    if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf);
+    if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
+    // UTF-16 ohne Kennung: fast jedes zweite Byte ist 0
+    let z0 = 0, z1 = 0;
+    for (let i = 0; i < n; i++) if (!b[i]) { if (i % 2) z1++; else z0++; }
+    if (n > 20 && z1 > n * 0.3) return new TextDecoder('utf-16le').decode(buf);
+    if (n > 20 && z0 > n * 0.3) return new TextDecoder('utf-16be').decode(buf);
     try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
     catch (e) { return new TextDecoder('windows-1252').decode(buf); }
   }
@@ -6560,18 +6568,30 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   }
   function csvDate(s) {
     s = String(s || '').trim();
-    let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/);
-    if (m) { const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]); return y + '-' + pad(Number(m[2])) + '-' + pad(Number(m[1])); }
-    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    const ok = (y, mo, d) => (mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? y + '-' + pad(mo) + '-' + pad(d) : null);
+    // 31.12.2026, 31.12.26, 31/12/2026, auch mit Uhrzeit dahinter
+    let m = s.match(/^(\d{1,2})([./])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/);
+    if (m) {
+      const y = m[4].length === 2 ? 2000 + Number(m[4]) : Number(m[4]);
+      let d = Number(m[1]), mo = Number(m[3]);
+      if (m[2] === '/' && mo > 12 && d <= 12) { const x = d; d = mo; mo = x; }
+      return ok(y, mo, d);
+    }
+    // 2026-12-31, 2026/12/31, 2026.12.31, auch mit Uhrzeit
+    m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/);
+    if (m) return ok(Number(m[1]), Number(m[2]), Number(m[3]));
     return null;
   }
   function csvAmount(s) {
-    s = String(s || '').replace(/\s|€|eur/gi, '');
+    s = String(s || '').replace(/[\s\u00a0\u202f']|€|eur/gi, '');
     if (!s) return NaN;
-    let neg = /^[-−]/.test(s) || /-$/.test(s);
-    s = s.replace(/^[-−+]/, '').replace(/-$/, '');
-    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    let neg = /^[-−–]/.test(s) || /-$/.test(s) || /^\(.*\)$/.test(s);
+    // „12,34 S“ (Soll) und „12,34 H“ (Haben)
+    if (/\d[SH]$/i.test(s)) { if (/S$/i.test(s)) neg = true; s = s.slice(0, -1); }
+    s = s.replace(/^[-−–+(]/, '').replace(/[-)]$/, '');
+    const c = s.lastIndexOf(','), p = s.lastIndexOf('.');
+    if (c >= 0 && p >= 0) s = c > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    else if (c >= 0) s = s.indexOf(',') !== c ? s.replace(/,/g, '') : s.replace(',', '.');
     else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
     if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
     const v = round2(parseFloat(s));
@@ -6587,32 +6607,52 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     const count = ch => (lines.match(new RegExp(ch === '\t' ? '\\t' : '\\' + ch, 'g')) || []).length;
     const d = [';', '\t', ','].sort((a, b) => count(b) - count(a))[0];
     const recs = csvRecords(text, d);
-    const findCol = (row, tests) => { for (const t of tests) { const i = row.findIndex(c => t(norm(c).trim())); if (i >= 0) return i; } return -1; };
+    // Spalten über ihre Überschrift finden; Spalten zum eigenen Konto zählen nie als Gegenseite
+    const own = c => /auftragskonto|kontoinhaber|bankname|bank name|account name|eigenes konto/.test(c);
+    const findCol = (row, tests, skipOwn) => { for (const t of tests) { const i = row.findIndex(c => { const n = norm(c).trim(); return !(skipOwn && own(n)) && t(n); }); if (i >= 0) return i; } return -1; };
     let hi = -1, col = null;
     for (let r = 0; r < Math.min(recs.length, 40); r++) {
       const row = recs[r];
-      const date = findCol(row, [c => /^(buchungstag|buchungsdatum|datum|buchung|booking date|date|transaktionsdatum)$/.test(c), c => /^(valuta|valutadatum|wertstellung|wertstellungsdatum)$/.test(c), c => c.indexOf('datum') >= 0 || c.indexOf('buchungstag') >= 0]);
-      const amount = findCol(row, [c => /^(betrag|betrag eur|betrag in eur|umsatz|umsatz in eur|amount|amount eur|betrag euro)$/.test(c), c => c.indexOf('betrag') === 0 || c.indexOf('umsatz') === 0 || c.indexOf('amount') === 0]);
-      const soll = findCol(row, [c => /^soll( eur)?$/.test(c)]), haben = findCol(row, [c => /^haben( eur)?$/.test(c)]);
+      const date = findCol(row, [c => /^(buchungstag|buchungsdatum|datum|buchung|booking date|date|transaktionsdatum|umsatzdatum|belegdatum|completed date|started date|transaction date|posting date)$/.test(c), c => /^(valuta|valutadatum|wertstellung|wertstellungsdatum|value date)$/.test(c), c => c.indexOf('datum') >= 0 || c.indexOf('buchungstag') >= 0 || /\bdate\b/.test(c)]);
+      const amount = findCol(row, [c => /^(betrag|betrag eur|betrag in eur|umsatz|umsatz in eur|amount|amount eur|betrag euro)$/.test(c), c => c.indexOf('betrag') === 0 || c.indexOf('umsatz') === 0 || c.indexOf('amount') === 0, c => c.indexOf('betrag') >= 0, c => c === 'netto', c => c === 'brutto']);
+      const soll = findCol(row, [c => /^(soll|ausgang|ausgaben|belastung|debit)\b/.test(c)]), haben = findCol(row, [c => /^(haben|eingang|eingaenge|einnahmen|gutschrift|credit)\b/.test(c)]);
       if (date >= 0 && (amount >= 0 || (soll >= 0 && haben >= 0))) {
         hi = r;
         col = {
           date, amount, soll, haben,
-          name: findCol(row, [c => /zahlungsempfaenger|beguenstigter|empfaenger|auftraggeber|zahlungspflichtiger|gegenseite|partner/.test(c), c => /^(name|payee|counterparty)$/.test(c), c => c.indexOf('name') >= 0]),
-          purpose: findCol(row, [c => c.indexOf('verwendungszweck') >= 0, c => /^(beschreibung|description|zweck|reference|referenz)$/.test(c), c => c.indexOf('buchungstext') >= 0 || c === 'text'])
+          to: findCol(row, [c => /zahlungsempfaenger|beguenstigter|empfaenger|payee|merchant|haendler/.test(c)], true),
+          from: findCol(row, [c => /zahlungspflichtig|auftraggeber/.test(c)], true),
+          name: findCol(row, [c => /gegenseite|partner|zahlungsbeteiligter|counterparty/.test(c), c => /^(name|payee)$/.test(c), c => c.indexOf('name') >= 0], true),
+          purpose: findCol(row, [c => c.indexOf('verwendungszweck') >= 0, c => /^(beschreibung|description|zweck|reference|referenz|payment reference)$/.test(c), c => c.indexOf('buchungstext') >= 0 || c === 'text']),
+          status: findCol(row, [c => /^(status|state)$/.test(c)]),
+          sh: -1
         };
         break;
       }
     }
     if (hi < 0) return null;
+    // Manche Banken schreiben den Betrag ohne Vorzeichen und daneben „S“ oder „H“
+    if (col.amount >= 0) {
+      const data = recs.slice(hi + 1, hi + 41), width = Math.max(0, ...data.map(r => r.length));
+      for (let k = 0; k < width && col.sh < 0; k++) {
+        if (k === col.amount) continue;
+        const v = data.map(r => String(r[k] || '').trim()).filter(Boolean);
+        if (v.length && v.filter(x => /^[SH]$/i.test(x)).length >= v.length * 0.8) col.sh = k;
+      }
+    }
     const out = [];
     const t = todayISO();
     recs.slice(hi + 1).forEach(row => {
       const datum = csvDate(row[col.date]);
-      let amount = col.amount >= 0 ? csvAmount(row[col.amount]) : round2((csvAmount(row[col.haben]) || 0) - Math.abs(csvAmount(row[col.soll]) || 0));
+      let amount = col.amount >= 0 ? csvAmount(row[col.amount]) : round2(Math.abs(csvAmount(row[col.haben]) || 0) - Math.abs(csvAmount(row[col.soll]) || 0));
+      if (col.sh >= 0 && isFinite(amount)) { const k = String(row[col.sh] || '').trim().toUpperCase(); if (k === 'S') amount = -Math.abs(amount); else if (k === 'H') amount = Math.abs(amount); }
       if (!datum || datum > t || !isFinite(amount) || Math.abs(amount) < 0.005) return;
+      if (col.status >= 0 && /declined|reverted|failed|abgelehnt|storniert|abgebrochen|fehlgeschlagen/.test(norm(row[col.status]))) return;
       const zweck = col.purpose >= 0 ? String(row[col.purpose] || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
-      let name = col.name >= 0 ? tidyName(row[col.name]) : '';
+      // Bei Ausgaben zählt der Empfänger, bei Eingängen der Auftraggeber
+      const side = amount < 0 ? [col.to, col.from, col.name] : [col.from, col.to, col.name];
+      let name = '';
+      for (const k of side) { if (k >= 0 && !name) name = tidyName(row[k]); }
       if (!name) name = tidyName(zweck.slice(0, 40)) || 'Buchung';
       const words = norm(name + ' ' + zweck);
       const art = amount > 0 && /\b(lohn|gehalt|bezuege|entgelt)/.test(words) ? 'lohn'
@@ -6689,21 +6729,39 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     // Nur wenn fast alle Zeilen so aussehen, sonst ist es eine andere Datei
     return fit && fit >= lines.length * 0.8 ? out : null;
   }
+  function useCsvList(list, wallet) {
+    if (!list.length) { csvState = null; setCsvStatus('In der Datei stehen keine Buchungen.'); render(); return; }
+    csvState = csvMatch(list);
+    setCsvStatus(wallet ? 'Apple-Pay-Datei mit ' + (list.length === 1 ? 'einer Zahlung' : list.length + ' Zahlungen') + '. Was schon eingetragen ist, übernimmt die App nicht doppelt.' : '');
+    $('#csvCard').open = true;
+    render();
+  }
+  // Zeigt die Spaltennamen, damit man sieht, woran es hakt. Zeilen mit Ziffern (Kontonummern, Beträge) bleiben weg.
+  function csvNoColumns(txt) {
+    const d = [';', '\t', ','].sort((a, b) => txt.split(b).length - txt.split(a).length)[0];
+    const row = csvRecords(txt.split(/\r?\n/).slice(0, 40).join('\n'), d).find(r => r.filter(Boolean).length >= 3 && !/\d/.test(r.join('')));
+    return 'In der Datei habe ich keine Spalten für Datum und Betrag gefunden.' + (row ? ' Gefundene Spalten: ' + row.filter(Boolean).slice(0, 12).join(', ') + '.' : ' Ist es wirklich der CSV-Export der Umsätze?');
+  }
   function readCsvFile(file) {
     if (!file) return;
     if (!S.plan) { toast('Leg zuerst unter „Ziel“ dein Sparziel an.'); return; }
     setCsvStatus('Lese die Datei …');
     const fr = new FileReader();
     fr.onload = () => {
+      const head = new Uint8Array(fr.result.slice(0, 4));
+      const kind = head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46 ? 'pdf'
+        : head[0] === 0x50 && head[1] === 0x4B ? 'zip' : head[0] === 0xD0 && head[1] === 0xCF ? 'xls' : '';
+      if (kind) {
+        csvState = null;
+        setCsvStatus(kind === 'pdf' ? 'Das ist eine PDF-Datei. Lade in deiner Banking-App die Umsätze bitte als CSV herunter, nicht als PDF.'
+          : 'Das ist eine Excel- oder ZIP-Datei. Lade die Umsätze bitte als CSV herunter. Wenn deine Bank nur Excel anbietet: Datei in Numbers öffnen und über Teilen, Exportieren, CSV speichern.');
+        render(); return;
+      }
       const txt = decodeBytes(fr.result);
       const wallet = parseWallet(txt);
       const list = wallet || parseCsv(txt);
-      if (!list) { csvState = null; setCsvStatus('In der Datei habe ich keine Spalten für Datum und Betrag gefunden. Ist es wirklich der CSV-Export der Umsätze?'); render(); return; }
-      if (!list.length) { csvState = null; setCsvStatus('In der Datei stehen keine Buchungen.'); render(); return; }
-      csvState = csvMatch(list);
-      setCsvStatus(wallet ? 'Apple-Pay-Datei mit ' + (list.length === 1 ? 'einer Zahlung' : list.length + ' Zahlungen') + '. Was schon eingetragen ist, übernimmt die App nicht doppelt.' : '');
-      $('#csvCard').open = true;
-      render();
+      if (!list) { csvState = null; setCsvStatus(csvNoColumns(txt)); render(); return; }
+      useCsvList(list, !!wallet);
     };
     fr.onerror = () => setCsvStatus('Die Datei ließ sich nicht lesen.');
     fr.readAsArrayBuffer(file);
@@ -7655,7 +7713,12 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#pasteCancel').addEventListener('click', () => { $('#pasteBox').hidden = true; $('#pasteText').value = ''; });
     $('#pasteGo').addEventListener('click', () => {
       if (!S.plan) { toast('Leg zuerst unter „Ziel“ dein Sparziel an.'); return; }
-      const list = parseWallet($('#pasteText').value) || parseBankText($('#pasteText').value);
+      const txt = $('#pasteText').value;
+      const wallet = parseWallet(txt);
+      // Kopierter Inhalt einer CSV-Datei oder Tabelle: genauso wie die Datei behandeln
+      const table = !wallet && /[;\t,]/.test(txt) ? parseCsv(txt) : null;
+      if (table && table.length) { $('#pasteText').value = ''; $('#pasteBox').hidden = true; useCsvList(table, false); return; }
+      const list = wallet || parseBankText(txt);
       if (list.length) { $('#pasteText').value = ''; $('#pasteBox').hidden = true; }
       showParsed(list, 'paste');
     });

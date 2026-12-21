@@ -82,6 +82,76 @@ test('Kontoauszug als CSV einlesen', async ({ newPage, base }) => {
   expect(m && m.items.some(i => i.text.indexOf('Aral') === 0 && i.cat === 'mobil'), 'Tankstelle nicht als Mobilität übernommen');
 });
 
+test('CSV-Text über „Text einfügen“, Empfänger und Auftraggeber getrennt', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [] } } }));
+  const csv = ['"Konto";"Girokonto"', '"Zeitraum";"letzte 30 Tage"', '',
+    '"Buchungsdatum";"Wertstellung";"Status";"Zahlungspflichtige*r";"Zahlungsempfänger*in";"Verwendungszweck";"Betrag (€)"',
+    '"' + H.de(H.daysAgo(0)) + '";"' + H.de(H.daysAgo(0)) + '";"Gebucht";"Max Muster";"Bäckerei Korn";"Brötchen";"-4,80"',
+    '"' + H.de(H.daysAgo(1)) + '";"' + H.de(H.daysAgo(1)) + '";"Gebucht";"Erika Beispiel";"Max Muster";"Pizza zurück";"25,00"'].join('\n');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.click('#pasteBtn');
+  await page.fill('#pasteText', csv);
+  await page.click('#pasteGo');
+  await page.waitForTimeout(400);
+  const txt = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.textContent).join(' | '));
+  expect((await page.$$eval('#csvNew .scan-row', r => r.length)) === 2, 'Erwartet 2 Buchungen aus dem eingefügten Text: ' + txt);
+  expect(/Bäckerei Korn/.test(txt) && /Erika Beispiel/.test(txt) && !/Max Muster/.test(txt), 'Falsche Gegenseite: ' + txt);
+});
+
+test('CSV-Varianten: UTF-16, englische Spalten, Uhrzeit, abgelehnte Zahlung', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [] } } }));
+  const d0 = H.daysAgo(0), d1 = H.daysAgo(1);
+  const csv = ['Type\tProduct\tStarted Date\tCompleted Date\tDescription\tAmount\tFee\tCurrency\tState\tBalance',
+    'CARD_PAYMENT\tCurrent\t' + d0 + ' 09:12:00\t' + d0 + ' 10:15:00\tCafe Sonne\t-3.50\t0.00\tEUR\tCOMPLETED\t96.50',
+    'CARD_PAYMENT\tCurrent\t' + d1 + ' 18:00:00\t' + d1 + ' 18:01:00\tKino Lux\t-1,012.40\t0.00\tEUR\tCOMPLETED\t100.00',
+    'CARD_PAYMENT\tCurrent\t' + d1 + ' 17:00:00\t\tSchuhladen\t-80.00\t0.00\tEUR\tDECLINED\t100.00'].join('\r\n');
+  const buf = Buffer.concat([Buffer.from([0xFF, 0xFE]), Buffer.from(csv, 'utf16le')]);
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.setInputFiles('#csvFile', { name: 'statement.csv', mimeType: 'text/csv', buffer: buf });
+  await page.waitForTimeout(500);
+  const txt = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.textContent).join(' | '));
+  expect((await page.$$eval('#csvNew .scan-row', r => r.length)) === 2, 'Erwartet 2 Buchungen, abgelehnte nicht: ' + txt);
+  expect(/Cafe Sonne/.test(txt) && /3,50/.test(txt) && /1\.012,40/.test(txt) && !/Schuhladen/.test(txt), 'Inhalt falsch: ' + txt);
+});
+
+test('CSV mit S/H-Kennzeichen und Spalten zum eigenen Konto', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [] } } }));
+  const csv = ['Bezeichnung Auftragskonto;IBAN Auftragskonto;Bankname Auftragskonto;Buchungstag;Name Zahlungsbeteiligter;Verwendungszweck;Betrag;',
+    'Girokonto;DE00123456780000000000;Beispielbank;' + H.de(H.daysAgo(0)) + ';Blumen Rosa;Strauß;19,90;S',
+    'Girokonto;DE00123456780000000000;Beispielbank;' + H.de(H.daysAgo(1)) + ';Flohmarkt Verkauf;Regal;40,00;H'].join('\r\n');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.setInputFiles('#csvFile', { name: 'umsaetze.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'latin1') });
+  await page.waitForTimeout(500);
+  const txt = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.textContent).join(' | '));
+  expect(/Blumen Rosa/.test(txt) && /Flohmarkt/.test(txt) && !/Beispielbank/.test(txt), 'Falscher Name: ' + txt);
+  await page.click('#csvApply');
+  await page.waitForTimeout(300);
+  const m = await H.stored(page, 'ledger/months/' + H.daysAgo(0).slice(0, 7));
+  expect(m && m.items.some(i => i.text.indexOf('Blumen Rosa') === 0 && i.amount === 19.9), 'S-Buchung nicht als Ausgabe übernommen');
+  const ex = await page.evaluate(() => JSON.stringify(Object.values(JSON.parse(localStorage.getItem('finanzen.daten.v1')))));
+  expect(/Flohmarkt/.test(ex) && !(m.items.some(i => /Flohmarkt/.test(i.text))), 'H-Buchung als Ausgabe statt Einnahme');
+});
+
+test('Falsche Datei oder unbekannte Spalten: verständlicher Hinweis', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.setInputFiles('#csvFile', { name: 'auszug.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 ...') });
+  await page.waitForTimeout(400);
+  expect(/PDF/.test(await page.textContent('#csvStatus')), 'Kein Hinweis auf PDF');
+  await page.setInputFiles('#csvFile', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('Tag;Wofür;Wieviel\n01.12.2026;Kaffee;3,00\n') });
+  await page.waitForTimeout(400);
+  expect(/Gefundene Spalten: Tag, Wofür, Wieviel/.test(await page.textContent('#csvStatus')), 'Spalten werden nicht genannt: ' + await page.textContent('#csvStatus'));
+  expect(!(await page.$eval('#csvFile', e => e.getAttribute('accept'))), 'Dateiauswahl schränkt Dateitypen ein, iOS graut dann CSV-Dateien aus');
+});
+
 test('Eintrag nach links wischen löscht ihn, Rückgängig holt ihn zurück', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(1) }));
