@@ -152,6 +152,69 @@ test('Falsche Datei oder unbekannte Spalten: verständlicher Hinweis', async ({ 
   expect(!(await page.$eval('#csvFile', e => e.getAttribute('accept'))), 'Dateiauswahl schränkt Dateitypen ein, iOS graut dann CSV-Dateien aus');
 });
 
+test('Doppelte Einträge finden, löschen oder behalten', async ({ newPage, base }) => {
+  const page = await newPage();
+  const lm = H.monthKey(1);
+  const items = [
+    { id: 'f1', date: lm + '-01', text: 'Handyvertrag', amount: 20, cat: 'wohnen', src: 'fixed' },
+    { id: 'i1', date: lm + '-15', text: 'Telefonica Germany', amount: 20, cat: 'wohnen', src: 'auto', imp: 1 },
+    { id: 'm1', date: lm + '-10', text: 'Rewe', amount: 22.4, cat: 'essen', src: 'auto' },
+    { id: 'm2', date: lm + '-12', text: 'Rewe Markt GmbH', amount: 22.4, cat: 'essen', src: 'auto', imp: 1 },
+    { id: 'b1', date: lm + '-03', text: 'Bäcker', amount: 3.8, cat: 'essen', src: 'auto' },
+    { id: 'b2', date: lm + '-04', text: 'Bäcker', amount: 3.8, cat: 'essen', src: 'auto' }];
+  await H.loadBackup(page, base, H.backup({ months: { [lm]: { items } } }));
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  expect(await page.isVisible('#dupCard'), 'Karte für Doppelte fehlt');
+  const pairs = () => page.$$eval('#dupList .dup-pair', p => p.map(x => x.textContent));
+  let p = await pairs();
+  expect(p.length === 2, 'Erwartet 2 Paare (fest/Import und Rewe), gefunden: ' + p.join(' | '));
+  expect(!p.some(t => /Bäcker/.test(t)), 'Zwei Bäcker an verschiedenen Tagen sind kein Doppel');
+  await page.click('button[aria-label^="Rewe Markt GmbH"]');
+  await page.waitForTimeout(300);
+  const m = await H.stored(page, 'ledger/months/' + lm);
+  expect(!m.items.some(i => i.id === 'm2') && m.items.some(i => i.id === 'm1'), 'Falscher Eintrag gelöscht');
+  p = await pairs();
+  expect(p.length === 1 && /Handyvertrag/.test(p[0]), 'Nach dem Löschen sollte nur das Paar mit der festen Ausgabe bleiben');
+  await page.click('#dupList .dup-keep');
+  await page.waitForTimeout(300);
+  expect(!(await page.isVisible('#dupCard')), 'Nach „beide behalten“ ist die Karte noch da');
+  await page.reload();
+  await page.waitForTimeout(700);
+  await page.click('#tb-ausgaben');
+  await page.waitForTimeout(300);
+  expect(!(await page.isVisible('#dupCard')), 'Behaltenes Paar taucht nach dem Neustart wieder auf');
+});
+
+test('Import: feste Ausgabe mit anderem Tag und Betrag mit Abweichung kommen nicht doppelt', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [
+    { id: 'f1', date: H.daysAgo(12), text: 'Streaming', amount: 13.99, cat: 'freizeit', src: 'fixed' },
+    { id: 'm1', date: H.daysAgo(2), text: 'Rewe', amount: 22, cat: 'essen', src: 'auto' }];
+  const months = {};
+  items.forEach(i => { const k = i.date.slice(0, 7); (months[k] = months[k] || { items: [] }).items.push(i); });
+  await H.loadBackup(page, base, H.backup({ months }));
+  const csv = ['Buchungstag;Verwendungszweck;Beguenstigter/Zahlungspflichtiger;Betrag',
+    H.de(H.daysAgo(4)) + ';Abo;NETFLIX INTERNATIONAL B.V.;-13,99',
+    H.de(H.daysAgo(0)) + ';Einkauf;REWE MARKT GMBH;-22,40',
+    H.de(H.daysAgo(0)) + ';Tanken;ARAL STATION;-50,00'].join('\r\n');
+  await page.click('#tbAdd');
+  await page.click('#addImport');
+  await page.setInputFiles('#csvFile', { name: 'umsaetze.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'latin1') });
+  await page.waitForTimeout(500);
+  const sum = await page.textContent('#csvSummary');
+  expect(/1 ist schon drin/.test(sum), 'Feste Ausgabe nicht erkannt: ' + sum);
+  const rows = await page.$$eval('#csvNew .scan-row', r => r.map(x => ({ t: x.textContent, on: x.querySelector('input').checked })));
+  const rewe = rows.find(r => /Rewe/.test(r.t)), aral = rows.find(r => /Aral/.test(r.t));
+  expect(rewe && !rewe.on && /vielleicht schon drin/.test(rewe.t), 'Rewe mit 22,40 € sollte als „vielleicht schon drin“ abgewählt sein: ' + JSON.stringify(rows));
+  expect(aral && aral.on, 'Neue Buchung sollte angehakt sein');
+  await page.click('#csvApply');
+  await page.waitForTimeout(300);
+  const m = await H.stored(page, 'ledger/months/' + H.daysAgo(0).slice(0, 7));
+  expect(m.items.some(i => /Aral/.test(i.text) && i.imp === 1), 'Importierter Eintrag ohne Herkunft');
+  expect(m.items.filter(i => /rewe/i.test(i.text)).length === 1, 'Rewe doppelt übernommen');
+});
+
 test('Eintrag nach links wischen löscht ihn, Rückgängig holt ihn zurück', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(1) }));

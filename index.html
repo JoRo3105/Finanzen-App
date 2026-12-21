@@ -278,6 +278,13 @@ select { -webkit-appearance: none; appearance: none; padding-right: 34px; backgr
 .scan-list { margin-top: 2px; }
 .scan-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
 .scan-row:first-child { border-top: 0; }
+.dup-pair { padding: 10px 0; border-top: 1px solid var(--line); }
+.dup-pair:first-child { border-top: 0; padding-top: 2px; }
+.dup-line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 4px 0; }
+.dup-line .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dup-line .t small { display: block; color: var(--ink-2); font-size: .82em; }
+.dup-line .amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dup-keep { margin-top: 4px; }
 .scan-row input[type="checkbox"] { grid-row: 1 / span 2; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .scan-row .t { grid-column: 2; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .scan-row .meta { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--muted); min-width: 0; }
@@ -1242,6 +1249,11 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         <span>Das sind Beispiel-Ausgaben, damit du siehst, wie es aussieht.</span>
         <button class="btn secondary small" id="exDelete" type="button">Beispiele löschen</button>
       </div>
+      <article class="card" id="dupCard" hidden>
+        <h2 id="dupTitle">Vielleicht doppelt</h2>
+        <p class="hint">Gleicher Betrag, ähnlicher Name, kurz hintereinander. Lösch den Eintrag, der zu viel ist, oder behalte beide.</p>
+        <div id="dupList"></div>
+      </article>
       <article class="card day-card" id="dayCard" hidden>
         <div class="spend" id="spendRing">
           <h3 id="srTitle">Ausgegeben</h3>
@@ -1740,7 +1752,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 26 vom 21. Dezember 2026</p>
+          <p class="hint">App-Version 27 vom 21. Dezember 2026</p>
         </div>
       </details>
 
@@ -2200,6 +2212,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       src: ['auto', 'rule', 'manual', 'claude', 'none', 'fixed'].indexOf(i.src) >= 0 ? i.src : 'auto'
     };
     if (i.ex === true) o.ex = true;
+    if (i.imp) o.imp = 1;
     return o;
   }
   // Weitere Einnahmen neben dem Gehalt (Geld von der Familie, Erstattungen, Verkäufe …)
@@ -2207,7 +2220,9 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     if (!i || typeof i !== 'object') return null;
     const amount = Number(i.amount);
     if (!isFinite(amount) || amount <= 0 || !ISO_RE.test(String(i.date))) return null;
-    return { id: String(i.id || newId()).slice(0, 40), date: String(i.date), text: String(i.text || '').slice(0, 120), amount: round2(amount) };
+    const o = { id: String(i.id || newId()).slice(0, 40), date: String(i.date), text: String(i.text || '').slice(0, 120), amount: round2(amount) };
+    if (i.imp) o.imp = 1;
+    return o;
   }
   function cleanFixed(i) {
     if (!i || typeof i !== 'object') return null;
@@ -2638,7 +2653,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
   // Steht der feste Posten im Monat schon drin? (automatisch gebucht oder von Hand mit gleichem Namen)
   function fixedMatches(f, arr, k) {
     const id = 'fix-' + f.id + '-' + k, key = norm(f.text).trim();
-    return arr.some(i => i.id === id || (!i.ex && (norm(i.text).trim() === key || norm(i.text).indexOf(' ' + key + ' ') === 0)));
+    return arr.some(i => i.id === id || (!i.ex && (norm(i.text).trim() === key || norm(i.text).indexOf(' ' + key + ' ') === 0 || (i.imp && Math.abs(i.amount - f.amount) < 0.005))));
   }
   function bookFixed(onlyId) {
     const res = { booked: 0, total: 0, changed: false };
@@ -4106,6 +4121,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     renderDayBudget();
     renderLimits();
     renderCal();
+    renderDups();
     ['#expBox', '#csvCard'].forEach(sel => { $(sel).hidden = !$(sel).open; });
     if (catOpen && !$('#catSheet').hidden) renderCatHist();
     const cur = monthKeyOf(new Date());
@@ -6661,14 +6677,82 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     });
     return out;
   }
+  // Namen grob vergleichen: „REWE Markt GmbH“ und „Rewe“ oder „Bäckerei Korn“ und „Bäcker“ gelten als ähnlich
+  const NAME_FILL = new Set(['gmbh', 'und', 'der', 'die', 'das', 'markt', 'sagt', 'danke', 'kartenzahlung', 'lastschrift', 'zahlung', 'www', 'com', 'ltd', 'inc', 'sepa', 'gutschrift', 'ueberweisung', 'dauerauftrag', 'online', 'filiale']);
+  function nameWords(t) { return norm(t).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !NAME_FILL.has(w)); }
+  function similarName(a, b) {
+    const A = nameWords(a), B = nameWords(b);
+    return A.some(x => B.some(y => x === y || (x.length >= 4 && y.length >= 4 && (x.indexOf(y) === 0 || y.indexOf(x) === 0))));
+  }
+  const DUP_OK = 'finanzen.dupOk';
+  function dupOk() { try { return new Set(JSON.parse(lsGet(DUP_OK, '[]'))); } catch (e) { return new Set(); } }
+  // Paare mit gleichem Betrag, die wahrscheinlich dieselbe Zahlung sind
+  function findDups() {
+    const ok = dupOk(), out = [];
+    const scan = (items, kind) => {
+      const list = items.filter(i => !i.ex && i.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      const used = new Set();
+      for (let x = 0; x < list.length; x++) {
+        const a = list[x];
+        if (used.has(a.id)) continue;
+        for (let y = x + 1; y < list.length; y++) {
+          const b = list[y], days = Math.round((parseISO(b.date) - parseISO(a.date)) / 864e5);
+          if (days > 31) break;
+          if (used.has(b.id) || Math.abs(a.amount - b.amount) >= 0.005) continue;
+          const fa = a.src === 'fixed', fb = b.src === 'fixed';
+          const sameText = norm(a.text).trim() === norm(b.text).trim();
+          const hit = fa || fb
+            ? fa !== fb && a.date.slice(0, 7) === b.date.slice(0, 7)
+            : sameText ? days === 0 : days <= 5 && similarName(a.text, b.text);
+          if (!hit) continue;
+          const key = [a.id, b.id].sort().join('|');
+          if (ok.has(key)) continue;
+          used.add(a.id); used.add(b.id);
+          out.push({ a, b, key, kind });
+          break;
+        }
+      }
+    };
+    scan(allExpenses(), 'exp');
+    scan(S.extras.items, 'ext');
+    return out.sort((p, q) => (p.b.date < q.b.date ? 1 : -1));
+  }
+  function deleteExtra(id) {
+    const idx = S.extras.items.findIndex(i => i.id === id);
+    if (idx < 0) return;
+    const it = S.extras.items.splice(idx, 1)[0];
+    saveExtras();
+    render();
+    toast('Gelöscht: ' + it.text, 'Rückgängig', () => { S.extras.items.push(it); saveExtras(); render(); });
+  }
+  function renderDups() {
+    const pairs = isReady() ? findDups() : [];
+    $('#dupCard').hidden = !pairs.length;
+    if (!pairs.length) return;
+    $('#dupTitle').textContent = pairs.length === 1 ? 'Vielleicht doppelt' : pairs.length + ' Paare vielleicht doppelt';
+    const line = (it, kind) => h('div', { class: 'dup-line' },
+      h('span', { class: 't' }, it.text, h('small', { text: Number(it.date.slice(8)) + '.' + Number(it.date.slice(5, 7)) + '.' + (it.src === 'fixed' ? ' · feste Ausgabe' : it.imp ? ' · aus dem Import' : '') })),
+      h('span', { class: 'amt' + (kind === 'ext' ? ' plus' : ''), text: (kind === 'ext' ? '+' : '−') + eur(it.amount) }),
+      h('button', { type: 'button', class: 'linkbtn', 'aria-label': it.text + ' vom ' + Number(it.date.slice(8)) + '.' + Number(it.date.slice(5, 7)) + '. löschen', onclick: () => { haptic(); if (kind === 'ext') deleteExtra(it.id); else deleteExpense(it.id); } }, 'Löschen'));
+    $('#dupList').replaceChildren(...pairs.map(p => h('div', { class: 'dup-pair' }, line(p.a, p.kind), line(p.b, p.kind),
+      h('button', { type: 'button', class: 'linkbtn dup-keep', onclick: () => {
+        const ok = dupOk(); ok.add(p.key); lsSet(DUP_OK, JSON.stringify(Array.from(ok)));
+        render();
+        toast('Beide bleiben.', 'Rückgängig', () => { const o = dupOk(); o.delete(p.key); lsSet(DUP_OK, JSON.stringify(Array.from(o))); render(); });
+      } }, 'Passt so, beide behalten'))));
+  }
   function csvMatch(list) {
     const used = new Set(), exps = allExpenses().filter(i => !i.ex), rows = [], known = [];
-    const near = (iso, d) => iso >= addDaysISO(d, -4) && iso <= addDaysISO(d, 3);
+    // Feste Ausgaben und Daueraufträge bucht die App an ihrem Stichtag, die Bank oft ein paar Tage daneben.
+    // Bei ähnlichem Namen darf der Eintrag in der App auch länger vor der Buchung liegen.
+    const near = (i, d, name) => (i.src === 'fixed' || i.kind === 'auto')
+      ? i.date.slice(0, 7) === d.slice(0, 7) || (i.date >= addDaysISO(d, -10) && i.date <= addDaysISO(d, 10))
+      : i.date >= addDaysISO(d, name && i.text && similarName(i.text, name) ? -10 : -4) && i.date <= addDaysISO(d, 3);
     const dist = (iso, d) => Math.abs(parseISO(iso) - parseISO(d));
     const same = (a, b) => Math.abs(a - b) < 0.005;
-    const pick = (arr, test, d) => {
+    const pick = (arr, test, d, name) => {
       let best = null;
-      arr.forEach(i => { if (!used.has(i.id) && test(i) && near(i.date, d) && (!best || dist(i.date, d) < dist(best.date, d))) best = i; });
+      arr.forEach(i => { if (!used.has(i.id) && test(i) && near(i, d, name) && (!best || dist(i.date, d) < dist(best.date, d))) best = i; });
       if (best) used.add(best.id);
       return best;
     };
@@ -6676,7 +6760,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     list.slice().sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0)).forEach(b => {
       const amt = round2(Math.abs(b.amount)), on = b.datum.slice(0, 7) >= first;
       if (b.amount < 0) {
-        const e = pick(exps, i => same(i.amount, amt), b.datum);
+        const e = pick(exps, i => same(i.amount, amt), b.datum, b.name);
         if (e) { known.push({ b, what: (e.src === 'fixed' ? 'feste Ausgabe „' : 'eingetragen als „') + e.text + '“' }); return; }
         const sv = pick(S.savings.items, i => (i.kind === 'auto' || i.kind === 'in') && same(i.amount, amt), b.datum);
         if (sv) { known.push({ b, what: sv.kind === 'auto' ? 'Sparrate' : 'Einzahlung aufs Sparen' }); return; }
@@ -6686,15 +6770,28 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         if (b.art === 'lohn') { known.push({ b, what: 'Gehalt, rechnet die App selbst' }); return; }
         const sv = pick(S.savings.items, i => i.kind === 'out' && same(-i.amount, amt), b.datum);
         if (sv) { known.push({ b, what: 'vom Sparen genommen' }); return; }
-        const x = pick(S.extras.items, i => same(i.amount, amt), b.datum);
+        const x = pick(S.extras.items, i => same(i.amount, amt), b.datum, b.name);
         if (x) { known.push({ b, what: 'Einnahme „' + x.text + '“' }); return; }
         rows.push({ b, date: b.datum, amount: amt, neg: false, type: b.art === 'eigen' ? 'raus' : 'einnahme', cat: 'sonstiges', autoCat: 'sonstiges', on });
       }
     });
+    // Zweiter Durchgang: ähnlicher Name, kurz davor, Betrag fast gleich. Dann ist es wahrscheinlich
+    // schon von Hand eingetragen, nur mit etwas anderem Betrag. Die Zeile bleibt sichtbar, ist aber abgewählt.
+    let maybe = 0;
+    rows.forEach(r => {
+      if (!r.neg || !r.on) return;
+      const e = exps.find(i => !used.has(i.id) && i.date >= addDaysISO(r.date, -10) && i.date <= addDaysISO(r.date, 3) &&
+        Math.abs(i.amount - r.amount) <= Math.max(2, r.amount * 0.15) && similarName(i.text, r.b.name));
+      if (!e) return;
+      used.add(e.id);
+      r.on = false;
+      r.maybe = '„' + e.text + '“, ' + eur(e.amount) + ' am ' + Number(e.date.slice(8)) + '.' + Number(e.date.slice(5, 7)) + '.';
+      maybe++;
+    });
     // Neueste zuerst, abgewählte ältere Buchungen ans Ende
     rows.sort((a, b) => (a.on !== b.on ? (a.on ? -1 : 1) : a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     known.reverse();
-    return { rows, known, applied: false, added: null, old: rows.filter(r => !r.on).length };
+    return { rows, known, applied: false, added: null, old: rows.filter(r => !r.on && !r.maybe).length, maybe };
   }
   // Datei aus der Kurzbefehle-Automation „Transaktion“: eine Zeile pro Apple-Pay-Zahlung, „Datum;Händler;Betrag“
   const MON_KEYS = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
@@ -6793,6 +6890,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     }
     meta.append(h('span', { class: 'src', text: Number(r.date.slice(8)) + '.' + Number(r.date.slice(5, 7)) + '.' }));
     if (r.b.unsure) meta.append(h('span', { class: 'src unsure', text: 'bitte prüfen' }));
+    if (r.maybe) meta.append(h('span', { class: 'src unsure', text: 'vielleicht schon drin: ' + r.maybe }));
     li.append(cb, h('span', { class: 't', text: r.b.name }), meta, h('span', { class: 'amt' + (r.neg ? '' : ' plus'), text: (r.neg ? '−' : '+') + eur(r.amount) }));
     return li;
   }
@@ -6813,6 +6911,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       const n = sc.rows.length, k = sc.known.length;
       $('#csvSummary').textContent = n
         ? (n === 1 ? '1 Buchung fehlt' : n + ' Buchungen fehlen') + ' noch in der App' + (k ? ', ' + k + (k === 1 ? ' ist' : ' sind') + ' schon drin.' : '.') + ' Prüf kurz Art und Kategorie.' +
+          (sc.maybe ? ' ' + (sc.maybe === 1 ? 'Eine ist abgewählt, weil sie wohl schon mit etwas anderem Betrag drinsteht.' : sc.maybe + ' sind abgewählt, weil sie wohl schon mit etwas anderem Betrag drinstehen.') : '') +
           (sc.old ? ' ' + (sc.old === 1 ? 'Eine ältere Buchung von vor deinem Planstart ist' : sc.old + ' ältere Buchungen von vor deinem Planstart sind') + ' abgewählt.' : '')
         : k ? 'Alles aus der Datei ist schon eingetragen.' : 'In der Datei stehen keine passenden Buchungen.';
       neu.hidden = !n;
@@ -6838,13 +6937,13 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       if (r.type === 'ausgabe') {
         const k = r.date.slice(0, 7);
         if (!S.months[k]) S.months[k] = { items: [] };
-        const it = { id: newId(), date: r.date, text, amount, cat: r.cat, src: r.cat !== r.autoCat ? 'manual' : 'auto' };
+        const it = { id: newId(), date: r.date, text, amount, cat: r.cat, src: r.cat !== r.autoCat ? 'manual' : 'auto', imp: 1 };
         S.months[k].items.push(it);
         touched.add(k);
         added.exp.push(it);
         if (r.cat !== r.autoCat) learned.push([text, r.cat]);
       } else if (r.type === 'einnahme') {
-        const it = { id: newId(), date: r.date, text, amount };
+        const it = { id: newId(), date: r.date, text, amount, imp: 1 };
         S.extras.items.push(it);
         added.ext.push(it);
       } else {
