@@ -412,6 +412,17 @@ test('Depot: eine Liste mit Wert, Eingezahltem und Gewinn je Topf', async ({ new
   expect(await page.isVisible('#dpSum .dp-up'), 'Gewinn nicht grün markiert');
 });
 
+test('Depot ohne Positionen, alte Positionen bleiben in der Sicherung', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2), depot: { items: [{ id: 'p1', name: 'Welt-ETF', qty: 10, buy: 90, price: 100, priceDate: H.daysAgo(3) }] } }));
+  await page.click('#tb-depot');
+  expect((await page.locator('#posList, #posForm, #posAddBox').count()) === 0, 'Positionen noch da');
+  const cards = await page.$$eval('#tab-depot .card h2', e => e.map(x => x.textContent));
+  expect(cards.length === 2 && !cards.some(t => /Position/.test(t)), 'Falsche Karten: ' + cards.join(', '));
+  const kept = await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('finanzen.daten.v1'))));
+  expect(/Welt-ETF/.test(kept), 'Alte Positionen wurden gelöscht');
+});
+
 test('Eigene Kategorie anlegen, umbenennen, löschen und zurückholen', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [{ id: 'h1', date: H.monthKey(0) + '-01', text: 'Futterhaus', amount: 22, cat: 'c_tier01', src: 'manual' }] } },

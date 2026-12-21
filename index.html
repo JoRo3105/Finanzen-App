@@ -429,13 +429,8 @@ th { font-size: 12.5px; font-weight: 600; color: var(--muted); border-top: 0; }
 
 /* Depot */
 .tile dd.pos { color: var(--good); }
-.pos-item .amt { display: grid; justify-items: end; gap: 1px; }
-.pos-item .amt small { font-size: 12.5px; font-weight: 600; }
-.pos-item .up, .dp-up { color: var(--good); }
-.pos-item .down, .dp-down { color: var(--bad); }
-.pos-money { display: inline-block; width: 108px; }
-.pos-money input[type="text"] { min-height: 34px; padding: 4px 26px 4px 8px; font-size: 15px; }
-.pos-money::after { right: 9px; font-size: 13px; }
+.dp-up { color: var(--good); }
+.dp-down { color: var(--bad); }
 .dp-tips { display: grid; gap: 8px; }
 .dp-tip { padding: 10px 12px; border-radius: 10px; background: var(--accent-wash); color: var(--ink); font-size: 14px; }
 .dp-tip b { color: var(--accent-text); }
@@ -1489,31 +1484,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
         <div class="chart" id="dpChart"><div id="dpChartSvg"></div><div class="tt" id="dpTt" hidden></div></div>
         <details class="tbl"><summary>Als Tabelle</summary><div class="tbl-wrap"><table id="dpTable"></table></div></details>
       </article>
-      <article class="card">
-        <div class="card-head"><h2>Positionen</h2><span class="ch-right"><span class="hint" id="posUpd"></span><button class="info-btn" type="button" aria-expanded="false" aria-controls="posInfo" aria-label="Erklärung zeigen">i</button></span></div>
-        <p class="hint info-text" id="posInfo" hidden>Live-Kurse holt die App nicht, dafür gibt es keine Kursquelle. Den Kurs änderst du direkt in der Liste, zum Beispiel einmal im Monat aus deiner Depot-App. Die Positionen sind getrennt von deinem Depotwert unter „Ziel“.</p>
-        <p class="hint" id="posIntro">Trag deine Aktien und ETFs ein. Dann siehst du, was jede Position gebracht hat.</p>
-        <ul class="list" id="posList"></ul>
-        <p class="hint" id="posSum" hidden></p>
-        <div class="bars" id="posWeights"></div>
-        <div class="dp-tips" id="posTips"></div>
-        <details class="more" id="posAddBox">
-          <summary>Position hinzufügen</summary>
-          <form id="posForm" class="form more-body" novalidate>
-            <div class="field"><label for="posName">Name</label><input id="posName" type="text" maxlength="60" placeholder="z. B. MSCI World ETF" autocomplete="off"></div>
-            <div class="row">
-              <div class="field"><label for="posQty">Stück</label><input id="posQty" type="text" inputmode="decimal" placeholder="z. B. 12,5" autocomplete="off"></div>
-              <div class="field"><label for="posIsin">ISIN oder WKN <span class="opt">(optional)</span></label><input id="posIsin" type="text" maxlength="20" autocomplete="off"></div>
-            </div>
-            <div class="row">
-              <div class="field"><label for="posBuy">Kaufkurs im Schnitt</label><div class="money"><input id="posBuy" type="text" inputmode="decimal" autocomplete="off"></div></div>
-              <div class="field"><label for="posPrice">Kurs heute</label><div class="money"><input id="posPrice" type="text" inputmode="decimal" autocomplete="off"></div></div>
-            </div>
-            <p class="err" id="posErr" hidden></p>
-            <button class="btn" type="submit">Hinzufügen</button>
-          </form>
-        </details>
-      </article>
     </section>
 
     <!-- TIPPS -->
@@ -1721,7 +1691,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
             <p>Wirklich alles löschen? Ziel, Einzahlungen und Ausgaben sind danach weg.</p>
             <div class="btnrow"><button class="btn danger" id="resetYes" type="button">Ja, alles löschen</button><button class="btn secondary" id="resetNo" type="button">Abbrechen</button></div>
           </div>
-          <p class="hint">App-Version 31 vom 21. Dezember 2026</p>
+          <p class="hint">App-Version 32 vom 21. Dezember 2026</p>
         </div>
       </details>
 
@@ -4630,8 +4600,7 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     tb.append(body);
   }
 
-  /* ---------- Depot: Auswertung und Positionen ---------- */
-  const NUM4 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 4 });
+  /* ---------- Depot: Auswertung ---------- */
   // Wie parseEuro, aber ohne Runden auf Cent (Bruchstücke bei Stückzahl und Kurs)
   function parseNum(v) {
     let s = String(v || '').replace(/\s|€/g, '');
@@ -4653,8 +4622,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       priceDate: ISO_RE.test(String(i.priceDate)) ? i.priceDate : todayISO()
     };
   }
-  const FUND_RE = /etf|fonds|index|msci|ftse|s&p|stoxx|world|acwi|emerging|all.?world|vanguard|ishares|xtrackers|amundi/i;
-  const posValue = p => p.qty * p.price;
   const signed0 = v => (v < 0 ? '−' : '+') + eur0(Math.abs(v));
   function bar(label, value, share, top) {
     const fill = h('div', { class: 'fill' + (top ? ' top' : '') });
@@ -4721,7 +4688,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     }
     $('#dpTips').replaceChildren(...tips);
     drawGains();
-    renderPositions(c);
   }
   function shiftMonth(n) { const d = new Date(); return monthKeyOf(new Date(d.getFullYear(), d.getMonth() + n, 1)); }
 
@@ -4777,96 +4743,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
       r.addEventListener('pointerdown', show);
       r.addEventListener('pointerleave', () => { tt.hidden = true; });
     });
-  }
-
-  function renderPositions(c) {
-    const items = S.depot.items;
-    const list = $('#posList');
-    // Nicht neu zeichnen, während jemand gerade einen Kurs tippt
-    if (list.contains(document.activeElement)) return;
-    $('#posIntro').hidden = items.length > 0;
-    const value = items.reduce((t, p) => t + posValue(p), 0), cost = items.reduce((t, p) => t + p.qty * p.buy, 0);
-    const sorted = items.slice().sort((a, b) => posValue(b) - posValue(a));
-    list.replaceChildren(...sorted.map(p => {
-      const v = posValue(p), g = v - p.qty * p.buy, gp = p.price / p.buy - 1;
-      const inp = h('input', { type: 'text', inputmode: 'decimal', id: 'pp-' + p.id, autocomplete: 'off', 'aria-label': 'Aktueller Kurs von ' + p.name });
-      inp.value = NUM4.format(p.price);
-      inp.addEventListener('change', () => setPosPrice(p.id, inp.value));
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-      return h('li', { class: 'item pos-item' },
-        h('span', { class: 't', text: p.name + (p.isin ? ' · ' + p.isin : '') }),
-        h('span', { class: 'meta' }, NUM4.format(p.qty) + ' Stück, gekauft im Schnitt zu ' + eur(p.buy) + '. Kurs', h('span', { class: 'money pos-money' }, inp)),
-        h('span', { class: 'amt' }, eur0(v), h('small', { class: g >= 0 ? 'up' : 'down', text: signed0(g) + ' · ' + (gp < 0 ? '−' : '+') + PCT1.format(Math.abs(gp) * 100) + ' %' })),
-        iconBtn(p.name + ' löschen', () => deletePos(p.id)));
-    }));
-    const sumEl = $('#posSum');
-    sumEl.hidden = !items.length;
-    if (items.length) {
-      const g = value - cost;
-      sumEl.textContent = 'Zusammen ' + eur0(value) + ', gekauft für ' + eur0(cost) + '. Das sind ' + signed0(g) + (cost > 0 ? ' (' + (g < 0 ? '−' : '+') + PCT1.format(Math.abs(g) / cost * 100) + ' %)' : '') + '.' +
-        (c && expectedSplit() && expectedSplit().depot != null ? ' Dein letzter Depotwert unter „Ziel“: ' + eur0(expectedSplit().depot) + '.' : '');
-    }
-    const oldest = items.reduce((m, p) => (!m || p.priceDate < m ? p.priceDate : m), '');
-    $('#posUpd').textContent = oldest ? 'Kurse vom ' + DF_DATE.format(parseISO(oldest)) : '';
-
-    const wb = $('#posWeights');
-    wb.replaceChildren();
-    if (items.length > 1) {
-      wb.append(h('h3', { text: 'Gewichtung' }));
-      sorted.forEach((p, i) => wb.append(bar(p.name, posValue(p), value ? posValue(p) / value : 0, i === 0)));
-    }
-    const tips = [];
-    const tip = (strong, text) => h('p', { class: 'dp-tip' }, h('b', { text: strong }), ' ' + text);
-    if (items.length && value > 0) {
-      const single = sorted.filter(p => !FUND_RE.test(p.name));
-      const singleShare = single.reduce((t, p) => t + posValue(p), 0) / value;
-      const big = single[0];
-      if (big && posValue(big) / value >= 0.25 && items.length > 1) tips.push(tip(big.name + ' macht ' + PCT0.format(posValue(big) / value * 100) + ' % aus.', 'Für eine einzelne Aktie ist das viel. Fällt sie stark, zieht sie dein ganzes Depot mit.'));
-      else if (singleShare >= 0.3) tips.push(tip(PCT0.format(singleShare * 100) + ' % stecken in Einzelwerten.', 'Einzelne Aktien schwanken stärker als breite ETFs. Achte darauf, dass dieser Teil nicht immer weiter wächst.'));
-      const stale = items.filter(p => (todayDate() - parseISO(p.priceDate)) / 86400000 > 31);
-      if (stale.length) tips.push(tip('Kurse veraltet.', (stale.length === 1 ? 'Bei ' + stale[0].name + ' ist' : 'Bei ' + stale.length + ' Positionen ist') + ' der Kurs älter als einen Monat. Trag den aktuellen ein, damit die Auswertung stimmt.'));
-    }
-    $('#posTips').replaceChildren(...tips);
-  }
-  function setPosPrice(id, raw) {
-    const p = S.depot.items.find(x => x.id === id);
-    if (!p) return;
-    const v = parseNum(raw);
-    if (!(v > 0)) { toast('Der Kurs muss eine Zahl größer als 0 sein, zum Beispiel 104,35.'); render(); return; }
-    if (Math.abs(v - p.price) < 1e-9 && p.priceDate === todayISO()) return;
-    const before = { price: p.price, priceDate: p.priceDate };
-    p.price = Math.round(v * 1e4) / 1e4;
-    p.priceDate = todayISO();
-    saveDepot();
-    render();
-    toast('Kurs von ' + p.name + ' gespeichert', 'Rückgängig', () => { Object.assign(p, before); saveDepot(); render(); });
-  }
-  function deletePos(id) {
-    const idx = S.depot.items.findIndex(x => x.id === id);
-    if (idx < 0) return;
-    const p = S.depot.items.splice(idx, 1)[0];
-    saveDepot();
-    render();
-    toast(p.name + ' gelöscht', 'Rückgängig', () => { S.depot.items.push(p); saveDepot(); render(); });
-  }
-  function submitPos() {
-    const name = $('#posName').value.replace(/\s+/g, ' ').trim();
-    const qty = parseNum($('#posQty').value), buy = parseNum($('#posBuy').value);
-    const rawPrice = $('#posPrice').value.trim();
-    const price = rawPrice === '' ? buy : parseNum(rawPrice);
-    if (!name) { showErr('#posErr', 'Gib der Position einen Namen, zum Beispiel MSCI World ETF.'); $('#posName').focus(); return; }
-    if (!(qty > 0)) { showErr('#posErr', 'Trag die Stückzahl ein, zum Beispiel 12,5.'); $('#posQty').focus(); return; }
-    if (!(buy > 0)) { showErr('#posErr', 'Trag den Kaufkurs ein, den Schnitt findest du in der Depot-App.'); $('#posBuy').focus(); return; }
-    if (!(price > 0)) { showErr('#posErr', 'Beim Kurs bitte nur eine Zahl eintragen, zum Beispiel 104,35.'); $('#posPrice').focus(); return; }
-    showErr('#posErr', '');
-    const p = cleanPos({ id: newId(), name, isin: $('#posIsin').value, qty, buy, price, priceDate: todayISO() });
-    if (!p) return;
-    S.depot.items.push(p);
-    saveDepot();
-    ['#posName', '#posIsin', '#posQty', '#posBuy', '#posPrice'].forEach(s => { $(s).value = ''; });
-    render();
-    toast(name + ' hinzugefügt');
-    $('#posName').focus();
   }
 
   /* ---------- Startbildschirm ---------- */
@@ -5724,8 +5600,6 @@ th:first-child, td:first-child { white-space: normal; min-width: 84px; }
     $('#whatIf').addEventListener('input', () => renderTipps(calc()));
 
     // Depot
-    $('#posForm').addEventListener('submit', e => { e.preventDefault(); submitPos(); });
-    ['#posName', '#posQty', '#posBuy', '#posPrice'].forEach(s => $(s).addEventListener('input', () => showErr('#posErr', '')));
 
     // Startbildschirm
     $('#homeShow').addEventListener('click', () => {
