@@ -392,6 +392,26 @@ test('Sparrate unterwegs zählt nicht als Verlust', async ({ newPage, base }) =>
   expect((await H.gains(page)) === 386, 'Nach Ausführung falscher Sprung: ' + (await H.gains(page)));
 });
 
+test('Depot: eine Liste mit Wert, Eingezahltem und Gewinn je Topf', async ({ newPage, base }) => {
+  const page = await newPage();
+  const items = [
+    { id: 's1', date: H.monthKey(3) + '-02', amount: 5000, note: 'Startguthaben Depot', kind: 'start' },
+    { id: 's2', date: H.monthKey(3) + '-02', amount: 2000, note: 'Startguthaben Tagesgeld', kind: 'start' },
+    { id: 'v1', date: H.monthKey(2) + '-20', amount: 400, note: 'Wertentwicklung', kind: 'value' },
+    { id: 'v2', date: H.monthKey(1) + '-20', amount: 30, note: 'Zinsen Tagesgeld', kind: 'value' }
+  ];
+  await H.loadBackup(page, base, H.backup({ months: H.months(3), plan: H.plan({ balances: { depot: 5400, cash: 2030, shares: null, date: H.monthKey(1) + '-27' } }), savings: { items } }));
+  await page.click('#tb-depot');
+  expect((await page.locator('#tab-depot .tiles, #dpGainTbl').count()) === 0, 'Alte Kästen oder Tabelle noch da');
+  const rows = await page.$$eval('#dpPots .bar', b => b.map(e => e.textContent.replace(/\s+/g, ' ')));
+  expect(rows.length === 2, 'Zwei Töpfe erwartet: ' + rows.length);
+  expect(/Depot/.test(rows[0]) && /5\.400/.test(rows[0]) && /eingezahlt 5\.000/.test(rows[0]) && /Gewinn \+400/.test(rows[0]), 'Depot-Zeile falsch: ' + rows[0]);
+  expect(/Tagesgeld/.test(rows[1]) && /eingezahlt 2\.000/.test(rows[1]) && /Zinsen \+30/.test(rows[1]), 'Tagesgeld-Zeile falsch: ' + rows[1]);
+  const line = (await page.textContent('#dpSum')).replace(/\s+/g, ' ');
+  expect(/Zusammen ?7\.430/.test(line) && /Gewinn \+430/.test(line) && /12 Monate \+430/.test(line) && /Stand vom/.test(line), 'Summenzeile falsch: ' + line);
+  expect(await page.isVisible('#dpSum .dp-up'), 'Gewinn nicht grün markiert');
+});
+
 test('Eigene Kategorie anlegen, umbenennen, löschen und zurückholen', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: { [H.monthKey(0)]: { items: [{ id: 'h1', date: H.monthKey(0) + '-01', text: 'Futterhaus', amount: 22, cat: 'c_tier01', src: 'manual' }] } },
@@ -813,13 +833,15 @@ test('Nichts ragt über den Rand, Beträge brechen nicht um', async ({ newPage, 
   expect((await page.locator('#tipList details.tip').count()) > 0, 'Tipps nicht zum Aufklappen');
 });
 
-test('Vergleichstabelle passt auch mit langen Kategorienamen', async ({ newPage, base }) => {
+test('Jahresansicht ohne doppelte Tabelle und nicht zu breit', async ({ newPage, base }) => {
   const page = await newPage();
   await H.loadBackup(page, base, H.backup({ months: H.months(4, (k, i) => [{ id: 'm' + i, date: k + '-03', text: 'Miete', amount: 650, cat: 'wohnen', src: 'auto' }, { id: 't' + i, date: k + '-06', text: 'Aral', amount: 48, cat: 'mobil', src: 'auto' }]) }));
   await page.click('#tb-rueckblick');
   await page.click('#anaSeg [data-v="jahr"]');
-  const w = await page.evaluate(() => { const e = document.querySelector('#cmpTable').parentElement; return [e.scrollWidth, e.clientWidth]; });
-  expect(w[0] <= w[1] + 1, 'Tabelle zu breit: ' + w.join(' > '));
+  expect((await page.locator('#cmpCard, #cmpTable').count()) === 0, 'Tabelle „Monate im Vergleich“ ist noch da');
+  expect(/Wohnen/.test(await page.textContent('#yrCats')), 'Größte Ausgaben fehlen');
+  const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(w[0] <= w[1] + 1, 'Seite zu breit: ' + w.join(' > '));
   await page.click('#setBtn');
   expect(/eigene/.test(await page.textContent('#catSum')), 'Zusammenfassung der Kategorien in den Einstellungen überschrieben');
 });
