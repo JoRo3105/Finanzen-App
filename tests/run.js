@@ -29,12 +29,15 @@ global.expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 (async () => {
   const only = process.argv[2];
+  // SHARD=1/3 führt nur jeden dritten Test aus, damit mehrere Läufe nebeneinander gehen
+  const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
   fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js')).sort().forEach(f => require(path.join(__dirname, f)));
   const server = await startServer();
   const base = 'http://localhost:' + server.address().port + '/';
   const browser = await chromium.launch();
   let failed = 0;
-  for (const t of tests) {
+  for (const [i, t] of tests.entries()) {
+    if (i % parts !== part - 1) continue;
     if (only && t.name.toLowerCase().indexOf(only.toLowerCase()) < 0) continue;
     const errors = [];
     const contexts = [];

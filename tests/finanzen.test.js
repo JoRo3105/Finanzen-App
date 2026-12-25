@@ -507,11 +507,15 @@ test('Screenshot aus der Banking-App auslesen', async ({ newPage, base }) => {
   await page.click('#tbAdd');
   await page.click('#addImport');
   await page.setInputFiles('#shotFile', { name: 'screenshot.png', mimeType: 'image/png', buffer: png });
+  await page.waitForTimeout(250);
+  expect(await page.isVisible('#csvSkel') && /bp-run/.test(await page.$eval('#shotBtn', e => e.className)), 'Beim Auslesen fehlen Platzhalter oder Fortschritt');
   await page.waitForSelector('#csvOut:not([hidden])', { timeout: 120000 });
   const got = await page.$$eval('#csvNew .scan-row', r => r.map(x => x.querySelector('.t').textContent + '|' + x.querySelector('.amt').textContent.replace(/\s/g, '')));
   for (const exp of ['REWE Markt GmbH|−23,40€', 'Aral Tankstelle|−54,20€', 'Max Mustermann|+50€', 'dm-drogerie markt|−8,95€']) {
     expect(got.indexOf(exp) >= 0, 'Nicht erkannt: ' + exp + ' (erkannt: ' + got.join(', ') + ')');
   }
+  await page.waitForTimeout(500);
+  expect(!(await page.isVisible('#csvSkel')), 'Platzhalter bleiben nach dem Auslesen stehen');
 });
 
 test('Größere Schrift bleibt erhalten und passt auf den Bildschirm', async ({ newPage, base }) => {
@@ -766,7 +770,9 @@ test('Tab-Leiste schwebt durchscheinend', async ({ newPage, base }) => {
   expect(/rgba?\(.*,\s*0\.\d+\)|color\(.*\/\s*0\.\d+\)/.test(st.bg), 'Leiste nicht durchscheinend: ' + st.bg);
   expect(st.bottom < st.h - 4, 'Leiste klebt am Rand');
   await page.click('#tb-depot');
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#tb-depot')).backgroundColor !== 'rgba(0, 0, 0, 0)'), 'Aktiver Reiter ohne Markierung');
+  await page.waitForTimeout(600);
+  const pill = await page.locator('.tb-in > .gpill').boundingBox(), tab = await page.locator('#tb-depot').boundingBox();
+  expect(Math.abs(pill.x - tab.x) < 1.5 && Math.abs(pill.width - tab.width) < 1.5, 'Aktiver Reiter ohne Markierung');
 });
 
 test('Ausgaben-Kalender zeigt Tage und Buchungen', async ({ newPage, base }) => {
@@ -1015,4 +1021,142 @@ test('Verlauf: Betrag oben passt immer zum Punkt auf der Linie', async ({ newPag
   const b = (hi[1] - lo[1]) / (hi[2] - lo[2]);
   const bad = pairs.filter(p => Math.abs(lo[1] + b * (p[2] - lo[2]) - p[1]) > 2);
   expect(hi[1] > lo[1] && !bad.length, 'Betrag passt nicht zum Punkt bei x = ' + bad.slice(0, 3).map(p => p[0] + ' (' + p[1] + ')').join(', '));
+});
+
+test('Bewegung: Markierung gleitet zum gewählten Knopf', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(3) }));
+  const at = (box, sel) => page.evaluate(([b, s]) => {
+    const p = document.querySelector(b + ' > .gpill').getBoundingClientRect(), t = document.querySelector(s).getBoundingClientRect();
+    return Math.abs(p.left - t.left) < 1.5 && Math.abs(p.width - t.width) < 1.5 && getComputedStyle(document.querySelector(b + ' > .gpill')).opacity > 0.9;
+  }, [box, sel]);
+  await page.waitForTimeout(500);
+  expect(await at('.tb-in', '#tb-ziel'), 'Markierung startet nicht auf Übersicht');
+  await page.click('#tb-rueckblick');
+  await page.waitForTimeout(90);
+  expect(!(await at('.tb-in', '#tb-rueckblick')), 'Markierung springt statt zu gleiten');
+  await page.waitForTimeout(600);
+  expect(await at('.tb-in', '#tb-rueckblick'), 'Markierung kommt nicht an');
+  await page.click('#anaSeg [data-v="tipps"]');
+  await page.waitForTimeout(600);
+  expect(await at('#anaSeg', '#anaSeg [data-v="tipps"]') && await at('.tb-in', '#tb-rueckblick'), 'Markierung in der Auswertung falsch');
+  await page.click('#setBtn');
+  await page.waitForTimeout(400);
+  expect((await page.$eval('.tb-in > .gpill', e => getComputedStyle(e).opacity)) === '0', 'Markierung bleibt in den Einstellungen stehen');
+  await page.click('#tbAdd'); await page.click('#addOut');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => {
+    const seg = document.querySelector('#saveSheet .seg'), p = seg.querySelector('.gpill').getBoundingClientRect(), t = seg.querySelector('input:checked + label').getBoundingClientRect();
+    return Math.abs(p.left - t.left) < 1.5 && Math.abs(p.top - t.top) < 1.5;
+  }), 'Markierung im Fenster falsch');
+});
+
+test('Alles löschen geht nur mit Gedrückthalten', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2) }));
+  await page.click('#setBtn');
+  await page.evaluate(() => { document.querySelector('#dataBox').open = true; });
+  await page.click('#resetBtn');
+  await page.locator('#resetYes').scrollIntoViewIfNeeded();
+  await page.click('#resetYes');
+  await page.waitForTimeout(1400);
+  expect(!!(await H.stored(page, 'plan')), 'Kurzer Tipp löscht schon alles');
+  const b = await page.locator('#resetYes').boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down(); await page.waitForTimeout(600); await page.mouse.up();
+  await page.waitForTimeout(900);
+  expect(!!(await H.stored(page, 'plan')), 'Zu kurz gehalten löscht trotzdem');
+  await page.mouse.down(); await page.waitForTimeout(1300); await page.mouse.up();
+  await page.waitForTimeout(400);
+  expect(!(await H.stored(page, 'plan')), 'Gedrückt halten löscht nicht');
+});
+
+test('Halten zum Bestätigen: Bedienungshilfen lösen zweimal aus', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2) }));
+  await page.click('#setBtn');
+  await page.evaluate(() => { document.querySelector('#dataBox').open = true; });
+  await page.click('#resetBtn');
+  await page.evaluate(() => document.querySelector('#resetYes').click());
+  expect(/Nochmal/.test(await page.textContent('#resetYes')) && !!(await H.stored(page, 'plan')), 'Erste Auslösung falsch');
+  await page.evaluate(() => document.querySelector('#resetYes').click());
+  await page.waitForTimeout(300);
+  expect(!(await H.stored(page, 'plan')), 'Zweite Auslösung löscht nicht');
+});
+
+test('Lupe klappt zum Suchfeld auf und wieder zu', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(3) }));
+  await page.click('#tb-ausgaben');
+  const w = () => page.$eval('.search', e => e.getBoundingClientRect().width);
+  expect((await w()) < 50 && await page.isVisible('#periodChips'), 'Suche startet nicht als Lupe');
+  await page.click('#expSearch');
+  await page.waitForTimeout(500);
+  const row = await page.$eval('#searchRow', e => e.getBoundingClientRect().width);
+  expect(Math.abs((await w()) - row) < 2, 'Suchfeld klappt nicht auf volle Breite auf');
+  await page.fill('#expSearch', 'rewe');
+  await page.evaluate(() => document.activeElement.blur());
+  await page.waitForTimeout(500);
+  expect(Math.abs((await w()) - row) < 2, 'Suche klappt zu, obwohl etwas drinsteht');
+  await page.click('#searchClear');
+  await page.waitForTimeout(100);
+  await page.click('#searchClear');
+  await page.waitForTimeout(500);
+  expect((await w()) < 50 && await page.isVisible('#periodChips .chip'), 'Suche klappt nicht wieder zu');
+});
+
+test('Sicherung speichern: Knopf zeigt Fortschritt, dann Haken', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2) }));
+  await page.click('#setBtn');
+  await page.evaluate(() => { document.querySelector('#dataBox').open = true; navigator.canShare = () => true; navigator.share = () => new Promise((ok, no) => { window.shareOk = ok; window.shareNo = no; }); });
+  const cls = () => page.$eval('#jsonExport', e => e.className);
+  await page.click('#jsonExport');
+  await page.waitForTimeout(700);
+  expect(/bp-run/.test(await cls()), 'Kein Fortschritt');
+  await page.evaluate(() => window.shareOk());
+  await page.waitForTimeout(300);
+  expect(/bp-done/.test(await cls()), 'Kein Haken');
+  await page.waitForTimeout(1700);
+  expect(!/bp-/.test(await cls()) && (await page.textContent('#jsonExport')) === 'Sicherung speichern', 'Knopf kommt nicht zurück');
+  await page.click('#jsonExport');
+  await page.waitForTimeout(100);
+  await page.evaluate(() => window.shareNo(new DOMException('x', 'AbortError')));
+  await page.waitForTimeout(700);
+  expect(!/bp-done/.test(await cls()), 'Haken trotz Abbruch');
+});
+
+test('Wischen: Zeile neigt sich mit dem Tempo und löscht', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({ months: H.months(2) }));
+  await page.click('#tb-ausgaben');
+  const n = await page.locator('#expList li.item').count();
+  const r = await page.evaluate(async () => {
+    const li = document.querySelector('#expList li.item'), t = li.querySelector('.t');
+    li.scrollIntoView({ block: 'center' });
+    const b = li.getBoundingClientRect(), y = b.top + 10;
+    const ev = (type, x) => { const o = new Touch({ identifier: 1, target: t, clientX: x, clientY: y }); t.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [o], changedTouches: [o] })); };
+    ev('touchstart', 320);
+    for (let x = 310; x >= 150; x -= 16) { ev('touchmove', x); await new Promise(f => setTimeout(f, 16)); }
+    const fast = li.style.transform;
+    await new Promise(f => setTimeout(f, 700));
+    const still = li.style.transform;
+    ev('touchend', 150);
+    return { fast, still };
+  });
+  const deg = s => Math.abs(parseFloat((/rotate\(([-\d.]+)/.exec(s) || [0, 0])[1]));
+  expect(deg(r.fast) > 0.8 && deg(r.still) < 0.2, 'Neigung falsch: ' + JSON.stringify(r));
+  await page.waitForTimeout(500);
+  expect((await page.locator('#expList li.item').count()) === n - 1, 'Wischen löscht nicht mehr');
+});
+
+test('Plus-Fenster wächst aus dem Knopf und räumt hinter sich auf', async ({ newPage, base }) => {
+  const page = await newPage();
+  await H.loadBackup(page, base, H.backup({}));
+  await page.click('#tbAdd');
+  const o = await page.evaluate(() => { const s = document.querySelector('#addSheet'), b = document.querySelector('#tbAdd').getBoundingClientRect(); return [parseFloat(s.style.getPropertyValue('--ox')) + s.offsetLeft, b.left + b.width / 2]; });
+  expect(Math.abs(o[0] - o[1]) < 2, 'Ursprung liegt nicht auf dem Plus: ' + o.join(' / '));
+  await page.click('#addClose');
+  await page.waitForTimeout(500);
+  expect((await page.locator('.sheet-ghost').count()) === 0 && !(await page.isVisible('#addSheet')), 'Reste vom Fenster bleiben stehen');
 });
